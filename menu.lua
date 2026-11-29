@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v9.3 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v9.4 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -186,9 +186,9 @@ local TOWERS = {
 	},
 	{
 		Id = "flame", Name = "Phun Lửa", Cost = 195, UpgradeCost = 165,
-		Damage = 12, Range = 122, FireRate = 0.14, Splash = 54, BurnDps = 24, BurnDur = 3.5,
+		Damage = 18, Range = 72, FireRate = 0.22, Splash = 46, BurnDps = 28, BurnDur = 3.6,
 		Kind = "Flame", BaseCol = Color3.fromRGB(218, 72, 34), TopCol = Color3.fromRGB(244, 172, 42),
-		Accent = Color3.fromRGB(252, 212, 64), Desc = "Phun lửa liên tục, thiêu đốt máu theo giây & tăng mạnh theo cấp"
+		Accent = Color3.fromRGB(252, 212, 64), Desc = "Tầm ngắn, phun hàng lửa cháy dọc đường đi & thiêu đốt theo giây"
 	},
 }
 
@@ -4152,10 +4152,7 @@ local function updateHUD()
 		local brTxt = t.Branch and (" • " .. t.Branch) or ""
 		UI.upTitle.Text = string.format("%s • Cấp %d%s", t.Def.Name, t.Level, brTxt)
 		local isEvoChoice = (t.Level == 3 and not t.Branch)
-		if t.Def.Kind == "Barracks" then
-		return
-	end
-	if t.Def.Kind == "Buff" then
+		if t.Def.Kind == "Buff" then
 			local isRng = (t.BuffMode == "range")
 			local curPct = math.floor((isRng and (t.BuffRange or 0.24) or (t.BuffDmg or 0.28)) * 100)
 			UI.upStats.Text = isRng
@@ -5204,17 +5201,60 @@ local function fireTower(t, target, effDmg)
 		end
 		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name)
 	elseif t.Def.Kind == "Flame" then
-		-- Luong phun lua lien tuc 2 lop (ngoai cam do + loi vang ruc) + dot chay theo cap thap
+		-- Phun hang lua chay ruc duoi mat duong di trong tam ngan + thieu dot tang theo cap
 		playSfx("explosion", 1.55)
-		local jx, jy = target.X + math.random(-7, 7), target.Y + math.random(-7, 7)
-		spawnBeamLine(t.X, t.Y, jx, jy, Color3.fromRGB(238, 86, 26), 10, 0.17)
-		spawnBeamLine(t.X, t.Y, jx, jy, Color3.fromRGB(254, 214, 68), 5, 0.15)
-		spawnExplosionRing(jx, jy, 24, Color3.fromRGB(248, 138, 36))
-		local rad = t.Def.Splash or 54
-		-- Sat thuong thieu dot moi giay tang theo cap thap & sat thuong hien tai
-		local burnDps = math.floor(dmg * 2.1 + (t.Level or 1) * 14)
+		local rad = t.Range + 14
+		-- Tim cac o duong nam trong tam de trai hang lua duoi mat duong
+		local fireSpots = {}
+		for cellKey, _ in pairs(TD.pathCells) do
+			local px, py = string.match(cellKey, "(%d+)_(%d+)")
+			if px and py then
+				local wx, wy = cellCenter(tonumber(px), tonumber(py))
+				if math.sqrt((wx - t.X)^2 + (wy - t.Y)^2) <= rad then
+					table.insert(fireSpots, { x = wx, y = wy })
+				end
+			end
+		end
+		if #fireSpots == 0 then
+			table.insert(fireSpots, { x = target.X, y = target.Y })
+		end
+		-- Ve hang lua chay bap bung ngay tren mat duong (duoi chan quai)
+		if canSpawnFx(true) then
+			for idxS = 1, math.min(4, #fireSpots) do
+				local sp = fireSpots[idxS]
+				local patch = Instance.new("Frame")
+				patch.Size = UDim2.fromOffset(CELL - 4, CELL - 6)
+				patch.Position = UDim2.fromOffset(sp.x + math.random(-2, 2), sp.y + math.random(-2, 2))
+				patch.AnchorPoint = Vector2.new(0.5, 0.5)
+				patch.BackgroundColor3 = Color3.fromRGB(236, 76, 24)
+				patch.BackgroundTransparency = 0.28
+				patch.BorderSizePixel = 0
+				patch.ZIndex = 9
+				patch.Parent = UI.trapLayer
+				addCorner(patch, 8)
+				-- 2 ngon lua vang cam bap bung tren tham lua
+				for fli = 1, 2 do
+					local tongue = Instance.new("Frame")
+					tongue.Size = UDim2.fromOffset(12, 14)
+					tongue.Position = UDim2.fromOffset(fli == 1 and 5 or 19, math.random(4, 14))
+					tongue.BackgroundColor3 = (fli == 1) and Color3.fromRGB(254, 198, 52) or Color3.fromRGB(252, 134, 34)
+					tongue.BackgroundTransparency = 0.12
+					tongue.BorderSizePixel = 0
+					tongue.ZIndex = 10
+					tongue.Parent = patch
+					addCorner(tongue, 99)
+				end
+				local twP = TweenService:Create(patch, TweenInfo.new(0.32), { BackgroundTransparency = 1, Size = UDim2.fromOffset(CELL + 2, CELL) })
+				twP:Play()
+				task.delay(0.33, function()
+					if patch and patch.Parent then patch:Destroy() end
+				end)
+			end
+			task.delay(0.33, function() TD.fxCount = math.max(0, (TD.fxCount or 1) - 1) end)
+		end
+		local burnDps = math.floor(dmg * 1.9 + (t.Level or 1) * 16)
 		for _, oe in ipairs(TD.enemies) do
-			if not oe.Dead and math.sqrt((oe.X - target.X)^2 + (oe.Y - target.Y)^2) <= rad then
+			if not oe.Dead and math.sqrt((oe.X - t.X)^2 + (oe.Y - t.Y)^2) <= rad then
 				local fDmg = dmg
 				if (oe.SlowTimer or 0) > 0 then
 					fDmg = dmg * 1.40
@@ -5222,7 +5262,7 @@ local function fireTower(t, target, effDmg)
 						spawnFloatingText(oe.X, oe.Y - 12, "TAN CHẢY!", Color3.fromRGB(252, 168, 54))
 					end
 				end
-				oe.BurnTimer = math.max(oe.BurnTimer or 0, t.Def.BurnDur or 3.5)
+				oe.BurnTimer = math.max(oe.BurnTimer or 0, t.Def.BurnDur or 3.6)
 				oe.BurnDps = math.max(oe.BurnDps or 0, burnDps)
 				oe.BurnSrc = t.Def.Name
 				damageEnemy(oe, fDmg, nil, nil, nil, nil, t.Def.Name)
@@ -5436,7 +5476,7 @@ end)
 
 UI.targetBtn.MouseButton1Click:Connect(function()
 	local t = TD.selectedTower
-	if not t then return end
+	if not t or t.Def.Kind == "Barracks" then return end
 	if t.Def.Kind == "Buff" then
 		t.BuffMode = (t.BuffMode == "range") and "dmg" or "range"
 		if t.BuffAura then
@@ -7891,7 +7931,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v9.3 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v9.4 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
