@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v9.0 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v9.2 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -184,6 +184,12 @@ local TOWERS = {
 		Kind = "Barracks", BaseCol = Color3.fromRGB(78, 118, 184), TopCol = Color3.fromRGB(214, 178, 66),
 		Accent = Color3.fromRGB(112, 206, 238), Desc = "Triệu hồi 2 chiến binh chặn đường & chém quái"
 	},
+	{
+		Id = "flame", Name = "Phun Lửa", Cost = 195, UpgradeCost = 165,
+		Damage = 34, Range = 118, FireRate = 0.55, Splash = 54, PoisonDps = 22, PoisonDur = 3.2,
+		Kind = "Flame", BaseCol = Color3.fromRGB(218, 72, 34), TopCol = Color3.fromRGB(244, 172, 42),
+		Accent = Color3.fromRGB(252, 212, 64), Desc = "Phun lửa thiêu đốt diện rộng & kích nổ Tan Chảy"
+	},
 }
 
 -- 2 LOAI BAY DAT TREN DUONG DI
@@ -250,7 +256,7 @@ local saveState = {
 	TotalKills = 0,
 	Stars = 15,
 	Upgrades = { dmg = 0, gold = 0, lives = 0, skill = 0 },
-	TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0, sniper = 0, barracks = 0 },
+	TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0, sniper = 0, barracks = 0, flame = 0 },
 	StarMilestones = {},
 	SfxOn = true,
 	SfxVol = 0.7,
@@ -742,6 +748,47 @@ function GFX.buildTowerSprite(parent, towerDef, size, zBase)
 			addCorner(wing, 6)
 			addStroke(wing, Color3.fromRGB(224, 184, 54), 1.5)
 		end
+	elseif towerDef.Id == "sniper" then
+		-- Thap Ban Tia: de thep toi vien do + ong ngam laser
+		addGradient(base, Color3.fromRGB(78, 96, 122), Color3.fromRGB(34, 42, 58), 90)
+		local scope = Instance.new("Frame")
+		scope.Size = UDim2.fromScale(0.36, 0.36)
+		scope.Position = UDim2.fromScale(0.24, 0.24)
+		scope.AnchorPoint = Vector2.new(0.5, 0.5)
+		scope.BackgroundColor3 = Color3.fromRGB(238, 64, 58)
+		scope.BorderSizePixel = 0
+		scope.ZIndex = zBase + 3
+		scope.Parent = base
+		addCorner(scope, 99)
+		addStroke(scope, Color3.fromRGB(246, 224, 112), 1.4)
+	elseif towerDef.Id == "barracks" then
+		-- Thap Goi Linh: thanh trai xanh hoang gia + khien vang & la co
+		addGradient(base, Color3.fromRGB(86, 138, 214), Color3.fromRGB(38, 66, 132), 90)
+		local crest = Instance.new("Frame")
+		crest.Size = UDim2.fromScale(0.46, 0.52)
+		crest.Position = UDim2.fromScale(0.5, 0.52)
+		crest.AnchorPoint = Vector2.new(0.5, 0.5)
+		crest.BackgroundColor3 = Color3.fromRGB(236, 192, 56)
+		crest.BorderSizePixel = 0
+		crest.ZIndex = zBase + 3
+		crest.Parent = base
+		addCorner(crest, 5)
+		addStroke(crest, THEME.Outline, 1.4)
+	elseif towerDef.Id == "flame" then
+		-- Thap Phun Lua: lo dung nham + 2 binh nhien lieu 2 ben
+		addGradient(base, Color3.fromRGB(238, 92, 34), Color3.fromRGB(142, 28, 22), 90)
+		for _, side in ipairs({-1, 1}) do
+			local tank = Instance.new("Frame")
+			tank.Size = UDim2.fromScale(0.28, 0.54)
+			tank.Position = UDim2.fromScale(side < 0 and 0.10 or 0.90, 0.5)
+			tank.AnchorPoint = Vector2.new(0.5, 0.5)
+			tank.BackgroundColor3 = Color3.fromRGB(244, 178, 42)
+			tank.BorderSizePixel = 0
+			tank.ZIndex = zBase + 3
+			tank.Parent = base
+			addCorner(tank, 5)
+			addStroke(tank, THEME.Outline, 1.3)
+		end
 	end
 
 	-- Khop xoay nong sung (Turret pivot)
@@ -767,6 +814,15 @@ function GFX.buildTowerSprite(parent, towerDef, size, zBase)
 	elseif towerDef.Id == "laser" then
 		barrel.Size = UDim2.fromScale(0.95, 0.30)
 		barrel.BackgroundColor3 = Color3.fromRGB(228, 102, 188)
+	elseif towerDef.Id == "sniper" then
+		barrel.Size = UDim2.fromScale(1.18, 0.22)
+		barrel.BackgroundColor3 = Color3.fromRGB(46, 54, 68)
+	elseif towerDef.Id == "flame" then
+		barrel.Size = UDim2.fromScale(0.88, 0.44)
+		barrel.BackgroundColor3 = Color3.fromRGB(246, 134, 34)
+	elseif towerDef.Id == "barracks" then
+		barrel.Size = UDim2.fromScale(0.56, 0.24)
+		barrel.BackgroundColor3 = Color3.fromRGB(232, 238, 246)
 	else
 		barrel.Size = UDim2.fromScale(0.78, 0.32)
 		barrel.BackgroundColor3 = towerDef.Accent
@@ -4085,7 +4141,16 @@ local function updateHUD()
 		local brTxt = t.Branch and (" • " .. t.Branch) or ""
 		UI.upTitle.Text = string.format("%s • Cấp %d%s", t.Def.Name, t.Level, brTxt)
 		local isEvoChoice = (t.Level == 3 and not t.Branch)
-		if t.Def.Kind == "Buff" then
+		if t.Def.Kind == "Barracks" then
+		TD.rallyTower = t
+		TD.selectedTower = nil
+		TD.pendingCell = nil
+		UI.upgradePopup.Visible = false
+		showToast("Chạm vào ô ĐƯỜNG ĐI trong vòng tầm để cắm cờ lính!", THEME.TextGold, 2.4)
+		updateHUD()
+		return
+	end
+	if t.Def.Kind == "Buff" then
 			local isRng = (t.BuffMode == "range")
 			local curPct = math.floor((isRng and (t.BuffRange or 0.24) or (t.BuffDmg or 0.28)) * 100)
 			UI.upStats.Text = isRng
@@ -4138,6 +4203,8 @@ local function updateHUD()
 		end
 		if t.Def.Kind == "Buff" then
 			UI.targetLbl.Text = (t.BuffMode == "range") and "Chế độ: Buff Tầm" or "Chế độ: Buff Sức Mạnh"
+		elseif t.Def.Kind == "Barracks" then
+			UI.targetLbl.Text = "Cắm cờ lính"
 		else
 			local mNames = { First = "Xa nhất", Strong = "Máu cao", Weak = "Máu thấp" }
 			UI.targetLbl.Text = "Mục tiêu: " .. (mNames[t.TargetMode or "First"] or "Xa nhất")
@@ -4152,7 +4219,11 @@ local function updateHUD()
 		
 	else
 		UI.upgradePopup.Visible = false
-		if not (TD.pendingCell and TD.previewTowerIdx) then
+		if TD.rallyTower then
+			UI.rangeRing.Visible = true
+			UI.rangeRing.Position = UDim2.fromOffset(TD.rallyTower.X, TD.rallyTower.Y)
+			UI.rangeRing.Size = UDim2.fromOffset(TD.rallyTower.Range * 2, TD.rallyTower.Range * 2)
+		elseif not (TD.pendingCell and TD.previewTowerIdx) then
 			UI.rangeRing.Visible = false
 		end
 		if TD.pendingCell then
@@ -4524,30 +4595,100 @@ local function buildTowerAt(gx, gy, towerIdx)
 			end
 		end
 		tObj.RallyX, tObj.RallyY = bestRX, bestRY
+		-- La co tap ket 3D (Rally Flag) tren duong di
+		local flag = Instance.new("Frame")
+		flag.Size = UDim2.fromOffset(20, 24)
+		flag.AnchorPoint = Vector2.new(0.5, 0.85)
+		flag.Position = UDim2.fromOffset(bestRX, bestRY)
+		flag.BackgroundTransparency = 1
+		flag.ZIndex = 15
+		flag.Parent = UI.towerLayer
+		local fBase = Instance.new("Frame")
+		fBase.Size = UDim2.fromOffset(14, 6)
+		fBase.Position = UDim2.new(0.5, 0, 1, -2)
+		fBase.AnchorPoint = Vector2.new(0.5, 0.5)
+		fBase.BackgroundColor3 = Color3.fromRGB(242, 198, 58)
+		fBase.BackgroundTransparency = 0.25
+		fBase.BorderSizePixel = 0
+		fBase.ZIndex = 15
+		fBase.Parent = flag
+		addCorner(fBase, 99)
+		local fPole = Instance.new("Frame")
+		fPole.Size = UDim2.fromOffset(3, 20)
+		fPole.Position = UDim2.new(0.5, -1, 0, 2)
+		fPole.BackgroundColor3 = Color3.fromRGB(224, 188, 92)
+		fPole.BorderSizePixel = 0
+		fPole.ZIndex = 16
+		fPole.Parent = flag
+		addStroke(fPole, THEME.Outline, 1.0)
+		local fCloth = Instance.new("Frame")
+		fCloth.Size = UDim2.fromOffset(12, 9)
+		fCloth.Position = UDim2.new(0.5, 1, 0, 2)
+		fCloth.BackgroundColor3 = Color3.fromRGB(232, 54, 62)
+		fCloth.BorderSizePixel = 0
+		fCloth.ZIndex = 17
+		fCloth.Parent = flag
+		addCorner(fCloth, 2)
+		addStroke(fCloth, THEME.TextGold, 1.2)
+		tObj.FlagNode = flag
 		tObj.Soldiers = {}
 		for sIdx = 1, 2 do
 			local ox = (sIdx == 1) and -8 or 8
 			local oy = (sIdx == 1) and -4 or 6
 			local sn = Instance.new("Frame")
-			sn.Size = UDim2.fromOffset(16, 16)
+			sn.Size = UDim2.fromOffset(18, 18)
 			sn.AnchorPoint = Vector2.new(0.5, 0.5)
 			sn.Position = UDim2.fromOffset(bestRX + ox, bestRY + oy)
-			sn.BackgroundColor3 = Color3.fromRGB(76, 152, 224)
+			sn.BackgroundColor3 = Color3.fromRGB(64, 134, 218)
 			sn.BorderSizePixel = 0
 			sn.ZIndex = 16
 			sn.Parent = UI.towerLayer
 			addCorner(sn, 99)
-			addStroke(sn, THEME.TextGold, 1.5)
+			addStroke(sn, THEME.Outline, 1.5)
+			addGradient(sn, Color3.fromRGB(118, 186, 246), Color3.fromRGB(36, 82, 164), 90)
+			-- Mu giap & mao do chien binh
+			local plume = Instance.new("Frame")
+			plume.Size = UDim2.fromOffset(8, 5)
+			plume.Position = UDim2.new(0.5, 0, 0, -2)
+			plume.AnchorPoint = Vector2.new(0.5, 0.5)
+			plume.BackgroundColor3 = Color3.fromRGB(232, 62, 68)
+			plume.BorderSizePixel = 0
+			plume.ZIndex = 17
+			plume.Parent = sn
+			addCorner(plume, 3)
+			-- Khien vang ben trai
+			local shield = Instance.new("Frame")
+			shield.Size = UDim2.fromOffset(7, 10)
+			shield.Position = UDim2.fromOffset(-3, 5)
+			shield.BackgroundColor3 = Color3.fromRGB(242, 198, 58)
+			shield.BorderSizePixel = 0
+			shield.ZIndex = 18
+			shield.Parent = sn
+			addCorner(shield, 3)
+			addStroke(shield, THEME.Outline, 1.1)
+			-- Kiem bac ben phai
+			local sword = Instance.new("Frame")
+			sword.Size = UDim2.fromOffset(4, 13)
+			sword.Position = UDim2.fromOffset(16, 1)
+			sword.Rotation = 18
+			sword.BackgroundColor3 = Color3.fromRGB(228, 236, 246)
+			sword.BorderSizePixel = 0
+			sword.ZIndex = 18
+			sword.Parent = sn
+			addCorner(sword, 2)
+			addStroke(sword, THEME.Outline, 1.0)
 			local sh = Instance.new("Frame")
-			sh.Size = UDim2.fromOffset(16, 3)
-			sh.Position = UDim2.fromOffset(0, -5)
+			sh.Size = UDim2.fromOffset(18, 3)
+			sh.Position = UDim2.fromOffset(0, -6)
 			sh.BackgroundColor3 = Color3.fromRGB(72, 212, 108)
 			sh.BorderSizePixel = 0
-			sh.ZIndex = 17
+			sh.ZIndex = 18
 			sh.Parent = sn
+			addCorner(sh, 2)
 			local maxSHp = 120 + twPermLv * 20
 			table.insert(tObj.Soldiers, {
-				X = bestRX + ox, Y = bestRY + oy, HP = maxSHp, MaxHP = maxSHp,
+				X = bestRX + ox, Y = bestRY + oy, TX = bestRX + ox, TY = bestRY + oy, OX = ox, OY = oy,
+				HP = maxSHp, MaxHP = maxSHp,
 				AtkCd = 0, RespawnCd = 0, Alive = true, Node = sn, HpBar = sh
 			})
 		end
@@ -4614,8 +4755,8 @@ local function buildMapBoard(mp)
 				tile.BorderColor3 = mp.PathBorder
 				local bevel = Instance.new("Frame")
 				bevel.Size = UDim2.new(1, 0, 0, 3)
-				bevel.BackgroundColor3 = Color3.fromRGB(6, 8, 16)
-				bevel.BackgroundTransparency = 0.72
+				bevel.BackgroundColor3 = Color3.fromRGB(245, 248, 255)
+				bevel.BackgroundTransparency = 0.84
 				bevel.BorderSizePixel = 0
 				bevel.ZIndex = 6
 				bevel.Parent = tile
@@ -4635,6 +4776,30 @@ local function buildMapBoard(mp)
 					closeBoardPopups()
 					if not TD.over and not TD.paused then
 						local tx, ty = cellCenter(x, y)
+						if TD.rallyTower then
+							local rt = TD.rallyTower
+							local dd = math.sqrt((tx - rt.X)^2 + (ty - rt.Y)^2)
+							if dd <= rt.Range + 12 then
+								rt.RallyX, rt.RallyY = tx, ty
+								if rt.FlagNode and rt.FlagNode.Parent then
+									rt.FlagNode.Position = UDim2.fromOffset(tx, ty)
+								end
+								if rt.Soldiers then
+									for _, s in ipairs(rt.Soldiers) do
+										s.TX = tx + (s.OX or 0)
+										s.TY = ty + (s.OY or 0)
+									end
+								end
+								TD.rallyTower = nil
+								playSfx("place", 1.25)
+								spawnExplosionRing(tx, ty, 20, THEME.TextGold)
+								showToast("Đã dời cờ tập kết lính!", THEME.TextGreen, 1.8)
+							else
+								showToast("Ô đường này nằm ngoài tầm Tháp Gọi Lính!", THEME.TextRed, 1.8)
+							end
+							updateHUD()
+							return
+						end
 						if TD.trapMode == "spike" or TD.trapMode == "mine" then
 							local trDef = TRAPS[TD.trapMode]
 							local tStk = saveState.SkillStock[TD.trapMode] or 0
@@ -4671,6 +4836,7 @@ local function buildMapBoard(mp)
 				end
 				tile.MouseButton1Click:Connect(function()
 					if TD.over or TD.paused then return end
+					if TD.rallyTower then TD.rallyTower = nil end
 					local obKey = x .. "_" .. y
 					local ob = TD.obstacles[obKey]
 					if ob then
@@ -5028,6 +5194,21 @@ local function fireTower(t, target, effDmg)
 			spawnFloatingText(target.X, target.Y - 12, "CHÍ MẠNG!", THEME.TextRed)
 		end
 		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name)
+	elseif t.Def.Kind == "Flame" then
+		playSfx("explosion", 1.35)
+		spawnBeamLine(t.X, t.Y, target.X, target.Y, Color3.fromRGB(248, 128, 36), 6, 0.16)
+		spawnExplosionRing(target.X, target.Y, t.Def.Splash or 54, Color3.fromRGB(246, 152, 42))
+		local rad = t.Def.Splash or 54
+		for _, oe in ipairs(TD.enemies) do
+			if not oe.Dead and math.sqrt((oe.X - target.X)^2 + (oe.Y - target.Y)^2) <= rad then
+				local fDmg = dmg
+				if (oe.SlowTimer or 0) > 0 then
+					fDmg = dmg * 1.40
+					spawnFloatingText(oe.X, oe.Y - 12, "TAN CHẢY!", Color3.fromRGB(252, 168, 54))
+				end
+				damageEnemy(oe, fDmg, nil, nil, t.Def.PoisonDps or 22, t.Def.PoisonDur or 3.2, t.Def.Name)
+			end
+		end
 	else
 		local pNode = Instance.new("Frame")
 		if t.Def.Kind == "Arrow" then
@@ -5108,6 +5289,7 @@ end
 local function goLobby()
 	TD.active = false
 	TD.paused = false
+	TD.rallyTower = nil
 	TD.over = false
 	if UI.pauseOverlay then UI.pauseOverlay.Visible = false end
 	UI.hudGroup.Visible = false
@@ -6577,7 +6759,7 @@ local function openLobbySettings()
 			saveState.TotalKills = 0
 			saveState.Stars = 15
 			saveState.Upgrades = { dmg = 0, gold = 0, lives = 0, skill = 0 }
-			saveState.TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0, sniper = 0, barracks = 0 }
+			saveState.TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0, sniper = 0, barracks = 0, flame = 0 }
 			saveState.StarMilestones = {}
 			saveState.MapStars = { meadow = 0, desert = 0, citadel = 0, heroic_boss = 0, endless = 0 }
 			saveState.StageUnlocked = { meadow = 1, desert = 1, citadel = 1, heroic_boss = 1, endless = 1 }
@@ -6791,6 +6973,8 @@ UI.sellBtn.MouseButton1Click:Connect(function()
 	local refund = math.floor(t.Invested * 0.7)
 	TD.gold += refund
 	spawnFloatingText(t.X, t.Y, "+" .. refund .. "V", THEME.TextGold)
+	if t.FlagNode and t.FlagNode.Parent then t.FlagNode:Destroy() end
+	if TD.rallyTower == t then TD.rallyTower = nil end
 	if t.Soldiers then
 		for _, s in ipairs(t.Soldiers) do if s.Node and s.Node.Parent then s.Node:Destroy() end end
 	end
@@ -7490,12 +7674,27 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					s.RespawnCd -= dt
 					if s.RespawnCd <= 0 then
 						s.Alive = true
+						s.X = s.TX or (t.RallyX + (s.OX or 0))
+						s.Y = s.TY or (t.RallyY + (s.OY or 0))
 						s.MaxHP = 120 + t.Level * 55
 						s.HP = s.MaxHP
-						if s.Node then s.Node.Visible = true end
-						if s.HpBar then s.HpBar.Size = UDim2.fromOffset(16, 3) end
+						if s.Node then
+							s.Node.Position = UDim2.fromOffset(s.X, s.Y)
+							s.Node.Visible = true
+						end
+						if s.HpBar then s.HpBar.Size = UDim2.fromOffset(18, 3) end
 					end
 				else
+					-- Di chuyen muot chien binh toi vi tri la co tap ket moi
+					local mdx = (s.TX or s.X) - s.X
+					local mdy = (s.TY or s.Y) - s.Y
+					local mdist = math.sqrt(mdx * mdx + mdy * mdy)
+					if mdist > 2 then
+						local mstep = math.min(mdist, 115 * dt)
+						s.X += (mdx / mdist) * mstep
+						s.Y += (mdy / mdist) * mstep
+						if s.Node then s.Node.Position = UDim2.fromOffset(s.X, s.Y) end
+					end
 					s.AtkCd = math.max(0, s.AtkCd - dt)
 					local tgt, bestD = nil, 38
 					for _, e in ipairs(TD.enemies) do
@@ -7638,7 +7837,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v9.0 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v9.2 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
