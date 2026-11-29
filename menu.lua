@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v9.2 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v9.3 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -186,9 +186,9 @@ local TOWERS = {
 	},
 	{
 		Id = "flame", Name = "Phun Lửa", Cost = 195, UpgradeCost = 165,
-		Damage = 34, Range = 118, FireRate = 0.55, Splash = 54, PoisonDps = 22, PoisonDur = 3.2,
+		Damage = 12, Range = 122, FireRate = 0.14, Splash = 54, BurnDps = 24, BurnDur = 3.5,
 		Kind = "Flame", BaseCol = Color3.fromRGB(218, 72, 34), TopCol = Color3.fromRGB(244, 172, 42),
-		Accent = Color3.fromRGB(252, 212, 64), Desc = "Phun lửa thiêu đốt diện rộng & kích nổ Tan Chảy"
+		Accent = Color3.fromRGB(252, 212, 64), Desc = "Phun lửa liên tục, thiêu đốt máu theo giây & tăng mạnh theo cấp"
 	},
 }
 
@@ -306,7 +306,7 @@ local SHOP_SKILLS = {
 	{ Id = "void",    Kind = "skill", Name = "Hố Đen",         Cost = 5, Img = "sk_void",    Desc = "Hút và nghiền nát quái trong 3.2 giây",   Color = Color3.fromRGB(168, 56, 224) },
 	{ Id = "spike",   Kind = "skill", Name = "Bẫy Gai",        Cost = 3, Img = "icon_spike", Desc = "Đặt trên đường đi làm chậm & gây ST",     Color = Color3.fromRGB(142, 62, 212) },
 	{ Id = "mine",    Kind = "skill", Name = "Mìn Nổ",         Cost = 4, Img = "icon_mine",  Desc = "Nổ lớn khi quái giẫm lên trên đường",     Color = Color3.fromRGB(214, 72, 46) },
-	{ Id = "goldbag", Kind = "bag",   Name = "Túi Vàng Khẩn",  Cost = 5, Img = "icon_goldbag",  Desc = "Dùng trong trận nhận ngay +250 Vàng",     Color = Color3.fromRGB(232, 186, 46) },
+	{ Id = "goldbag", Kind = "bag",   Name = "Túi Vàng Khẩn",  Cost = 5, Img = "icon_goldbag",  Desc = "Dùng trong trận nhận ngay +1,000 Vàng",     Color = Color3.fromRGB(232, 186, 46) },
 }
 
 local PERM_UPGRADES = {
@@ -3461,6 +3461,17 @@ function SEC.buildGameUI()
 	)
 	UI.upClose = upClose
 
+	-- Nut cam co linh gon dep ngay duoi nut X (chi hien khi chon Thap Goi Linh)
+	local rallyBtn, rallyLbl = makeArcadeBtn(
+		upgradePopup, "CỜ LÍNH",
+		UDim2.fromOffset(58, 19), UDim2.new(1, -62, 0, 23),
+		Color3.fromRGB(224, 64, 58), Color3.fromRGB(154, 28, 34), 6,
+		{ TextSize = 9, ZIndex = 36, Depth = 2, Stroke = 1.3 }
+	)
+	rallyBtn.Visible = false
+	UI.rallyBtn = rallyBtn
+	UI.rallyLbl = rallyLbl
+
 	local upgBtn, upgLbl = makeArcadeBtn(
 		upgradePopup, "NÂNG CẤP",
 		UDim2.fromOffset(250, 28), UDim2.fromOffset(8, 52),
@@ -4142,12 +4153,6 @@ local function updateHUD()
 		UI.upTitle.Text = string.format("%s • Cấp %d%s", t.Def.Name, t.Level, brTxt)
 		local isEvoChoice = (t.Level == 3 and not t.Branch)
 		if t.Def.Kind == "Barracks" then
-		TD.rallyTower = t
-		TD.selectedTower = nil
-		TD.pendingCell = nil
-		UI.upgradePopup.Visible = false
-		showToast("Chạm vào ô ĐƯỜNG ĐI trong vòng tầm để cắm cờ lính!", THEME.TextGold, 2.4)
-		updateHUD()
 		return
 	end
 	if t.Def.Kind == "Buff" then
@@ -4204,11 +4209,14 @@ local function updateHUD()
 		if t.Def.Kind == "Buff" then
 			UI.targetLbl.Text = (t.BuffMode == "range") and "Chế độ: Buff Tầm" or "Chế độ: Buff Sức Mạnh"
 		elseif t.Def.Kind == "Barracks" then
-			UI.targetLbl.Text = "Cắm cờ lính"
+			local aliveCnt = 0
+			if t.Soldiers then for _, s in ipairs(t.Soldiers) do if s.Alive then aliveCnt += 1 end end end
+			UI.targetLbl.Text = "Lính: " .. tostring(aliveCnt) .. "/2"
 		else
 			local mNames = { First = "Xa nhất", Strong = "Máu cao", Weak = "Máu thấp" }
 			UI.targetLbl.Text = "Mục tiêu: " .. (mNames[t.TargetMode or "First"] or "Xa nhất")
 		end
+		if UI.rallyBtn then UI.rallyBtn.Visible = (t.Def.Kind == "Barracks") end
 		UI.sellLbl.Text = "BÁN (+" .. sellVal .. "V)"
 		UI.rangeRing.Visible = true
 		UI.rangeRing.Position = UDim2.fromOffset(t.X, t.Y)
@@ -4696,6 +4704,7 @@ local function buildTowerAt(gx, gy, towerIdx)
 	addQuestProg("build", 1)
 	table.insert(TD.towers, tObj)
 	holder.MouseButton1Click:Connect(function()
+		TD.rallyTower = nil
 		TD.pendingCell = nil
 		TD.selectedTower = tObj
 		updateHUD()
@@ -5195,18 +5204,28 @@ local function fireTower(t, target, effDmg)
 		end
 		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name)
 	elseif t.Def.Kind == "Flame" then
-		playSfx("explosion", 1.35)
-		spawnBeamLine(t.X, t.Y, target.X, target.Y, Color3.fromRGB(248, 128, 36), 6, 0.16)
-		spawnExplosionRing(target.X, target.Y, t.Def.Splash or 54, Color3.fromRGB(246, 152, 42))
+		-- Luong phun lua lien tuc 2 lop (ngoai cam do + loi vang ruc) + dot chay theo cap thap
+		playSfx("explosion", 1.55)
+		local jx, jy = target.X + math.random(-7, 7), target.Y + math.random(-7, 7)
+		spawnBeamLine(t.X, t.Y, jx, jy, Color3.fromRGB(238, 86, 26), 10, 0.17)
+		spawnBeamLine(t.X, t.Y, jx, jy, Color3.fromRGB(254, 214, 68), 5, 0.15)
+		spawnExplosionRing(jx, jy, 24, Color3.fromRGB(248, 138, 36))
 		local rad = t.Def.Splash or 54
+		-- Sat thuong thieu dot moi giay tang theo cap thap & sat thuong hien tai
+		local burnDps = math.floor(dmg * 2.1 + (t.Level or 1) * 14)
 		for _, oe in ipairs(TD.enemies) do
 			if not oe.Dead and math.sqrt((oe.X - target.X)^2 + (oe.Y - target.Y)^2) <= rad then
 				local fDmg = dmg
 				if (oe.SlowTimer or 0) > 0 then
 					fDmg = dmg * 1.40
-					spawnFloatingText(oe.X, oe.Y - 12, "TAN CHẢY!", Color3.fromRGB(252, 168, 54))
+					if math.random(1, 3) == 1 then
+						spawnFloatingText(oe.X, oe.Y - 12, "TAN CHẢY!", Color3.fromRGB(252, 168, 54))
+					end
 				end
-				damageEnemy(oe, fDmg, nil, nil, t.Def.PoisonDps or 22, t.Def.PoisonDur or 3.2, t.Def.Name)
+				oe.BurnTimer = math.max(oe.BurnTimer or 0, t.Def.BurnDur or 3.5)
+				oe.BurnDps = math.max(oe.BurnDps or 0, burnDps)
+				oe.BurnSrc = t.Def.Name
+				damageEnemy(oe, fDmg, nil, nil, nil, nil, t.Def.Name)
 			end
 		end
 	else
@@ -5384,6 +5403,15 @@ local function applyTowerUpgrade(branchName)
 	end
 	if t.Level >= 3 then addQuestProg("tier3", 1) end
 	if t.BuffAura then t.BuffAura.Size = UDim2.fromOffset(t.Range * 2, t.Range * 2) end
+	if t.Soldiers then
+		for _, s in ipairs(t.Soldiers) do
+			s.MaxHP = 120 + t.Level * 55
+			if s.Alive then
+				s.HP = s.MaxHP
+				if s.HpBar then s.HpBar.Size = UDim2.fromOffset(18, 3) end
+			end
+		end
+	end
 	updateTowerVisual(t)
 	playSfx("upgrade", 1.0)
 	spawnExplosionRing(t.X, t.Y, 28, THEME.TextGold)
@@ -5394,6 +5422,17 @@ end
 UI.upgBtn.MouseButton1Click:Connect(function() applyTowerUpgrade(nil) end)
 UI.evoABtn.MouseButton1Click:Connect(function() applyTowerUpgrade("Hủy Diệt") end)
 UI.evoBBtn.MouseButton1Click:Connect(function() applyTowerUpgrade("Siêu Tốc") end)
+
+UI.rallyBtn.MouseButton1Click:Connect(function()
+	local t = TD.selectedTower
+	if not t or t.Def.Kind ~= "Barracks" then return end
+	TD.rallyTower = t
+	TD.selectedTower = nil
+	TD.pendingCell = nil
+	UI.upgradePopup.Visible = false
+	showToast("Chạm vào ô ĐƯỜNG ĐI trong vòng tầm để cắm cờ lính!", THEME.TextGold, 2.4)
+	updateHUD()
+end)
 
 UI.targetBtn.MouseButton1Click:Connect(function()
 	local t = TD.selectedTower
@@ -6934,11 +6973,11 @@ UI.goldBagBtn.MouseButton1Click:Connect(function()
 		return
 	end
 	saveState.Bag.goldbag = q - 1
-	TD.gold += 250
+	TD.gold += 1000
 	addQuestProg("skill", 1)
 	saveData()
 	playSfx("upgrade", 1.2)
-	showToast("Dùng Túi Vàng: +250 Vàng!", THEME.TextGold, 2.0)
+	showToast("Dùng Túi Vàng: +1,000 Vàng!", THEME.TextGold, 2.0)
 	updateHUD()
 end)
 
@@ -7392,6 +7431,19 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				damageEnemy(e, e.PoisonDps * dt)
 				if e.Dead then table.remove(TD.enemies, i) continue end
 			end
+			if e.BurnTimer and e.BurnTimer > 0 then
+				e.BurnTimer = math.max(0, e.BurnTimer - dt)
+				e.BurnTick = (e.BurnTick or 0) + dt
+				if e.BurnTick >= 0.5 then
+					local chunk = (e.BurnDps or 20) * e.BurnTick
+					e.BurnTick = 0
+					damageEnemy(e, chunk, nil, nil, nil, nil, e.BurnSrc or "Phun Lửa")
+					if not e.Dead then
+						spawnExplosionRing(e.X, e.Y, 10, Color3.fromRGB(248, 122, 34))
+					end
+				end
+				if e.Dead then table.remove(TD.enemies, i) continue end
+			end
 			if e.SlowTimer > 0 then
 				e.SlowTimer = math.max(0, e.SlowTimer - dt)
 				if e.SlowTimer == 0 then e.SlowFactor = 1 end
@@ -7402,6 +7454,8 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				e.Body.BackgroundColor3 = Color3.fromRGB(224, 224, 232)
 			elseif e.SlowTimer > 0 then
 				e.Body.BackgroundColor3 = Color3.fromRGB(96, 186, 224)
+			elseif e.BurnTimer and e.BurnTimer > 0 then
+				e.Body.BackgroundColor3 = Color3.fromRGB(246, 118, 42)
 			elseif e.PoisonTimer > 0 then
 				e.Body.BackgroundColor3 = Color3.fromRGB(108, 214, 72)
 			else
@@ -7837,7 +7891,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v9.2 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v9.3 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
