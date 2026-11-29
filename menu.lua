@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v8.5 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v9.0 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -172,6 +172,18 @@ local TOWERS = {
 		Kind = "Laser", BaseCol = Color3.fromRGB(204, 58, 118), TopCol = Color3.fromRGB(224, 184, 54),
 		Accent = Color3.fromRGB(228, 92, 168), Desc = "Tia laze xuyên phá diệt Boss cực nhanh"
 	},
+	{
+		Id = "sniper", Name = "Bắn Tỉa", Cost = 170, UpgradeCost = 145,
+		Damage = 95, Range = 245, FireRate = 1.65, CritChance = 0.30,
+		Kind = "Sniper", BaseCol = Color3.fromRGB(56, 72, 92), TopCol = Color3.fromRGB(196, 204, 214),
+		Accent = Color3.fromRGB(232, 72, 62), Desc = "Tầm siêu xa, 30% chí mạng x2 sát thương trị Boss"
+	},
+	{
+		Id = "barracks", Name = "Gọi Lính", Cost = 150, UpgradeCost = 130,
+		Damage = 26, Range = 138, FireRate = 1.0,
+		Kind = "Barracks", BaseCol = Color3.fromRGB(78, 118, 184), TopCol = Color3.fromRGB(214, 178, 66),
+		Accent = Color3.fromRGB(112, 206, 238), Desc = "Triệu hồi 2 chiến binh chặn đường & chém quái"
+	},
 }
 
 -- 2 LOAI BAY DAT TREN DUONG DI
@@ -238,7 +250,8 @@ local saveState = {
 	TotalKills = 0,
 	Stars = 15,
 	Upgrades = { dmg = 0, gold = 0, lives = 0, skill = 0 },
-	TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0 },
+	TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0, sniper = 0, barracks = 0 },
+	StarMilestones = {},
 	SfxOn = true,
 	SfxVol = 0.7,
 	LowFx = false,
@@ -347,6 +360,7 @@ local function loadData()
 			if type(tbl.UsedCodes) == "table" then for k, v in pairs(tbl.UsedCodes) do if v == true then saveState.UsedCodes[k] = true end end end
 			if type(tbl.FirstCleared) == "table" then for k, v in pairs(tbl.FirstCleared) do if v == true then saveState.FirstCleared[k] = true end end end
 			if type(tbl.Perfect3Star) == "table" then for k, v in pairs(tbl.Perfect3Star) do if v == true then saveState.Perfect3Star[k] = true end end end
+			if type(tbl.StarMilestones) == "table" then for k, v in pairs(tbl.StarMilestones) do if v == true then saveState.StarMilestones[tostring(k)] = true end end end
 			if saveState.Difficulty == "insane" or saveState.Difficulty == "hell" then saveState.Difficulty = "hard" end
 			if type(tbl.SfxVol) == "number" then saveState.SfxVol = math.clamp(tbl.SfxVol, 0.2, 1.0) end
 			if type(tbl.MapStars) == "table" then
@@ -2715,8 +2729,9 @@ function SEC.buildLobby()
 	curRow.ZIndex = 5
 	curRow.Parent = lobbyPage
 
-	local function makeCurPill(xOff, iconKey, strokeCol)
-		local p = Instance.new("Frame")
+	local function makeCurPill(xOff, iconKey, strokeCol, clickable)
+		local p = Instance.new(clickable and "TextButton" or "Frame")
+		if clickable then p.Text = "" p.AutoButtonColor = false end
 		p.Size = UDim2.fromOffset(140, 26)
 		p.Position = UDim2.fromOffset(xOff, 1)
 		p.BackgroundColor3 = Color3.fromRGB(22, 26, 52)
@@ -2749,10 +2764,23 @@ function SEC.buildLobby()
 		lbl.ZIndex = 7
 		lbl.Parent = p
 		addTextOutline(lbl, 1.4, THEME.Outline)
-		return lbl
+		return lbl, p
 	end
-	UI.lobbyStarVal = makeCurPill(0, "icon_star3d", Color3.fromRGB(238, 194, 52))
-	UI.lobbyGoldVal = makeCurPill(156, "icon_coin3d", Color3.fromRGB(238, 168, 42))
+	local starVal, starPill = makeCurPill(0, "icon_star3d", Color3.fromRGB(238, 194, 52), true)
+	UI.lobbyStarVal = starVal
+	UI.lobbyStarBtn = starPill
+	local smDot = Instance.new("Frame")
+	smDot.Size = UDim2.fromOffset(10, 10)
+	smDot.Position = UDim2.new(1, -6, 0, -2)
+	smDot.BackgroundColor3 = Color3.fromRGB(232, 58, 66)
+	smDot.BorderSizePixel = 0
+	smDot.Visible = false
+	smDot.ZIndex = 9
+	smDot.Parent = starPill
+	addCorner(smDot, 99)
+	addStroke(smDot, THEME.Outline, 1.2)
+	UI.starMilestoneDot = smDot
+	UI.lobbyGoldVal = makeCurPill(156, "icon_coin3d", Color3.fromRGB(238, 168, 42), false)
 
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -16, 0, 228)
@@ -2979,6 +3007,13 @@ local function refreshLobbyStats()
 	local totalStageStars = 0
 	for _, stv in pairs(saveState.StageStars) do totalStageStars += (tonumber(stv) or 0) end
 	if UI.lobbyStarVal then UI.lobbyStarVal.Text = tostring(totalStageStars) .. " / 84" end
+	if UI.starMilestoneDot then
+		local anyReady = false
+		for _, goal in ipairs({15, 30, 50, 70, 84}) do
+			if totalStageStars >= goal and not saveState.StarMilestones[tostring(goal)] then anyReady = true break end
+		end
+		UI.starMilestoneDot.Visible = anyReady
+	end
 	if UI.lobbyGoldVal then UI.lobbyGoldVal.Text = formatNum(saveState.Stars) end
 	if UI.permUpgLbl then
 		if UI.permIsImg then
@@ -3228,7 +3263,7 @@ function SEC.buildGameUI()
 
 	-- POPUP CHON 5 TOA THAP KHI BAM VAO VUNG DAT TRONG
 	local buildPopup = Instance.new("Frame")
-	buildPopup.Size = UDim2.fromOffset(430, 86)
+	buildPopup.Size = UDim2.fromOffset(312, 148)
 	buildPopup.BackgroundColor3 = Color3.fromRGB(20, 24, 46)
 	buildPopup.BorderSizePixel = 0
 	buildPopup.Visible = false
@@ -3261,9 +3296,11 @@ function SEC.buildGameUI()
 	UI.bpClose = bpClose
 
 	for i, td in ipairs(TOWERS) do
+		local bCol = (i - 1) % 5
+		local bRow = math.floor((i - 1) / 5)
 		local b = Instance.new("TextButton")
-		b.Size = UDim2.fromOffset(56, 60)
-		b.Position = UDim2.fromOffset(8 + (i - 1) * 60, 21)
+		b.Size = UDim2.fromOffset(56, 58)
+		b.Position = UDim2.fromOffset(8 + bCol * 60, 22 + bRow * 62)
 		b.BackgroundColor3 = Color3.fromRGB(28, 34, 62)
 		b.Text = ""
 		b.AutoButtonColor = false
@@ -3481,6 +3518,22 @@ function SEC.buildGameUI()
 	infoLbl.Parent = botBar
 	UI.botInfoLbl = infoLbl
 	UI.trapLbl = { Text = "BẪY: TẮT" }
+
+	local nextWarnTag = Instance.new("TextLabel")
+	nextWarnTag.Size = UDim2.fromOffset(84, 24)
+	nextWarnTag.Position = UDim2.new(1, -372, 0, 7)
+	nextWarnTag.BackgroundColor3 = Color3.fromRGB(186, 38, 52)
+	nextWarnTag.BorderSizePixel = 0
+	nextWarnTag.Text = "BOSS!"
+	nextWarnTag.TextColor3 = THEME.TextGold
+	nextWarnTag.Font = Enum.Font.GothamBlack
+	nextWarnTag.TextSize = 10
+	nextWarnTag.Visible = false
+	nextWarnTag.ZIndex = 8
+	nextWarnTag.Parent = botBar
+	addCorner(nextWarnTag, 7)
+	addStroke(nextWarnTag, THEME.TextGold, 1.4)
+	UI.nextWarnTag = nextWarnTag
 
 	local autoBtn, autoLbl = makeArcadeBtn(
 		botBar, "TỰ GỌI: TẮT",
@@ -3825,9 +3878,25 @@ local function updateTowerVisual(t)
 		end
 	elseif t.Level >= 4 then
 		t.EvoRing.Visible = true
-		t.EvoStroke.Color = (t.Level >= 6) and Color3.fromRGB(214, 92, 232) or THEME.TextGold
-		t.EvoStroke.Thickness = 2.8
-		t.LvTag.TextColor3 = THEME.TextGold
+		if t.Branch == "Hủy Diệt" then
+			t.EvoRing.BackgroundColor3 = Color3.fromRGB(236, 58, 52)
+			t.EvoRing.BackgroundTransparency = 0.78
+			t.EvoStroke.Color = Color3.fromRGB(242, 74, 62)
+			t.EvoStroke.Thickness = 2.8
+			t.LvTag.TextColor3 = Color3.fromRGB(246, 118, 86)
+			if t.Barrel then t.Barrel.BackgroundColor3 = Color3.fromRGB(224, 82, 52) end
+		elseif t.Branch == "Siêu Tốc" then
+			t.EvoRing.BackgroundColor3 = Color3.fromRGB(52, 214, 242)
+			t.EvoRing.BackgroundTransparency = 0.78
+			t.EvoStroke.Color = THEME.TextCyan
+			t.EvoStroke.Thickness = 2.8
+			t.LvTag.TextColor3 = THEME.TextCyan
+			if t.Barrel then t.Barrel.BackgroundColor3 = Color3.fromRGB(82, 214, 242) end
+		else
+			t.EvoStroke.Color = (t.Level >= 6) and Color3.fromRGB(214, 92, 232) or THEME.TextGold
+			t.EvoStroke.Thickness = 2.8
+			t.LvTag.TextColor3 = THEME.TextGold
+		end
 		if not t.CrownDot then
 			local cr = Instance.new("Frame")
 			cr.Size = UDim2.fromOffset(8, 8)
@@ -3985,7 +4054,7 @@ local function updateHUD()
 		UI.tileMarker.Visible = true
 		UI.tileMarker.Position = UDim2.fromOffset(cx, cy)
 		UI.buildPopup.Visible = true
-		positionPopupNear(UI.buildPopup, cx, cy, 430, 86)
+		positionPopupNear(UI.buildPopup, cx, cy, 312, 148)
 		for idx, pb in ipairs(popupBuildBtns) do
 			local afford = (TD.gold >= pb.Def.Cost)
 			local isPrev = (TD.previewTowerIdx == idx)
@@ -4130,6 +4199,27 @@ local function updateHUD()
 		end
 	end
 
+	if UI.nextWarnTag then
+		local nxtW = (TD.wave or 0) + 1
+		if TD.active and not TD.over and (TD.map.Endless or nxtW <= TD.map.Waves) then
+			local isNxtBoss = (TD.map.BossArena or (TD.map.Endless and nxtW % 3 == 0) or (not TD.map.Endless and (nxtW % 5 == 0 or nxtW == TD.map.Waves)))
+			if isNxtBoss then
+				UI.nextWarnTag.Visible = true
+				UI.nextWarnTag.Text = "ĐỢT BOSS!"
+				UI.nextWarnTag.BackgroundColor3 = Color3.fromRGB(186, 38, 52)
+				UI.nextWarnTag.TextColor3 = THEME.TextGold
+			elseif nxtW >= 6 then
+				UI.nextWarnTag.Visible = true
+				UI.nextWarnTag.Text = "TINH ANH"
+				UI.nextWarnTag.BackgroundColor3 = Color3.fromRGB(118, 42, 178)
+				UI.nextWarnTag.TextColor3 = Color3.fromRGB(238, 224, 255)
+			else
+				UI.nextWarnTag.Visible = false
+			end
+		else
+			UI.nextWarnTag.Visible = false
+		end
+	end
 	if TD.waveSpawning or #TD.enemies > 0 then
 		UI.waveBtnLbl.Text = "ĐANG CHIẾN..."
 	elseif (not TD.map.Endless) and TD.wave >= TD.map.Waves then
@@ -4423,6 +4513,45 @@ local function buildTowerAt(gx, gy, towerIdx)
 	playSfx("place", 1.1)
 	TD.shakeTime = math.max(TD.shakeTime or 0, 0.08)
 
+	if def.Kind == "Barracks" then
+		local bestRX, bestRY, bestD = cx, cy, 9999
+		for cellKey, _ in pairs(TD.pathCells) do
+			local px, py = string.match(cellKey, "(%d+)_(%d+)")
+			if px and py then
+				local wx, wy = cellCenter(tonumber(px), tonumber(py))
+				local dd = math.sqrt((wx - cx)^2 + (wy - cy)^2)
+				if dd < bestD then bestD = dd bestRX = wx bestRY = wy end
+			end
+		end
+		tObj.RallyX, tObj.RallyY = bestRX, bestRY
+		tObj.Soldiers = {}
+		for sIdx = 1, 2 do
+			local ox = (sIdx == 1) and -8 or 8
+			local oy = (sIdx == 1) and -4 or 6
+			local sn = Instance.new("Frame")
+			sn.Size = UDim2.fromOffset(16, 16)
+			sn.AnchorPoint = Vector2.new(0.5, 0.5)
+			sn.Position = UDim2.fromOffset(bestRX + ox, bestRY + oy)
+			sn.BackgroundColor3 = Color3.fromRGB(76, 152, 224)
+			sn.BorderSizePixel = 0
+			sn.ZIndex = 16
+			sn.Parent = UI.towerLayer
+			addCorner(sn, 99)
+			addStroke(sn, THEME.TextGold, 1.5)
+			local sh = Instance.new("Frame")
+			sh.Size = UDim2.fromOffset(16, 3)
+			sh.Position = UDim2.fromOffset(0, -5)
+			sh.BackgroundColor3 = Color3.fromRGB(72, 212, 108)
+			sh.BorderSizePixel = 0
+			sh.ZIndex = 17
+			sh.Parent = sn
+			local maxSHp = 120 + twPermLv * 20
+			table.insert(tObj.Soldiers, {
+				X = bestRX + ox, Y = bestRY + oy, HP = maxSHp, MaxHP = maxSHp,
+				AtkCd = 0, RespawnCd = 0, Alive = true, Node = sn, HpBar = sh
+			})
+		end
+	end
 	addQuestProg("build", 1)
 	table.insert(TD.towers, tObj)
 	holder.MouseButton1Click:Connect(function()
@@ -4861,7 +4990,13 @@ local function fireTower(t, target, effDmg)
 			if not curTarget or curTarget.Dead then break end
 			hitSet[curTarget] = true
 			spawnBeamLine(curX, curY, curTarget.X, curTarget.Y, THEME.TextCyan, 3.5, 0.16)
-			damageEnemy(curTarget, dmg, nil, nil, nil, nil, t.Def.Name)
+			local hitDmg = dmg
+			if (curTarget.SlowTimer or 0) > 0 then
+				hitDmg = dmg * 1.35
+				spawnExplosionRing(curTarget.X, curTarget.Y, 22, Color3.fromRGB(132, 224, 248))
+				spawnFloatingText(curTarget.X, curTarget.Y - 12, "SIÊU DẪN!", THEME.TextCyan)
+			end
+			damageEnemy(curTarget, hitDmg, nil, nil, nil, nil, t.Def.Name)
 			curX, curY = curTarget.X, curTarget.Y
 			local nextBest, bestD = nil, 110
 			for _, other in ipairs(TD.enemies) do
@@ -4876,7 +5011,23 @@ local function fireTower(t, target, effDmg)
 		playSfx("laser", 1.0)
 		spawnBeamLine(t.X, t.Y, target.X, target.Y, t.Def.Accent, 5, 0.22)
 		spawnExplosionRing(target.X, target.Y, 16, t.Def.Accent)
-		damageEnemy(target, dmg, nil, nil, nil, nil, t.Def.Name)
+		local hitDmg = dmg
+		if (target.PoisonTimer or 0) > 0 then
+			hitDmg = dmg * 1.25
+			spawnExplosionRing(target.X, target.Y, 24, THEME.TextGreen)
+			spawnFloatingText(target.X, target.Y - 12, "BÙNG ĐỘC!", THEME.TextGreen)
+		end
+		damageEnemy(target, hitDmg, nil, nil, nil, nil, t.Def.Name)
+	elseif t.Def.Kind == "Sniper" then
+		playSfx("shoot", 0.65)
+		local isCrit = (math.random() < (t.Def.CritChance or 0.30))
+		local sDmg = isCrit and (dmg * 2.0) or dmg
+		spawnBeamLine(t.X, t.Y, target.X, target.Y, isCrit and THEME.TextRed or THEME.TextGold, isCrit and 3.5 or 2.0, 0.16)
+		if isCrit then
+			spawnExplosionRing(target.X, target.Y, 22, THEME.TextRed)
+			spawnFloatingText(target.X, target.Y - 12, "CHÍ MẠNG!", THEME.TextRed)
+		end
+		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name)
 	else
 		local pNode = Instance.new("Frame")
 		if t.Def.Kind == "Arrow" then
@@ -5498,6 +5649,113 @@ local function openTowerUpgradeModal()
 	UI.pmOverlay.Visible = true
 end
 UI.upgLobbyBtn.MouseButton1Click:Connect(openTowerUpgradeModal)
+
+-- Modal Ruong Moc Sao Ai (bam vao o Sao 0/84 ngoai Sanh)
+local function openStarMilestoneModal()
+	for _, ch in ipairs(UI.pmList:GetChildren()) do
+		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
+	end
+	local totalSt = 0
+	for _, stv in pairs(saveState.StageStars) do totalSt += (tonumber(stv) or 0) end
+	UI.pmTitle.Text = "RƯƠNG MỐC SAO ẢI  •  " .. tostring(totalSt) .. " / 84 Sao"
+
+	local sc = Instance.new("ScrollingFrame")
+	sc.Size = UDim2.new(1, 0, 0, 260)
+	sc.BackgroundTransparency = 1
+	sc.BorderSizePixel = 0
+	sc.ScrollBarThickness = 5
+	sc.ScrollBarImageColor3 = THEME.TextGold
+	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sc.CanvasSize = UDim2.new(0, 0, 0, 0)
+	sc.ZIndex = 53
+	sc.Parent = UI.pmList
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0, 6)
+	lay.Parent = sc
+
+	local MILESTONES = {
+		{ Goal = 15, Gold = 80,  meteor = 2, goldbag = 2, Desc = "+80 Vàng, +2 Thiên Thạch, +2 Túi Vàng" },
+		{ Goal = 30, Gold = 150, bliz = 3, spike = 3, goldbag = 2, Desc = "+150 Vàng, +3 Bão Tuyết, +3 Bẫy Gai, +2 Túi Vàng" },
+		{ Goal = 50, Gold = 260, void = 4, mine = 4, goldbag = 3, Desc = "+260 Vàng, +4 Hố Đen, +4 Mìn Nổ, +3 Túi Vàng" },
+		{ Goal = 70, Gold = 420, meteor = 5, void = 5, goldbag = 5, Desc = "+420 Vàng, +5 Thiên Thạch, +5 Hố Đen, +5 Túi Vàng" },
+		{ Goal = 84, Gold = 800, meteor = 10, bliz = 10, void = 10, spike = 10, mine = 10, goldbag = 10, Desc = "+800 Vàng & +10 tất cả Kỹ Năng, Bẫy, Túi Vàng!" },
+	}
+	local starUrl = getMapImageAsset("icon_star3d")
+	for _, ms in ipairs(MILESTONES) do
+		local key = tostring(ms.Goal)
+		local claimed = (saveState.StarMilestones[key] == true)
+		local ready = (totalSt >= ms.Goal) and not claimed
+
+		local row = Instance.new("Frame")
+		row.Size = UDim2.new(1, -8, 0, 52)
+		row.BackgroundColor3 = Color3.fromRGB(28, 32, 58)
+		row.BorderSizePixel = 0
+		row.ZIndex = 53
+		row.Parent = sc
+		addCorner(row, 10)
+		local rSt = addStroke(row, ready and THEME.TextGreen or Color3.fromRGB(78, 86, 134), 1.6)
+
+		if starUrl then
+			local ic = Instance.new("ImageLabel")
+			ic.Size = UDim2.fromOffset(30, 30)
+			ic.Position = UDim2.fromOffset(10, 11)
+			ic.BackgroundTransparency = 1
+			ic.Image = starUrl
+			ic.ScaleType = Enum.ScaleType.Fit
+			ic.ZIndex = 54
+			ic.Parent = row
+		end
+
+		local nm = Instance.new("TextLabel")
+		nm.Size = UDim2.fromOffset(296, 18)
+		nm.Position = UDim2.fromOffset(48, 6)
+		nm.BackgroundTransparency = 1
+		nm.Text = "Mốc " .. tostring(ms.Goal) .. " Sao  (" .. tostring(math.min(totalSt, ms.Goal)) .. "/" .. tostring(ms.Goal) .. ")"
+		nm.TextColor3 = THEME.TextGold
+		nm.Font = THEME.FontHead
+		nm.TextSize = 11
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.ZIndex = 54
+		nm.Parent = row
+
+		local ds = Instance.new("TextLabel")
+		ds.Size = UDim2.fromOffset(296, 18)
+		ds.Position = UDim2.fromOffset(48, 26)
+		ds.BackgroundTransparency = 1
+		ds.Text = ms.Desc
+		ds.TextColor3 = THEME.TextMuted
+		ds.Font = THEME.FontBody
+		ds.TextSize = 9
+		ds.TextXAlignment = Enum.TextXAlignment.Left
+		ds.ZIndex = 54
+		ds.Parent = row
+
+		local cBtn, cLbl = makeArcadeBtn(
+			row, claimed and "ĐÃ NHẬN" or (ready and "NHẬN QUÀ" or "CHƯA ĐỦ"),
+			UDim2.fromOffset(96, 32), UDim2.new(1, -104, 0, 10),
+			ready and Color3.fromRGB(64, 194, 92) or Color3.fromRGB(72, 82, 112),
+			ready and Color3.fromRGB(28, 134, 58) or Color3.fromRGB(48, 54, 78),
+			8, { TextSize = 10, ZIndex = 54, Depth = 3 }
+		)
+		cBtn.MouseButton1Click:Connect(function()
+			if saveState.StarMilestones[key] or totalSt < ms.Goal then return end
+			saveState.StarMilestones[key] = true
+			saveState.Stars += (ms.Gold or 0)
+			for _, sk in ipairs({"meteor", "bliz", "void", "spike", "mine"}) do
+				if ms[sk] then saveState.SkillStock[sk] = (saveState.SkillStock[sk] or 0) + ms[sk] end
+			end
+			if ms.goldbag then saveState.Bag.goldbag = (saveState.Bag.goldbag or 0) + ms.goldbag end
+			saveData()
+			playSfx("victory", 1.2)
+			refreshLobbyStats()
+			cLbl.Text = "ĐÃ NHẬN"
+			rSt.Color = Color3.fromRGB(78, 86, 134)
+			showToast("NHẬN RƯƠNG MỐC " .. tostring(ms.Goal) .. " SAO: " .. ms.Desc, THEME.TextGold, 3.0)
+		end)
+	end
+	UI.pmOverlay.Visible = true
+end
+if UI.lobbyStarBtn then UI.lobbyStarBtn.MouseButton1Click:Connect(openStarMilestoneModal) end
 
 UI.shopBtn.MouseButton1Click:Connect(function()
 	if not UI.openStarShop then openPermUpgrades() end
@@ -6319,7 +6577,8 @@ local function openLobbySettings()
 			saveState.TotalKills = 0
 			saveState.Stars = 15
 			saveState.Upgrades = { dmg = 0, gold = 0, lives = 0, skill = 0 }
-			saveState.TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0 }
+			saveState.TowerUpgrades = { archer = 0, frost = 0, cannon = 0, poison = 0, buff = 0, tesla = 0, laser = 0, sniper = 0, barracks = 0 }
+			saveState.StarMilestones = {}
 			saveState.MapStars = { meadow = 0, desert = 0, citadel = 0, heroic_boss = 0, endless = 0 }
 			saveState.StageUnlocked = { meadow = 1, desert = 1, citadel = 1, heroic_boss = 1, endless = 1 }
 			saveState.StageStars = {}
@@ -6532,6 +6791,9 @@ UI.sellBtn.MouseButton1Click:Connect(function()
 	local refund = math.floor(t.Invested * 0.7)
 	TD.gold += refund
 	spawnFloatingText(t.X, t.Y, "+" .. refund .. "V", THEME.TextGold)
+	if t.Soldiers then
+		for _, s in ipairs(t.Soldiers) do if s.Node and s.Node.Parent then s.Node:Destroy() end end
+	end
 	if t.Node and t.Node.Parent then t.Node:Destroy() end
 	for i = #TD.towers, 1, -1 do
 		if TD.towers[i] == t then table.remove(TD.towers, i) break end
@@ -7083,7 +7345,12 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				local dist = math.sqrt(dx * dx + dy * dy)
 				local diffSpd = (getDiffDef(saveState.Difficulty).SpdMult or 1.0)
 				local sprintMult = (e.SprintTimer and e.SprintTimer > 0) and 1.65 or 1.0
-				local step = e.Def.Speed * diffSpd * e.SlowFactor * sprintMult * dt
+				local blkMult = 1.0
+				if e.BlockedTimer and e.BlockedTimer > 0 then
+					e.BlockedTimer = math.max(0, e.BlockedTimer - dt)
+					blkMult = e.Def.Boss and 0.45 or 0.0
+				end
+				local step = e.Def.Speed * diffSpd * e.SlowFactor * sprintMult * blkMult * dt
 				if dist <= step then
 					e.X, e.Y = wp.x, wp.y
 					e.WpIdx += 1
@@ -7216,7 +7483,45 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 		if t.StunBadge and t.StunBadge.Visible then
 			t.StunBadge.Visible = false
 		end
-		if t.Def.Kind ~= "Buff" then
+		if t.Def.Kind == "Barracks" and t.Soldiers then
+			local bDmg = getTowerBuffMults(t)
+			for _, s in ipairs(t.Soldiers) do
+				if not s.Alive then
+					s.RespawnCd -= dt
+					if s.RespawnCd <= 0 then
+						s.Alive = true
+						s.MaxHP = 120 + t.Level * 55
+						s.HP = s.MaxHP
+						if s.Node then s.Node.Visible = true end
+						if s.HpBar then s.HpBar.Size = UDim2.fromOffset(16, 3) end
+					end
+				else
+					s.AtkCd = math.max(0, s.AtkCd - dt)
+					local tgt, bestD = nil, 38
+					for _, e in ipairs(TD.enemies) do
+						if not e.Dead then
+							local dd = math.sqrt((e.X - s.X)^2 + (e.Y - s.Y)^2)
+							if dd < bestD then bestD = dd tgt = e end
+						end
+					end
+					if tgt then
+						tgt.BlockedTimer = 0.22
+						if s.AtkCd <= 0 then
+							s.AtkCd = math.max(0.45, t.FireRate)
+							damageEnemy(tgt, t.Damage * (bDmg or 1), nil, nil, nil, nil, t.Def.Name)
+							spawnExplosionRing(tgt.X, tgt.Y, 12, THEME.TextCyan)
+						end
+						s.HP -= (tgt.Def.Damage or 1) * 14 * dt
+						if s.HpBar then s.HpBar.Size = UDim2.fromOffset(math.max(1, math.floor(16 * math.clamp(s.HP / math.max(1, s.MaxHP), 0, 1))), 3) end
+						if s.HP <= 0 then
+							s.Alive = false
+							s.RespawnCd = 6.0
+							if s.Node then s.Node.Visible = false end
+						end
+					end
+				end
+			end
+		elseif t.Def.Kind ~= "Buff" then
 			t.Cooldown = math.max(0, t.Cooldown - dt)
 			local bDmg, bRate, bRange = getTowerBuffMults(t)
 			local effRange = t.Range * (bRange or 1)
@@ -7263,7 +7568,13 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					if not e.Dead then
 						local ed = math.sqrt((e.X - p.TX)^2 + (e.Y - p.TY)^2)
 						if ed <= p.Splash then
-							damageEnemy(e, p.Damage, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName)
+							local spDmg = p.Damage
+							if (e.SlowTimer or 0) > 0 then
+								local shatter = math.min(e.Def.Boss and 180 or 120, math.floor(e.MaxHP * 0.04))
+								spDmg = p.Damage * 1.30 + shatter
+								spawnFloatingText(e.X, e.Y - 12, "VỠ BĂNG!", THEME.TextCyan)
+							end
+							damageEnemy(e, spDmg, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName)
 						end
 					end
 				end
@@ -7327,7 +7638,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v8.5 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v9.0 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
