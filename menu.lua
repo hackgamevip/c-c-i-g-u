@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v9.4 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v9.5 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -185,7 +185,7 @@ local TOWERS = {
 		Accent = Color3.fromRGB(112, 206, 238), Desc = "Triệu hồi 2 chiến binh chặn đường & chém quái"
 	},
 	{
-		Id = "flame", Name = "Phun Lửa", Cost = 195, UpgradeCost = 165,
+		Id = "flame", Name = "Tháp Lửa", Cost = 195, UpgradeCost = 165,
 		Damage = 18, Range = 72, FireRate = 0.22, Splash = 46, BurnDps = 28, BurnDur = 3.6,
 		Kind = "Flame", BaseCol = Color3.fromRGB(218, 72, 34), TopCol = Color3.fromRGB(244, 172, 42),
 		Accent = Color3.fromRGB(252, 212, 64), Desc = "Tầm ngắn, phun hàng lửa cháy dọc đường đi & thiêu đốt theo giây"
@@ -227,23 +227,23 @@ local function getDiffDef(id)
 end
 
 local ENEMIES = {
-	slime            = { Name = "Slime Xanh",        HP = 105,   Speed = 56, Reward = 10,  Size = 22, Color = Color3.fromRGB(72, 198, 96),   Eye = Color3.fromRGB(20, 26, 22),   Damage = 1 },
-	goblin           = { Name = "Yêu Tinh Nhanh",    HP = 78,    Speed = 90, Reward = 12,  Size = 20, Color = Color3.fromRGB(214, 156, 48),  Eye = Color3.fromRGB(196, 46, 46),  Damage = 1 },
-	spider           = { Name = "Nhện Bóng Đêm",     HP = 115,   Speed = 84, Reward = 14,  Size = 22, Color = Color3.fromRGB(46, 38, 56),    Eye = Color3.fromRGB(228, 48, 54),  Damage = 1 },
-	bat              = { Name = "Dơi Ma Tím",        HP = 95,    Speed = 96, Reward = 14,  Size = 21, Color = Color3.fromRGB(118, 54, 178),  Eye = Color3.fromRGB(232, 92, 134), Damage = 1 },
-	skeleton         = { Name = "Xương Khô",         HP = 175,   Speed = 60, Reward = 15,  Size = 23, Color = Color3.fromRGB(208, 212, 220), Eye = Color3.fromRGB(22, 24, 34),   Damage = 1 },
-	knight           = { Name = "Hiệp Sĩ Giáp",      HP = 310,   Speed = 44, Reward = 20,  Size = 26, Color = Color3.fromRGB(122, 136, 162), Eye = Color3.fromRGB(76, 188, 216), Damage = 2 },
-	scorpion         = { Name = "Bọ Cạp Sa Mạc",     HP = 350,   Speed = 55, Reward = 22,  Size = 26, Color = Color3.fromRGB(186, 128, 54),  Eye = Color3.fromRGB(64, 212, 86),  Damage = 2 },
-	wraith           = { Name = "Ma Bóng Đêm",       HP = 210,   Speed = 76, Reward = 19,  Size = 24, Color = Color3.fromRGB(148, 86, 212),  Eye = Color3.fromRGB(220, 212, 228),Alpha = 0.25, Damage = 2 },
-	orc              = { Name = "Chằn Tinh Orc",     HP = 520,   Speed = 42, Reward = 28,  Size = 28, Color = Color3.fromRGB(74, 132, 54),   Eye = Color3.fromRGB(224, 68, 48),  Damage = 2 },
-	golem            = { Name = "Khổng Lồ Đá",       HP = 740,   Speed = 34, Reward = 36,  Size = 30, Color = Color3.fromRGB(156, 88, 62),   Eye = Color3.fromRGB(224, 182, 52), Damage = 3 },
-	boss             = { Name = "Rồng Hắc Ám",       HP = 2400,  Speed = 36, Reward = 130, Size = 36, Color = Color3.fromRGB(198, 42, 66),   Eye = Color3.fromRGB(232, 196, 56), Boss = true, Damage = 5 },
-	cerberus         = { Name = "Chó Địa Ngục 3 Đầu",HP = 3600,  Speed = 40, Reward = 180, Size = 38, Color = Color3.fromRGB(178, 36, 42),   Eye = Color3.fromRGB(234, 186, 48), Boss = true, Damage = 5 },
-	lich_boss        = { Name = "Pháp Sư Xương",     HP = 4400,  Speed = 34, Reward = 210, Size = 38, Color = Color3.fromRGB(54, 34, 78),    Eye = Color3.fromRGB(118, 232, 134),Boss = true, HeroBoss = true, Damage = 6 },
-	titan_boss       = { Name = "Chúa Quỷ Dung Nham",HP = 5400,  Speed = 32, Reward = 240, Size = 39, Color = Color3.fromRGB(142, 34, 28),   Eye = Color3.fromRGB(236, 152, 44), Boss = true, Damage = 6 },
-	dark_knight_boss = { Name = "Hắc Kỵ Sĩ Đen",     HP = 6800,  Speed = 36, Reward = 290, Size = 40, Color = Color3.fromRGB(36, 32, 46),    Eye = Color3.fromRGB(224, 48, 72),  Boss = true, Damage = 7 },
-	phoenix_boss     = { Name = "Phượng Hoàng Lửa",  HP = 8400,  Speed = 38, Reward = 360, Size = 41, Color = Color3.fromRGB(218, 86, 36),   Eye = Color3.fromRGB(238, 214, 72), Boss = true, HeroBoss = true, Damage = 8 },
-	hero_boss        = { Name = "Đế Vương Hư Không", HP = 11500, Speed = 30, Reward = 450, Size = 42, Color = Color3.fromRGB(48, 22, 88),    Eye = Color3.fromRGB(236, 196, 64), Boss = true, HeroBoss = true, Damage = 10 },
+	slime            = { Name = "Slime Xanh",        HP = 105,   Speed = 56, Reward = 12,  Size = 22, Color = Color3.fromRGB(72, 198, 96),   Eye = Color3.fromRGB(20, 26, 22),   Damage = 1 },
+	goblin           = { Name = "Yêu Tinh Nhanh",    HP = 78,    Speed = 90, Reward = 14,  Size = 20, Color = Color3.fromRGB(214, 156, 48),  Eye = Color3.fromRGB(196, 46, 46),  Damage = 1 },
+	spider           = { Name = "Nhện Bóng Đêm",     HP = 115,   Speed = 84, Reward = 16,  Size = 22, Color = Color3.fromRGB(46, 38, 56),    Eye = Color3.fromRGB(228, 48, 54),  Damage = 1 },
+	bat              = { Name = "Dơi Ma Tím",        HP = 95,    Speed = 96, Reward = 16,  Size = 21, Color = Color3.fromRGB(118, 54, 178),  Eye = Color3.fromRGB(232, 92, 134), Damage = 1 },
+	skeleton         = { Name = "Xương Khô",         HP = 175,   Speed = 60, Reward = 18,  Size = 23, Color = Color3.fromRGB(208, 212, 220), Eye = Color3.fromRGB(22, 24, 34),   Damage = 1 },
+	knight           = { Name = "Hiệp Sĩ Giáp",      HP = 310,   Speed = 44, Reward = 23,  Size = 26, Color = Color3.fromRGB(122, 136, 162), Eye = Color3.fromRGB(76, 188, 216), Damage = 2 },
+	scorpion         = { Name = "Bọ Cạp Sa Mạc",     HP = 350,   Speed = 55, Reward = 25,  Size = 26, Color = Color3.fromRGB(186, 128, 54),  Eye = Color3.fromRGB(64, 212, 86),  Damage = 2 },
+	wraith           = { Name = "Ma Bóng Đêm",       HP = 210,   Speed = 76, Reward = 22,  Size = 24, Color = Color3.fromRGB(148, 86, 212),  Eye = Color3.fromRGB(220, 212, 228),Alpha = 0.25, Damage = 2 },
+	orc              = { Name = "Chằn Tinh Orc",     HP = 520,   Speed = 42, Reward = 32,  Size = 28, Color = Color3.fromRGB(74, 132, 54),   Eye = Color3.fromRGB(224, 68, 48),  Damage = 2 },
+	golem            = { Name = "Khổng Lồ Đá",       HP = 740,   Speed = 34, Reward = 42,  Size = 30, Color = Color3.fromRGB(156, 88, 62),   Eye = Color3.fromRGB(224, 182, 52), Damage = 3 },
+	boss             = { Name = "Rồng Hắc Ám",       HP = 2400,  Speed = 36, Reward = 150, Size = 36, Color = Color3.fromRGB(198, 42, 66),   Eye = Color3.fromRGB(232, 196, 56), Boss = true, Damage = 5 },
+	cerberus         = { Name = "Chó Địa Ngục 3 Đầu",HP = 3600,  Speed = 40, Reward = 205, Size = 38, Color = Color3.fromRGB(178, 36, 42),   Eye = Color3.fromRGB(234, 186, 48), Boss = true, Damage = 5 },
+	lich_boss        = { Name = "Pháp Sư Xương",     HP = 4400,  Speed = 34, Reward = 235, Size = 38, Color = Color3.fromRGB(54, 34, 78),    Eye = Color3.fromRGB(118, 232, 134),Boss = true, HeroBoss = true, Damage = 6 },
+	titan_boss       = { Name = "Chúa Quỷ Dung Nham",HP = 5400,  Speed = 32, Reward = 270, Size = 39, Color = Color3.fromRGB(142, 34, 28),   Eye = Color3.fromRGB(236, 152, 44), Boss = true, Damage = 6 },
+	dark_knight_boss = { Name = "Hắc Kỵ Sĩ Đen",     HP = 6800,  Speed = 36, Reward = 325, Size = 40, Color = Color3.fromRGB(36, 32, 46),    Eye = Color3.fromRGB(224, 48, 72),  Boss = true, Damage = 7 },
+	phoenix_boss     = { Name = "Phượng Hoàng Lửa",  HP = 8400,  Speed = 38, Reward = 400, Size = 41, Color = Color3.fromRGB(218, 86, 36),   Eye = Color3.fromRGB(238, 214, 72), Boss = true, HeroBoss = true, Damage = 8 },
+	hero_boss        = { Name = "Đế Vương Hư Không", HP = 11500, Speed = 30, Reward = 490, Size = 42, Color = Color3.fromRGB(48, 22, 88),    Eye = Color3.fromRGB(236, 196, 64), Boss = true, HeroBoss = true, Damage = 10 },
 }
 
 -- ============================================================
@@ -775,19 +775,30 @@ function GFX.buildTowerSprite(parent, towerDef, size, zBase)
 		addCorner(crest, 5)
 		addStroke(crest, THEME.Outline, 1.4)
 	elseif towerDef.Id == "flame" then
-		-- Thap Phun Lua: lo dung nham + 2 binh nhien lieu 2 ben
-		addGradient(base, Color3.fromRGB(238, 92, 34), Color3.fromRGB(142, 28, 22), 90)
-		for _, side in ipairs({-1, 1}) do
-			local tank = Instance.new("Frame")
-			tank.Size = UDim2.fromScale(0.28, 0.54)
-			tank.Position = UDim2.fromScale(side < 0 and 0.10 or 0.90, 0.5)
-			tank.AnchorPoint = Vector2.new(0.5, 0.5)
-			tank.BackgroundColor3 = Color3.fromRGB(244, 178, 42)
-			tank.BorderSizePixel = 0
-			tank.ZIndex = zBase + 3
-			tank.Parent = base
-			addCorner(tank, 5)
-			addStroke(tank, THEME.Outline, 1.3)
+		-- Thap Lua: dai hoa nguc vien vang + loi dung nham ruc chay
+		addGradient(base, Color3.fromRGB(78, 28, 24), Color3.fromRGB(36, 14, 16), 90)
+		local fRing = Instance.new("Frame")
+		fRing.Size = UDim2.fromScale(0.84, 0.84)
+		fRing.Position = UDim2.fromScale(0.5, 0.5)
+		fRing.AnchorPoint = Vector2.new(0.5, 0.5)
+		fRing.BackgroundColor3 = Color3.fromRGB(238, 84, 24)
+		fRing.BorderSizePixel = 0
+		fRing.ZIndex = zBase + 2
+		fRing.Parent = base
+		addCorner(fRing, 99)
+		addStroke(fRing, Color3.fromRGB(252, 198, 54), 1.6)
+		addGradient(fRing, Color3.fromRGB(254, 188, 46), Color3.fromRGB(196, 42, 18), 90)
+		for _, ang in ipairs({0, 45}) do
+			local fl = Instance.new("Frame")
+			fl.Size = UDim2.fromScale(0.46, 0.46)
+			fl.Position = UDim2.fromScale(0.5, 0.5)
+			fl.AnchorPoint = Vector2.new(0.5, 0.5)
+			fl.Rotation = ang
+			fl.BackgroundColor3 = (ang == 0) and Color3.fromRGB(255, 224, 96) or Color3.fromRGB(248, 128, 32)
+			fl.BorderSizePixel = 0
+			fl.ZIndex = zBase + 3
+			fl.Parent = base
+			addCorner(fl, 4)
 		end
 	end
 
@@ -5218,39 +5229,51 @@ local function fireTower(t, target, effDmg)
 		if #fireSpots == 0 then
 			table.insert(fireSpots, { x = target.X, y = target.Y })
 		end
-		-- Ve hang lua chay bap bung ngay tren mat duong (duoi chan quai)
-		if canSpawnFx(true) then
-			for idxS = 1, math.min(4, #fireSpots) do
-				local sp = fireSpots[idxS]
-				local patch = Instance.new("Frame")
-				patch.Size = UDim2.fromOffset(CELL - 4, CELL - 6)
-				patch.Position = UDim2.fromOffset(sp.x + math.random(-2, 2), sp.y + math.random(-2, 2))
-				patch.AnchorPoint = Vector2.new(0.5, 0.5)
-				patch.BackgroundColor3 = Color3.fromRGB(236, 76, 24)
-				patch.BackgroundTransparency = 0.28
-				patch.BorderSizePixel = 0
-				patch.ZIndex = 9
-				patch.Parent = UI.trapLayer
-				addCorner(patch, 8)
-				-- 2 ngon lua vang cam bap bung tren tham lua
-				for fli = 1, 2 do
-					local tongue = Instance.new("Frame")
-					tongue.Size = UDim2.fromOffset(12, 14)
-					tongue.Position = UDim2.fromOffset(fli == 1 and 5 or 19, math.random(4, 14))
-					tongue.BackgroundColor3 = (fli == 1) and Color3.fromRGB(254, 198, 52) or Color3.fromRGB(252, 134, 34)
-					tongue.BackgroundTransparency = 0.12
-					tongue.BorderSizePixel = 0
-					tongue.ZIndex = 10
-					tongue.Parent = patch
-					addCorner(tongue, 99)
-				end
-				local twP = TweenService:Create(patch, TweenInfo.new(0.32), { BackgroundTransparency = 1, Size = UDim2.fromOffset(CELL + 2, CELL) })
-				twP:Play()
-				task.delay(0.33, function()
-					if patch and patch.Parent then patch:Destroy() end
-				end)
+		-- Ve hang lua phu deu 100% moi o duong trong tam voi ngon lua 3 lop ruc ro (khong bi lo cho co cho khong)
+		for _, sp in ipairs(fireSpots) do
+			local patch = Instance.new("Frame")
+			patch.Size = UDim2.fromOffset(CELL - 2, CELL - 2)
+			patch.Position = UDim2.fromOffset(sp.x, sp.y)
+			patch.AnchorPoint = Vector2.new(0.5, 0.5)
+			patch.BackgroundColor3 = Color3.fromRGB(224, 58, 18)
+			patch.BackgroundTransparency = 0.34
+			patch.BorderSizePixel = 0
+			patch.ZIndex = 9
+			patch.Parent = UI.trapLayer
+			addCorner(patch, 6)
+			-- 3 ngon lua hinh thoi 3 tang mau (do cam -> vang cam -> loi trang vang)
+			local fDefs = {
+				{ ox = 0.26, oy = 0.56, sz = 14, col = Color3.fromRGB(246, 108, 22) },
+				{ ox = 0.72, oy = 0.58, sz = 13, col = Color3.fromRGB(252, 152, 34) },
+				{ ox = 0.50, oy = 0.44, sz = 16, col = Color3.fromRGB(255, 212, 68) },
+			}
+			for _, fd in ipairs(fDefs) do
+				local fl = Instance.new("Frame")
+				fl.Size = UDim2.fromOffset(fd.sz, fd.sz)
+				fl.Position = UDim2.new(fd.ox, math.random(-2, 2), fd.oy, math.random(-3, 2))
+				fl.AnchorPoint = Vector2.new(0.5, 0.5)
+				fl.Rotation = 45 + math.random(-8, 8)
+				fl.BackgroundColor3 = fd.col
+				fl.BackgroundTransparency = 0.08
+				fl.BorderSizePixel = 0
+				fl.ZIndex = 10
+				fl.Parent = patch
+				addCorner(fl, 3)
 			end
-			task.delay(0.33, function() TD.fxCount = math.max(0, (TD.fxCount or 1) - 1) end)
+			local core = Instance.new("Frame")
+			core.Size = UDim2.fromOffset(8, 8)
+			core.Position = UDim2.fromScale(0.5, 0.54)
+			core.AnchorPoint = Vector2.new(0.5, 0.5)
+			core.Rotation = 45
+			core.BackgroundColor3 = Color3.fromRGB(255, 246, 184)
+			core.BorderSizePixel = 0
+			core.ZIndex = 11
+			core.Parent = patch
+			addCorner(core, 2)
+			TweenService:Create(patch, TweenInfo.new(0.28), { BackgroundTransparency = 0.92 }):Play()
+			task.delay(0.29, function()
+				if patch and patch.Parent then patch:Destroy() end
+			end)
 		end
 		local burnDps = math.floor(dmg * 1.9 + (t.Level or 1) * 16)
 		for _, oe in ipairs(TD.enemies) do
@@ -7477,7 +7500,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				if e.BurnTick >= 0.5 then
 					local chunk = (e.BurnDps or 20) * e.BurnTick
 					e.BurnTick = 0
-					damageEnemy(e, chunk, nil, nil, nil, nil, e.BurnSrc or "Phun Lửa")
+					damageEnemy(e, chunk, nil, nil, nil, nil, e.BurnSrc or "Tháp Lửa")
 					if not e.Dead then
 						spawnExplosionRing(e.X, e.Y, 10, Color3.fromRGB(248, 122, 34))
 					end
@@ -7626,7 +7649,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				local blkMult = 1.0
 				if e.BlockedTimer and e.BlockedTimer > 0 then
 					e.BlockedTimer = math.max(0, e.BlockedTimer - dt)
-					blkMult = e.Def.Boss and 0.45 or 0.0
+					blkMult = 0.0
 				end
 				local step = e.Def.Speed * diffSpd * e.SlowFactor * sprintMult * blkMult * dt
 				if dist <= step then
@@ -7931,7 +7954,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v9.4 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v9.5 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
