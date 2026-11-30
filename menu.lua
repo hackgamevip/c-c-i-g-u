@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v9.9 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v10.0 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -601,209 +601,312 @@ function GFX.buildTowerSprite(parent, towerDef, size, zBase)
 	root.ZIndex = zBase
 	root.Parent = parent
 
-	-- Bong do 3D mem duoi chan thap
+	-- Bong do 3D mem 2 lop duoi chan thap
 	local shad = Instance.new("Frame")
-	shad.Size = UDim2.fromScale(0.98, 0.72)
-	shad.Position = UDim2.fromScale(0.52, 0.72)
+	shad.Size = UDim2.fromScale(1.04, 0.76)
+	shad.Position = UDim2.fromScale(0.52, 0.74)
 	shad.AnchorPoint = Vector2.new(0.5, 0.5)
-	shad.BackgroundColor3 = Color3.fromRGB(6, 8, 16)
-	shad.BackgroundTransparency = 0.45
+	shad.BackgroundColor3 = Color3.fromRGB(4, 6, 14)
+	shad.BackgroundTransparency = 0.40
 	shad.BorderSizePixel = 0
 	shad.ZIndex = zBase
 	shad.Parent = root
 	addCorner(shad, 99)
 
-	-- Khoi de noi 3D (extruded pedestal) tao chieu sau
-	local bRad = (towerDef.Id == "tesla" or towerDef.Id == "frost") and 12 or 7
+	-- Khoi de noi 3D (extruded pedestal) tao chieu sau ro net
+	local bRad = (towerDef.Id == "tesla" or towerDef.Id == "frost" or towerDef.Id == "buff") and 13 or 8
 	local plinth = Instance.new("Frame")
-	plinth.Size = UDim2.fromScale(0.84, 0.82)
-	plinth.Position = UDim2.fromScale(0.5, 0.56)
+	plinth.Size = UDim2.fromScale(0.88, 0.84)
+	plinth.Position = UDim2.fromScale(0.5, 0.58)
 	plinth.AnchorPoint = Vector2.new(0.5, 0.5)
-	plinth.BackgroundColor3 = darkenCol(towerDef.BaseCol, 0.48)
+	plinth.BackgroundColor3 = darkenCol(towerDef.BaseCol, 0.42)
 	plinth.BorderSizePixel = 0
 	plinth.ZIndex = zBase + 1
 	plinth.Parent = root
 	addCorner(plinth, bRad)
+	addStroke(plinth, THEME.Outline, 1.4)
 
-	-- Mat tren de thap 3D co anh sang noi khoi
+	-- Mat tren de thap 3D co anh sang noi khoi & vien sang ben trong
 	local base = Instance.new("Frame")
-	base.Size = UDim2.fromScale(0.84, 0.80)
-	base.Position = UDim2.fromScale(0.5, 0.46)
+	base.Size = UDim2.fromScale(0.86, 0.80)
+	base.Position = UDim2.fromScale(0.5, 0.45)
 	base.AnchorPoint = Vector2.new(0.5, 0.5)
 	base.BackgroundColor3 = towerDef.BaseCol
 	base.BorderSizePixel = 0
 	base.ZIndex = zBase + 1
 	base.Parent = root
 	addCorner(base, bRad)
-	addStroke(base, THEME.Outline, 1.8)
+	addStroke(base, THEME.Outline, 1.9)
+
+	local innerRim = Instance.new("Frame")
+	innerRim.Size = UDim2.fromScale(0.90, 0.88)
+	innerRim.Position = UDim2.fromScale(0.5, 0.5)
+	innerRim.AnchorPoint = Vector2.new(0.5, 0.5)
+	innerRim.BackgroundTransparency = 1
+	innerRim.ZIndex = zBase + 2
+	innerRim.Parent = base
+	addCorner(innerRim, math.max(4, bRad - 2))
+	addStroke(innerRim, lightenCol(towerDef.BaseCol, 0.36), 1.0)
+
 	local bGloss = Instance.new("Frame")
-	bGloss.Size = UDim2.fromScale(0.76, 0.30)
-	bGloss.Position = UDim2.fromScale(0.5, 0.18)
+	bGloss.Size = UDim2.fromScale(0.76, 0.28)
+	bGloss.Position = UDim2.fromScale(0.5, 0.17)
 	bGloss.AnchorPoint = Vector2.new(0.5, 0.5)
 	bGloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	bGloss.BackgroundTransparency = 0.78
+	bGloss.BackgroundTransparency = 0.74
 	bGloss.BorderSizePixel = 0
 	bGloss.ZIndex = zBase + 2
 	bGloss.Parent = base
 	addCorner(bGloss, 99)
 
-	-- Chi tiet trang tri rieng cho tung loai thap
+	-- Chi tiet kien truc rieng cho tung loai trong 10 thap
 	if towerDef.Id == "archer" then
-		-- Mai rom vang + go
-		addGradient(base, Color3.fromRGB(168, 122, 62), Color3.fromRGB(108, 74, 38), 90)
+		-- Thap canh go-da + mai vang + 4 goc go gia co
+		addGradient(base, Color3.fromRGB(178, 130, 68), Color3.fromRGB(102, 68, 32), 90)
 		local roof = Instance.new("Frame")
-		roof.Size = UDim2.fromScale(0.76, 0.76)
+		roof.Size = UDim2.fromScale(0.74, 0.74)
 		roof.Position = UDim2.fromScale(0.5, 0.5)
 		roof.AnchorPoint = Vector2.new(0.5, 0.5)
-		roof.BackgroundColor3 = Color3.fromRGB(214, 178, 64)
+		roof.BackgroundColor3 = Color3.fromRGB(224, 188, 68)
 		roof.BorderSizePixel = 0
 		roof.ZIndex = zBase + 2
 		roof.Parent = base
 		addCorner(roof, 8)
-		addStroke(roof, THEME.Outline, 1.5)
+		addStroke(roof, THEME.Outline, 1.4)
+		addGradient(roof, Color3.fromRGB(242, 208, 92), Color3.fromRGB(168, 124, 34), 135)
+		for _, p in ipairs({{0.14,0.14},{0.86,0.14},{0.14,0.86},{0.86,0.86}}) do
+			local post = Instance.new("Frame")
+			post.Size = UDim2.fromScale(0.18, 0.18)
+			post.Position = UDim2.fromScale(p[1], p[2])
+			post.AnchorPoint = Vector2.new(0.5, 0.5)
+			post.BackgroundColor3 = Color3.fromRGB(132, 84, 38)
+			post.BorderSizePixel = 0
+			post.ZIndex = zBase + 3
+			post.Parent = base
+			addCorner(post, 3)
+			addStroke(post, THEME.Outline, 1.0)
+		end
 	elseif towerDef.Id == "cannon" then
-		-- Be thep xam + 4 goc cam noi bat
-		addGradient(base, Color3.fromRGB(82, 88, 108), Color3.fromRGB(46, 50, 66), 90)
-		for _, pos in ipairs({{0.12,0.12},{0.88,0.12},{0.12,0.88},{0.88,0.88}}) do
+		-- Phao dai thep duc + 4 dinh tan dong cam + vong xoay gia co
+		addGradient(base, Color3.fromRGB(92, 98, 120), Color3.fromRGB(42, 46, 62), 90)
+		local ring = Instance.new("Frame")
+		ring.Size = UDim2.fromScale(0.74, 0.74)
+		ring.Position = UDim2.fromScale(0.5, 0.5)
+		ring.AnchorPoint = Vector2.new(0.5, 0.5)
+		ring.BackgroundColor3 = Color3.fromRGB(56, 62, 78)
+		ring.BorderSizePixel = 0
+		ring.ZIndex = zBase + 2
+		ring.Parent = base
+		addCorner(ring, 99)
+		addStroke(ring, Color3.fromRGB(232, 132, 48), 1.4)
+		for _, pos in ipairs({{0.13,0.13},{0.87,0.13},{0.13,0.87},{0.87,0.87}}) do
 			local bolt = Instance.new("Frame")
 			bolt.Size = UDim2.fromScale(0.22, 0.22)
 			bolt.Position = UDim2.fromScale(pos[1], pos[2])
 			bolt.AnchorPoint = Vector2.new(0.5, 0.5)
-			bolt.BackgroundColor3 = Color3.fromRGB(224, 112, 38)
+			bolt.BackgroundColor3 = Color3.fromRGB(232, 126, 42)
 			bolt.BorderSizePixel = 0
-			bolt.ZIndex = zBase + 2
+			bolt.ZIndex = zBase + 3
 			bolt.Parent = base
-			addCorner(bolt, 3)
+			addCorner(bolt, 99)
 			addStroke(bolt, THEME.Outline, 1.1)
 		end
 	elseif towerDef.Id == "frost" then
-		-- 3 khoi tinh the bang xanh lam xep tang
-		addGradient(base, Color3.fromRGB(92, 206, 228), Color3.fromRGB(34, 126, 198), 90)
-		for _, ang in ipairs({-32, 32}) do
+		-- Be tinh the bang 3 khoi pha le phat sang xanh ngoc
+		addGradient(base, Color3.fromRGB(108, 224, 246), Color3.fromRGB(32, 118, 198), 90)
+		for _, sh in ipairs({{-34, 0.20, 0.44, 0.30, 0.62}, {34, 0.80, 0.44, 0.30, 0.62}, {0, 0.50, 0.14, 0.28, 0.46}}) do
 			local shard = Instance.new("Frame")
-			shard.Size = UDim2.fromScale(0.32, 0.62)
-			shard.Position = UDim2.fromScale(ang < 0 and 0.24 or 0.76, 0.42)
+			shard.Size = UDim2.fromScale(sh[4], sh[5])
+			shard.Position = UDim2.fromScale(sh[2], sh[3])
 			shard.AnchorPoint = Vector2.new(0.5, 0.5)
-			shard.Rotation = ang
-			shard.BackgroundColor3 = Color3.fromRGB(168, 226, 236)
+			shard.Rotation = sh[1]
+			shard.BackgroundColor3 = Color3.fromRGB(186, 240, 255)
 			shard.BorderSizePixel = 0
 			shard.ZIndex = zBase + 2
 			shard.Parent = base
 			addCorner(shard, 4)
-			addStroke(shard, THEME.Outline, 1.3)
+			addStroke(shard, Color3.fromRGB(48, 146, 214), 1.3)
+			addGradient(shard, Color3.fromRGB(232, 252, 255), Color3.fromRGB(82, 196, 238), 135)
 		end
 	elseif towerDef.Id == "tesla" then
-		-- De tim cong nghe + 2 tru cuon day dong 2 ben
-		addGradient(base, Color3.fromRGB(154, 72, 218), Color3.fromRGB(84, 34, 154), 90)
-		for _, ox in ipairs({0.18, 0.82}) do
+		-- Be cao the tim + 2 cuon day dong co vong dien xanh
+		addGradient(base, Color3.fromRGB(162, 78, 228), Color3.fromRGB(78, 28, 148), 90)
+		for _, ox in ipairs({0.16, 0.84}) do
 			local coil = Instance.new("Frame")
-			coil.Size = UDim2.fromScale(0.24, 0.54)
-			coil.Position = UDim2.fromScale(ox, 0.5)
+			coil.Size = UDim2.fromScale(0.24, 0.60)
+			coil.Position = UDim2.fromScale(ox, 0.48)
 			coil.AnchorPoint = Vector2.new(0.5, 0.5)
-			coil.BackgroundColor3 = Color3.fromRGB(208, 128, 52)
+			coil.BackgroundColor3 = Color3.fromRGB(218, 138, 56)
 			coil.BorderSizePixel = 0
 			coil.ZIndex = zBase + 2
 			coil.Parent = base
-			addCorner(coil, 4)
+			addCorner(coil, 5)
 			addStroke(coil, THEME.Outline, 1.3)
+			local arc = Instance.new("Frame")
+			arc.Size = UDim2.fromScale(1.15, 0.24)
+			arc.Position = UDim2.fromScale(0.5, 0.28)
+			arc.AnchorPoint = Vector2.new(0.5, 0.5)
+			arc.BackgroundColor3 = Color3.fromRGB(116, 238, 255)
+			arc.BorderSizePixel = 0
+			arc.ZIndex = zBase + 3
+			arc.Parent = coil
+			addCorner(arc, 99)
 		end
 	elseif towerDef.Id == "poison" then
-		addGradient(base, Color3.fromRGB(64, 196, 86), Color3.fromRGB(28, 108, 46), 90)
-		for _, pos in ipairs({{0.26,0.28},{0.74,0.28},{0.5,0.76}}) do
+		-- Vac doc gia kim + ho axit soi + 3 bong bong doc phat sang
+		addGradient(base, Color3.fromRGB(52, 168, 76), Color3.fromRGB(22, 82, 38), 90)
+		local vat = Instance.new("Frame")
+		vat.Size = UDim2.fromScale(0.76, 0.76)
+		vat.Position = UDim2.fromScale(0.5, 0.5)
+		vat.AnchorPoint = Vector2.new(0.5, 0.5)
+		vat.BackgroundColor3 = Color3.fromRGB(108, 228, 66)
+		vat.BorderSizePixel = 0
+		vat.ZIndex = zBase + 2
+		vat.Parent = base
+		addCorner(vat, 99)
+		addStroke(vat, Color3.fromRGB(28, 62, 36), 1.6)
+		addGradient(vat, Color3.fromRGB(156, 248, 86), Color3.fromRGB(52, 174, 56), 135)
+		for _, pos in ipairs({{0.26,0.28,0.24},{0.74,0.30,0.20},{0.50,0.74,0.22}}) do
 			local bub = Instance.new("Frame")
-			bub.Size = UDim2.fromScale(0.24, 0.24)
+			bub.Size = UDim2.fromScale(pos[3], pos[3])
 			bub.Position = UDim2.fromScale(pos[1], pos[2])
 			bub.AnchorPoint = Vector2.new(0.5, 0.5)
-			bub.BackgroundColor3 = Color3.fromRGB(134, 232, 76)
+			bub.BackgroundColor3 = Color3.fromRGB(192, 255, 118)
 			bub.BorderSizePixel = 0
-			bub.ZIndex = zBase + 2
+			bub.ZIndex = zBase + 3
 			bub.Parent = base
 			addCorner(bub, 99)
-			addStroke(bub, THEME.Outline, 1.1)
+			addStroke(bub, Color3.fromRGB(38, 118, 42), 1.0)
 		end
 	elseif towerDef.Id == "buff" then
-		addGradient(base, Color3.fromRGB(224, 182, 48), Color3.fromRGB(154, 102, 22), 90)
+		-- Dai te vang hoang kim + 2 vong hao quang toa sang
+		addGradient(base, Color3.fromRGB(238, 196, 58), Color3.fromRGB(148, 96, 18), 90)
 		local halo = Instance.new("Frame")
-		halo.Size = UDim2.fromScale(0.92, 0.92)
+		halo.Size = UDim2.fromScale(0.96, 0.96)
 		halo.Position = UDim2.fromScale(0.5, 0.5)
 		halo.AnchorPoint = Vector2.new(0.5, 0.5)
 		halo.BackgroundTransparency = 1
 		halo.ZIndex = zBase + 2
 		halo.Parent = base
 		addCorner(halo, 99)
-		addStroke(halo, Color3.fromRGB(236, 218, 108), 1.8)
+		addStroke(halo, Color3.fromRGB(255, 236, 128), 2.0)
+		local star = Instance.new("Frame")
+		star.Size = UDim2.fromScale(0.56, 0.56)
+		star.Position = UDim2.fromScale(0.5, 0.5)
+		star.AnchorPoint = Vector2.new(0.5, 0.5)
+		star.Rotation = 45
+		star.BackgroundColor3 = Color3.fromRGB(255, 224, 96)
+		star.BorderSizePixel = 0
+		star.ZIndex = zBase + 2
+		star.Parent = base
+		addCorner(star, 4)
+		addStroke(star, Color3.fromRGB(178, 116, 22), 1.3)
 	elseif towerDef.Id == "laser" then
-		-- Thap thanh hong tim vien vang + doi canh thien than 2 ben
-		addGradient(base, Color3.fromRGB(214, 74, 152), Color3.fromRGB(136, 36, 108), 90)
+		-- Thanh dien Laze Than: 2 lop canh thien than vien vang + hao quang sao
+		addGradient(base, Color3.fromRGB(228, 78, 162), Color3.fromRGB(124, 28, 102), 90)
 		for _, side in ipairs({-1, 1}) do
 			local wing = Instance.new("Frame")
-			wing.Size = UDim2.fromScale(0.34, 0.66)
-			wing.Position = UDim2.fromScale(side < 0 and 0.04 or 0.96, 0.42)
+			wing.Size = UDim2.fromScale(0.38, 0.72)
+			wing.Position = UDim2.fromScale(side < 0 and 0.02 or 0.98, 0.42)
 			wing.AnchorPoint = Vector2.new(0.5, 0.5)
-			wing.Rotation = side * 22
-			wing.BackgroundColor3 = Color3.fromRGB(224, 118, 186)
+			wing.Rotation = side * 24
+			wing.BackgroundColor3 = Color3.fromRGB(242, 134, 206)
 			wing.BorderSizePixel = 0
 			wing.ZIndex = zBase + 2
 			wing.Parent = base
-			addCorner(wing, 6)
-			addStroke(wing, Color3.fromRGB(224, 184, 54), 1.5)
+			addCorner(wing, 7)
+			addStroke(wing, Color3.fromRGB(246, 206, 72), 1.7)
+			addGradient(wing, Color3.fromRGB(255, 192, 236), Color3.fromRGB(196, 68, 152), 90)
 		end
+		local halo = Instance.new("Frame")
+		halo.Size = UDim2.fromScale(0.84, 0.84)
+		halo.Position = UDim2.fromScale(0.5, 0.5)
+		halo.AnchorPoint = Vector2.new(0.5, 0.5)
+		halo.BackgroundTransparency = 1
+		halo.ZIndex = zBase + 2
+		halo.Parent = base
+		addCorner(halo, 99)
+		addStroke(halo, Color3.fromRGB(255, 224, 108), 1.5)
 	elseif towerDef.Id == "sniper" then
-		-- Thap Ban Tia: de thep toi vien do + ong ngam laser
-		addGradient(base, Color3.fromRGB(78, 96, 122), Color3.fromRGB(34, 42, 58), 90)
+		-- Boong-ke chien thuat thep toi + kinh ngam do laser + gia do thep
+		addGradient(base, Color3.fromRGB(84, 104, 132), Color3.fromRGB(30, 38, 54), 90)
+		local plate = Instance.new("Frame")
+		plate.Size = UDim2.fromScale(0.72, 0.72)
+		plate.Position = UDim2.fromScale(0.5, 0.5)
+		plate.AnchorPoint = Vector2.new(0.5, 0.5)
+		plate.Rotation = 45
+		plate.BackgroundColor3 = Color3.fromRGB(48, 58, 76)
+		plate.BorderSizePixel = 0
+		plate.ZIndex = zBase + 2
+		plate.Parent = base
+		addCorner(plate, 5)
+		addStroke(plate, Color3.fromRGB(142, 168, 198), 1.2)
 		local scope = Instance.new("Frame")
-		scope.Size = UDim2.fromScale(0.36, 0.36)
-		scope.Position = UDim2.fromScale(0.24, 0.24)
+		scope.Size = UDim2.fromScale(0.32, 0.32)
+		scope.Position = UDim2.fromScale(0.22, 0.22)
 		scope.AnchorPoint = Vector2.new(0.5, 0.5)
-		scope.BackgroundColor3 = Color3.fromRGB(238, 64, 58)
+		scope.BackgroundColor3 = Color3.fromRGB(248, 58, 58)
 		scope.BorderSizePixel = 0
 		scope.ZIndex = zBase + 3
 		scope.Parent = base
 		addCorner(scope, 99)
-		addStroke(scope, Color3.fromRGB(246, 224, 112), 1.4)
+		addStroke(scope, Color3.fromRGB(252, 228, 118), 1.5)
 	elseif towerDef.Id == "barracks" then
-		-- Thap Goi Linh: thanh trai xanh hoang gia + khien vang & la co
-		addGradient(base, Color3.fromRGB(86, 138, 214), Color3.fromRGB(38, 66, 132), 90)
+		-- Thanh trai Bo Binh: tuong da xanh hoang gia + khien vang & co hieu do
+		addGradient(base, Color3.fromRGB(92, 148, 226), Color3.fromRGB(34, 62, 128), 90)
+		for _, m in ipairs({0.20, 0.50, 0.80}) do
+			local merlon = Instance.new("Frame")
+			merlon.Size = UDim2.fromScale(0.20, 0.16)
+			merlon.Position = UDim2.fromScale(m, 0.08)
+			merlon.AnchorPoint = Vector2.new(0.5, 0.5)
+			merlon.BackgroundColor3 = Color3.fromRGB(132, 178, 242)
+			merlon.BorderSizePixel = 0
+			merlon.ZIndex = zBase + 2
+			merlon.Parent = base
+			addCorner(merlon, 2)
+			addStroke(merlon, THEME.Outline, 1.0)
+		end
 		local crest = Instance.new("Frame")
-		crest.Size = UDim2.fromScale(0.46, 0.52)
-		crest.Position = UDim2.fromScale(0.5, 0.52)
+		crest.Size = UDim2.fromScale(0.46, 0.54)
+		crest.Position = UDim2.fromScale(0.5, 0.54)
 		crest.AnchorPoint = Vector2.new(0.5, 0.5)
-		crest.BackgroundColor3 = Color3.fromRGB(236, 192, 56)
+		crest.BackgroundColor3 = Color3.fromRGB(242, 198, 58)
 		crest.BorderSizePixel = 0
 		crest.ZIndex = zBase + 3
 		crest.Parent = base
-		addCorner(crest, 5)
+		addCorner(crest, 6)
 		addStroke(crest, THEME.Outline, 1.4)
+		addGradient(crest, Color3.fromRGB(255, 224, 102), Color3.fromRGB(196, 134, 24), 90)
 	elseif towerDef.Id == "flame" then
-		-- Thap Lua: de sat den vien dung nham do + loi lua kim cuong gon dep
-		addGradient(base, Color3.fromRGB(64, 34, 36), Color3.fromRGB(28, 14, 18), 90)
+		-- Thap Lua: lo ren hac dien thach + vien dung nham ruc + loi kim cuong lua
+		addGradient(base, Color3.fromRGB(68, 34, 38), Color3.fromRGB(24, 12, 16), 90)
 		local lavaRim = Instance.new("Frame")
-		lavaRim.Size = UDim2.fromScale(0.82, 0.82)
+		lavaRim.Size = UDim2.fromScale(0.84, 0.84)
 		lavaRim.Position = UDim2.fromScale(0.5, 0.5)
 		lavaRim.AnchorPoint = Vector2.new(0.5, 0.5)
-		lavaRim.BackgroundColor3 = Color3.fromRGB(186, 42, 22)
+		lavaRim.BackgroundColor3 = Color3.fromRGB(198, 46, 22)
 		lavaRim.BorderSizePixel = 0
 		lavaRim.ZIndex = zBase + 2
 		lavaRim.Parent = base
-		addCorner(lavaRim, 8)
-		addStroke(lavaRim, Color3.fromRGB(248, 166, 44), 1.6)
-		addGradient(lavaRim, Color3.fromRGB(238, 92, 28), Color3.fromRGB(132, 24, 18), 135)
+		addCorner(lavaRim, 9)
+		addStroke(lavaRim, Color3.fromRGB(255, 182, 52), 1.8)
+		addGradient(lavaRim, Color3.fromRGB(248, 106, 32), Color3.fromRGB(136, 22, 18), 135)
 		local gem = Instance.new("Frame")
-		gem.Size = UDim2.fromScale(0.36, 0.36)
+		gem.Size = UDim2.fromScale(0.38, 0.38)
 		gem.Position = UDim2.fromScale(0.5, 0.5)
 		gem.AnchorPoint = Vector2.new(0.5, 0.5)
 		gem.Rotation = 45
-		gem.BackgroundColor3 = Color3.fromRGB(255, 224, 92)
+		gem.BackgroundColor3 = Color3.fromRGB(255, 232, 108)
 		gem.BorderSizePixel = 0
 		gem.ZIndex = zBase + 3
 		gem.Parent = lavaRim
 		addCorner(gem, 3)
 	end
 
-	-- Khop xoay nong sung (Turret pivot)
+	-- Khop xoay nong sung 3D (Turret pivot) co gradient noi khoi
 	local turret = Instance.new("Frame")
 	turret.Size = UDim2.fromScale(0.56, 0.56)
-	turret.Position = UDim2.fromScale(0.5, 0.5)
+	turret.Position = UDim2.fromScale(0.5, 0.48)
 	turret.AnchorPoint = Vector2.new(0.5, 0.5)
 	turret.BackgroundColor3 = towerDef.TopCol
 	turret.BorderSizePixel = 0
@@ -811,29 +914,30 @@ function GFX.buildTowerSprite(parent, towerDef, size, zBase)
 	turret.Parent = root
 	addCorner(turret, 99)
 	addStroke(turret, THEME.Outline, 1.8)
+	addGradient(turret, lightenCol(towerDef.TopCol, 0.24), darkenCol(towerDef.TopCol, 0.70), 90)
 
-	-- Nong sung / vu khi chi ve ben phai (0 do)
+	-- Nong sung / vu khi chi ve ben phai (0 do) voi dau nong chi tiet
 	local barrel = Instance.new("Frame")
 	if towerDef.Id == "cannon" then
-		barrel.Size = UDim2.fromScale(0.92, 0.54)
-		barrel.BackgroundColor3 = Color3.fromRGB(48, 52, 66)
+		barrel.Size = UDim2.fromScale(0.96, 0.56)
+		barrel.BackgroundColor3 = Color3.fromRGB(52, 56, 72)
 	elseif towerDef.Id == "archer" then
-		barrel.Size = UDim2.fromScale(0.84, 0.24)
-		barrel.BackgroundColor3 = Color3.fromRGB(214, 182, 68)
+		barrel.Size = UDim2.fromScale(0.88, 0.22)
+		barrel.BackgroundColor3 = Color3.fromRGB(232, 198, 78)
 	elseif towerDef.Id == "laser" then
-		barrel.Size = UDim2.fromScale(0.95, 0.30)
-		barrel.BackgroundColor3 = Color3.fromRGB(228, 102, 188)
+		barrel.Size = UDim2.fromScale(1.02, 0.30)
+		barrel.BackgroundColor3 = Color3.fromRGB(242, 114, 198)
 	elseif towerDef.Id == "sniper" then
-		barrel.Size = UDim2.fromScale(1.18, 0.22)
-		barrel.BackgroundColor3 = Color3.fromRGB(46, 54, 68)
+		barrel.Size = UDim2.fromScale(1.24, 0.22)
+		barrel.BackgroundColor3 = Color3.fromRGB(48, 58, 74)
 	elseif towerDef.Id == "flame" then
-		barrel.Size = UDim2.fromScale(0.88, 0.44)
+		barrel.Size = UDim2.fromScale(0.94, 0.46)
 		barrel.BackgroundColor3 = Color3.fromRGB(246, 134, 34)
 	elseif towerDef.Id == "barracks" then
-		barrel.Size = UDim2.fromScale(0.56, 0.24)
-		barrel.BackgroundColor3 = Color3.fromRGB(232, 238, 246)
+		barrel.Size = UDim2.fromScale(0.62, 0.24)
+		barrel.BackgroundColor3 = Color3.fromRGB(238, 244, 252)
 	else
-		barrel.Size = UDim2.fromScale(0.78, 0.32)
+		barrel.Size = UDim2.fromScale(0.82, 0.32)
 		barrel.BackgroundColor3 = towerDef.Accent
 	end
 	barrel.Position = UDim2.fromScale(0.55, 0.5)
@@ -843,32 +947,87 @@ function GFX.buildTowerSprite(parent, towerDef, size, zBase)
 	barrel.Parent = turret
 	addCorner(barrel, 4)
 	addStroke(barrel, THEME.Outline, 1.5)
+	addGradient(barrel, lightenCol(barrel.BackgroundColor3, 0.20), darkenCol(barrel.BackgroundColor3, 0.68), 90)
 
-	-- Vong canh cung cho thap Cung Thu hoac vien cam cho Dai Bac
+	-- Chi tiet dau nong rieng cho tung thap
 	if towerDef.Id == "archer" then
 		local bow = Instance.new("Frame")
-		bow.Size = UDim2.fromScale(0.28, 1.15)
+		bow.Size = UDim2.fromScale(0.28, 1.20)
 		bow.Position = UDim2.fromScale(0.68, 0.5)
 		bow.AnchorPoint = Vector2.new(0.5, 0.5)
-		bow.BackgroundColor3 = Color3.fromRGB(154, 96, 44)
+		bow.BackgroundColor3 = Color3.fromRGB(164, 102, 46)
 		bow.BorderSizePixel = 0
 		bow.ZIndex = zBase + 4
 		bow.Parent = turret
 		addCorner(bow, 6)
 		addStroke(bow, THEME.Outline, 1.2)
+		local tip = Instance.new("Frame")
+		tip.Size = UDim2.fromScale(0.24, 1.45)
+		tip.Position = UDim2.fromScale(0.96, 0.5)
+		tip.AnchorPoint = Vector2.new(0.5, 0.5)
+		tip.Rotation = 45
+		tip.BackgroundColor3 = Color3.fromRGB(245, 248, 255)
+		tip.BorderSizePixel = 0
+		tip.ZIndex = zBase + 4
+		tip.Parent = barrel
+		addCorner(tip, 2)
 	elseif towerDef.Id == "cannon" then
 		local band = Instance.new("Frame")
-		band.Size = UDim2.fromScale(0.24, 1.04)
-		band.Position = UDim2.fromScale(0.55, 0.5)
+		band.Size = UDim2.fromScale(0.24, 1.08)
+		band.Position = UDim2.fromScale(0.52, 0.5)
 		band.AnchorPoint = Vector2.new(0.5, 0.5)
-		band.BackgroundColor3 = Color3.fromRGB(224, 118, 38)
+		band.BackgroundColor3 = Color3.fromRGB(238, 128, 42)
 		band.BorderSizePixel = 0
 		band.ZIndex = zBase + 4
 		band.Parent = barrel
 		addCorner(band, 2)
+		local muzzle = Instance.new("Frame")
+		muzzle.Size = UDim2.fromScale(0.22, 1.18)
+		muzzle.Position = UDim2.fromScale(0.96, 0.5)
+		muzzle.AnchorPoint = Vector2.new(0.5, 0.5)
+		muzzle.BackgroundColor3 = Color3.fromRGB(34, 38, 50)
+		muzzle.BorderSizePixel = 0
+		muzzle.ZIndex = zBase + 4
+		muzzle.Parent = barrel
+		addCorner(muzzle, 3)
+		addStroke(muzzle, THEME.Outline, 1.2)
+	elseif towerDef.Id == "sniper" then
+		local brake = Instance.new("Frame")
+		brake.Size = UDim2.fromScale(0.20, 1.55)
+		brake.Position = UDim2.fromScale(0.98, 0.5)
+		brake.AnchorPoint = Vector2.new(0.5, 0.5)
+		brake.BackgroundColor3 = Color3.fromRGB(232, 68, 62)
+		brake.BorderSizePixel = 0
+		brake.ZIndex = zBase + 4
+		brake.Parent = barrel
+		addCorner(brake, 2)
+		addStroke(brake, THEME.Outline, 1.1)
+	elseif towerDef.Id == "laser" then
+		local prism = Instance.new("Frame")
+		prism.Size = UDim2.fromScale(0.28, 1.35)
+		prism.Position = UDim2.fromScale(0.94, 0.5)
+		prism.AnchorPoint = Vector2.new(0.5, 0.5)
+		prism.Rotation = 45
+		prism.BackgroundColor3 = Color3.fromRGB(255, 232, 122)
+		prism.BorderSizePixel = 0
+		prism.ZIndex = zBase + 4
+		prism.Parent = barrel
+		addCorner(prism, 3)
+		addStroke(prism, Color3.fromRGB(224, 72, 152), 1.3)
+	elseif towerDef.Id == "flame" then
+		local nozzle = Instance.new("Frame")
+		nozzle.Size = UDim2.fromScale(0.26, 1.22)
+		nozzle.Position = UDim2.fromScale(0.94, 0.5)
+		nozzle.AnchorPoint = Vector2.new(0.5, 0.5)
+		nozzle.BackgroundColor3 = Color3.fromRGB(255, 214, 78)
+		nozzle.BorderSizePixel = 0
+		nozzle.ZIndex = zBase + 4
+		nozzle.Parent = barrel
+		addCorner(nozzle, 3)
+		addStroke(nozzle, Color3.fromRGB(186, 42, 22), 1.3)
 	end
 
-	-- Loi phat sang o dinh thap
+	-- Loi nang luong phat sang + diem sang trang o dinh thap
 	local core = Instance.new("Frame")
 	core.Size = UDim2.fromScale(0.46, 0.46)
 	core.Position = UDim2.fromScale(0.5, 0.5)
@@ -879,6 +1038,18 @@ function GFX.buildTowerSprite(parent, towerDef, size, zBase)
 	core.Parent = turret
 	addCorner(core, 99)
 	addStroke(core, THEME.Outline, 1.2)
+	addGradient(core, lightenCol(towerDef.Accent, 0.35), darkenCol(towerDef.Accent, 0.72), 135)
+
+	local glint = Instance.new("Frame")
+	glint.Size = UDim2.fromScale(0.40, 0.40)
+	glint.Position = UDim2.fromScale(0.36, 0.34)
+	glint.AnchorPoint = Vector2.new(0.5, 0.5)
+	glint.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	glint.BackgroundTransparency = 0.25
+	glint.BorderSizePixel = 0
+	glint.ZIndex = zBase + 6
+	glint.Parent = core
+	addCorner(glint, 99)
 
 	return root, turret, barrel, base
 end
@@ -4861,13 +5032,15 @@ local function buildMapBoard(mp)
 				bevel.BorderSizePixel = 0
 				bevel.ZIndex = 6
 				bevel.Parent = tile
-				if (x + y) % 2 == 0 then
+				addGradient(tile, lightenCol(mp.PathCol, 0.08), darkenCol(mp.PathCol, 0.88), 90)
+				local stPos = ((x + y) % 2 == 0) and {{0.30, 0.36, 11, 6}, {0.72, 0.68, 9, 5}} or {{0.68, 0.34, 10, 5}, {0.32, 0.68, 8, 5}}
+				for _, sp in ipairs(stPos) do
 					local stone = Instance.new("Frame")
-					stone.Size = UDim2.fromOffset(10, 6)
-					stone.Position = UDim2.fromScale(0.5, 0.5)
+					stone.Size = UDim2.fromOffset(sp[3], sp[4])
+					stone.Position = UDim2.fromScale(sp[1], sp[2])
 					stone.AnchorPoint = Vector2.new(0.5, 0.5)
 					stone.BackgroundColor3 = mp.PathBorder
-					stone.BackgroundTransparency = 0.5
+					stone.BackgroundTransparency = 0.45
 					stone.BorderSizePixel = 0
 					stone.ZIndex = 6
 					stone.Parent = tile
@@ -4924,16 +5097,28 @@ local function buildMapBoard(mp)
 				end)
 			else
 				tile.BackgroundColor3 = ((x + y) % 2 == 0) and mp.Grass1 or mp.Grass2
-				if (x * 7 + y * 13) % 5 == 0 then
+				if (x * 7 + y * 13) % 4 == 0 then
+					local dCol = mp.BossArena and Color3.fromRGB(228, 102, 52) or (mp.Endless and Color3.fromRGB(108, 212, 242) or Color3.fromRGB(108, 194, 96))
 					local deco = Instance.new("Frame")
-					deco.Size = UDim2.fromOffset(6, 6)
-					deco.Position = UDim2.fromOffset(8 + ((x * 5) % 20), 8 + ((y * 7) % 20))
-					deco.BackgroundColor3 = mp.BossArena and Color3.fromRGB(218, 92, 52) or (mp.Endless and Color3.fromRGB(92, 198, 224) or Color3.fromRGB(98, 178, 92))
-					deco.BackgroundTransparency = 0.55
+					deco.Size = UDim2.fromOffset(7, 4)
+					deco.Position = UDim2.fromOffset(7 + ((x * 5) % 18), 8 + ((y * 7) % 18))
+					deco.Rotation = ((x + y) % 2 == 0) and -18 or 18
+					deco.BackgroundColor3 = dCol
+					deco.BackgroundTransparency = 0.45
 					deco.BorderSizePixel = 0
 					deco.ZIndex = 6
 					deco.Parent = tile
 					addCorner(deco, 99)
+					local deco2 = Instance.new("Frame")
+					deco2.Size = UDim2.fromOffset(5, 3)
+					deco2.Position = UDim2.fromOffset(11 + ((x * 5) % 18), 11 + ((y * 7) % 18))
+					deco2.Rotation = -deco.Rotation
+					deco2.BackgroundColor3 = lightenCol(dCol, 0.25)
+					deco2.BackgroundTransparency = 0.50
+					deco2.BorderSizePixel = 0
+					deco2.ZIndex = 6
+					deco2.Parent = tile
+					addCorner(deco2, 99)
 				end
 				tile.MouseButton1Click:Connect(function()
 					if TD.over or TD.paused then return end
@@ -4992,27 +5177,49 @@ local function buildMapBoard(mp)
 	local pStart = TD.pathPoints[1]
 	local pEnd = TD.pathPoints[#TD.pathPoints]
 	local gate = Instance.new("Frame")
-	gate.Size = UDim2.fromOffset(34, 34)
+	gate.Size = UDim2.fromOffset(36, 36)
 	gate.Position = UDim2.fromOffset(pStart.x, pStart.y)
 	gate.AnchorPoint = Vector2.new(0.5, 0.5)
-	gate.BackgroundColor3 = Color3.fromRGB(54, 58, 72)
+	gate.BackgroundColor3 = Color3.fromRGB(46, 36, 62)
 	gate.BorderSizePixel = 0
 	gate.ZIndex = 7
 	gate.Parent = UI.tileLayer
-	addCorner(gate, 10)
-	addStroke(gate, THEME.Outline, 2.2)
+	addCorner(gate, 11)
+	addStroke(gate, Color3.fromRGB(238, 78, 102), 2.2)
+	addGradient(gate, Color3.fromRGB(72, 46, 88), Color3.fromRGB(28, 18, 42), 135)
+	for _, rp in ipairs({{0.14,0.14},{0.86,0.14},{0.14,0.86},{0.86,0.86}}) do
+		local rune = Instance.new("Frame")
+		rune.Size = UDim2.fromOffset(5, 5)
+		rune.Position = UDim2.fromScale(rp[1], rp[2])
+		rune.AnchorPoint = Vector2.new(0.5, 0.5)
+		rune.BackgroundColor3 = Color3.fromRGB(255, 168, 88)
+		rune.BorderSizePixel = 0
+		rune.ZIndex = 8
+		rune.Parent = gate
+		addCorner(rune, 99)
+	end
 
 	local vortex = Instance.new("Frame")
-	vortex.Size = UDim2.fromOffset(22, 22)
+	vortex.Size = UDim2.fromOffset(24, 24)
 	vortex.Position = UDim2.fromScale(0.5, 0.5)
 	vortex.AnchorPoint = Vector2.new(0.5, 0.5)
-	vortex.BackgroundColor3 = Color3.fromRGB(218, 42, 58)
+	vortex.BackgroundColor3 = Color3.fromRGB(228, 46, 78)
 	vortex.BorderSizePixel = 0
 	vortex.ZIndex = 8
 	vortex.Parent = gate
-	addCorner(vortex, 7)
-	addStroke(vortex, Color3.fromRGB(232, 118, 86), 1.5)
-	addGradient(vortex, Color3.fromRGB(232, 68, 72), Color3.fromRGB(112, 16, 32), 45)
+	addCorner(vortex, 8)
+	addStroke(vortex, Color3.fromRGB(255, 142, 102), 1.8)
+	addGradient(vortex, Color3.fromRGB(255, 88, 112), Color3.fromRGB(118, 14, 48), 45)
+	local vCore = Instance.new("Frame")
+	vCore.Size = UDim2.fromOffset(10, 10)
+	vCore.Position = UDim2.fromScale(0.5, 0.5)
+	vCore.AnchorPoint = Vector2.new(0.5, 0.5)
+	vCore.Rotation = 45
+	vCore.BackgroundColor3 = Color3.fromRGB(255, 224, 142)
+	vCore.BorderSizePixel = 0
+	vCore.ZIndex = 9
+	vCore.Parent = vortex
+	addCorner(vCore, 3)
 	UI.portalVortex = vortex
 
 	-- Thanh Tri 3D theo tung che do choi
@@ -5046,8 +5253,29 @@ local function buildMapBoard(mp)
 		addStroke(spire, THEME.Outline, 1.3)
 		addGradient(spire, lightenCol(cRoofCol, 0.22), darkenCol(cRoofCol, 0.65), 90)
 	end
+	-- Co hieu vang tren dinh thap giua & 2 cua so sang
+	local cFlag = Instance.new("Frame")
+	cFlag.Size = UDim2.fromOffset(8, 5)
+	cFlag.Position = UDim2.fromScale(0.62, -0.14)
+	cFlag.AnchorPoint = Vector2.new(0.5, 0.5)
+	cFlag.BackgroundColor3 = Color3.fromRGB(255, 212, 68)
+	cFlag.BorderSizePixel = 0
+	cFlag.ZIndex = 9
+	cFlag.Parent = castle
+	addCorner(cFlag, 2)
+	for _, wx in ipairs({0.26, 0.74}) do
+		local win = Instance.new("Frame")
+		win.Size = UDim2.fromOffset(5, 7)
+		win.Position = UDim2.fromScale(wx, 0.44)
+		win.AnchorPoint = Vector2.new(0.5, 0.5)
+		win.BackgroundColor3 = Color3.fromRGB(255, 232, 136)
+		win.BorderSizePixel = 0
+		win.ZIndex = 8
+		win.Parent = castle
+		addCorner(win, 2)
+	end
 	local cGate = Instance.new("Frame")
-	cGate.Size = UDim2.fromOffset(14, 15)
+	cGate.Size = UDim2.fromOffset(15, 16)
 	cGate.Position = UDim2.fromScale(0.5, 0.74)
 	cGate.AnchorPoint = Vector2.new(0.5, 0.5)
 	cGate.BackgroundColor3 = cGateCol
@@ -5055,7 +5283,7 @@ local function buildMapBoard(mp)
 	cGate.ZIndex = 8
 	cGate.Parent = castle
 	addCorner(cGate, 6)
-	addStroke(cGate, THEME.Outline, 1.3)
+	addStroke(cGate, Color3.fromRGB(242, 198, 72), 1.4)
 end
 
 local function buildWaveQueue(waveNum)
@@ -8283,7 +8511,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v9.9 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v10.0 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
