@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v10.3 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v10.6 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -168,9 +168,9 @@ local TOWERS = {
 	},
 	{
 		Id = "sniper", Name = "Bắn Tỉa", Cost = 240, UpgradeCost = 195,
-		Damage = 535, Range = 350, FireRate = 3.50, CritChance = 0.32,
+		Damage = 535, Range = 350, FireRate = 3.50, CritChance = 0.45,
 		Kind = "Sniper", BaseCol = Color3.fromRGB(56, 72, 92), TopCol = Color3.fromRGB(196, 204, 214),
-		Accent = Color3.fromRGB(232, 72, 62), Desc = "Tầm siêu xa 350, ST cực đại 535 xuyên giáp trị Boss"
+		Accent = Color3.fromRGB(232, 72, 62), Desc = "Tầm siêu xa 350, 45% Headshot x3 sát thương & xuyên giáp"
 	},
 	{
 		Id = "tesla", Name = "Lôi Điện", Cost = 270, UpgradeCost = 220,
@@ -180,15 +180,15 @@ local TOWERS = {
 	},
 	{
 		Id = "flame", Name = "Tháp Lửa", Cost = 300, UpgradeCost = 240,
-		Damage = 80, Range = 72, FireRate = 0.10, Splash = 46, BurnDps = 28, BurnDur = 3.2,
+		Damage = 33, Range = 72, FireRate = 0.10, Splash = 46, BurnDps = 18, BurnDur = 3.2,
 		Kind = "Flame", BaseCol = Color3.fromRGB(218, 72, 34), TopCol = Color3.fromRGB(244, 172, 42),
-		Accent = Color3.fromRGB(252, 212, 64), Desc = "Tầm ngắn, phun hàng lửa siêu tốc 0.1s & thiêu đốt mạnh"
+		Accent = Color3.fromRGB(252, 212, 64), Desc = "Tầm ngắn, phun hàng lửa siêu tốc 0.1s & thiêu đốt theo giây"
 	},
 	{
 		Id = "laser", Name = "Laze Thần", Cost = 2000, UpgradeCost = 1200,
-		Damage = 320, Range = 172, FireRate = 0.30,
+		Damage = 139, Range = 172, FireRate = 1.00,
 		Kind = "Laser", BaseCol = Color3.fromRGB(204, 58, 118), TopCol = Color3.fromRGB(224, 184, 54),
-		Accent = Color3.fromRGB(228, 92, 168), Desc = "C1-3 bắn tia thường 0.3s; C4+ chiếu laze liên tục đa tia"
+		Accent = Color3.fromRGB(228, 92, 168), Desc = "C1-3 bắn thường (1.0s); lên C4+ bắn siêu tốc liên tục đa tia"
 	},
 }
 
@@ -3932,43 +3932,11 @@ function SEC.buildGameUI()
 	addStroke(endChartBox, Color3.fromRGB(64, 72, 118), 1.4)
 	UI.endChartBox = endChartBox
 
-	local contUrl = getMapImageAsset("btn_continue")
-	local repUrl  = getMapImageAsset("btn_replay")
-	if contUrl or repUrl then
-		local cb = Instance.new("ImageButton")
-		cb.Size = UDim2.fromOffset(162, 42)
-		cb.Position = UDim2.fromOffset(18, 232)
-		cb.BackgroundTransparency = 1
-		cb.Image = repUrl or contUrl
-		cb.ScaleType = Enum.ScaleType.Fit
-		cb.AutoButtonColor = false
-		cb.BorderSizePixel = 0
-		cb.ZIndex = 47
-		cb.Parent = endCard
-		UI.endReplayBtn = cb
-		UI.endReplayIsImg = true
-	else
-		local rb, rlbl = makeArcadeBtn(endCard, "CHƠI LẠI", UDim2.fromOffset(162, 38), UDim2.fromOffset(18, 234), Color3.fromRGB(42, 168, 238), Color3.fromRGB(18, 92, 196), 10, { TextSize = 12, ZIndex = 47, Depth = 4 })
-		UI.endReplayBtn = rb
-		UI.endReplayLbl = rlbl
-		UI.endReplayIsImg = false
-	end
-	local quitUrl = getMapImageAsset("pm_quit")
-	if quitUrl then
-		local qb = Instance.new("ImageButton")
-		qb.Size = UDim2.fromOffset(162, 42)
-		qb.Position = UDim2.fromOffset(196, 232)
-		qb.BackgroundTransparency = 1
-		qb.Image = quitUrl
-		qb.ScaleType = Enum.ScaleType.Fit
-		qb.AutoButtonColor = false
-		qb.BorderSizePixel = 0
-		qb.ZIndex = 47
-		qb.Parent = endCard
-		UI.endHomeBtn = qb
-	else
-		UI.endHomeBtn = makeArcadeBtn(endCard, "Thoát", UDim2.fromOffset(162, 38), UDim2.fromOffset(196, 234), Color3.fromRGB(224, 58, 66), Color3.fromRGB(158, 24, 34), 10, { TextSize = 13, ZIndex = 47, Depth = 4 })
-	end
+	local rb, rlbl = makeArcadeBtn(endCard, "CHƠI LẠI", UDim2.fromOffset(162, 40), UDim2.fromOffset(18, 233), Color3.fromRGB(42, 168, 238), Color3.fromRGB(18, 92, 196), 10, { TextSize = 14, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 47, Depth = 4 })
+	UI.endReplayBtn = rb
+	UI.endReplayLbl = rlbl
+	UI.endReplayIsImg = false
+	UI.endHomeBtn = makeArcadeBtn(endCard, "THOÁT", UDim2.fromOffset(162, 40), UDim2.fromOffset(196, 233), Color3.fromRGB(224, 58, 66), Color3.fromRGB(158, 24, 34), 10, { TextSize = 14, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 47, Depth = 4 })
 end
 SEC.buildGameUI()
 
@@ -4483,8 +4451,20 @@ local function spawnStormCloud(t)
 		if cl.Tower == t then table.insert(ownClouds, cl) end
 	end
 	if #ownClouds >= 6 then
-		for _, cl in ipairs(ownClouds) do cl.PowerMult = (cl.PowerMult or 1) + 0.20 end
-		spawnFloatingText(t.X, t.Y - 16, "MÂY SÉT +20%!", THEME.TextCyan)
+		for _, cl in ipairs(ownClouds) do
+			cl.PowerMult = (cl.PowerMult or 1) + 0.20
+			if cl.Node and cl.Node.Parent then
+				cl.Node.BackgroundColor3 = Color3.fromRGB(96, 46, 156)
+				local st = cl.Node:FindFirstChildOfClass("UIStroke")
+				if st then st.Color = THEME.TextGold st.Thickness = 2.0 end
+				for _, ch in ipairs(cl.Node:GetChildren()) do
+					if ch:IsA("Frame") then
+						ch.BackgroundColor3 = (ch.ZIndex == 24) and THEME.TextGold or Color3.fromRGB(128, 66, 198)
+					end
+				end
+			end
+		end
+		spawnFloatingText(t.X, t.Y - 16, "MÂY SÉT +20%!", THEME.TextGold)
 		return
 	end
 	local cloud = Instance.new("Frame")
@@ -4651,7 +4631,13 @@ local function updateHUD()
 		UI.upgradePopup.Visible = true
 		positionPopupNear(UI.upgradePopup, t.X, t.Y, 266, 126)
 		local brTxt = t.Branch and (" • " .. t.Branch) or ""
-		UI.upTitle.Text = string.format("%s • Cấp %d%s", t.Def.Name, t.Level, brTxt)
+		local extraTxt = ""
+		if t.Def.Kind == "Lightning" and (t.Level or 1) >= 4 then
+			extraTxt = string.format(" • Mây %d/10", t.StormShots or 0)
+		elseif t.Def.Kind ~= "Buff" then
+			extraTxt = " • Đã gây: " .. formatNum(math.floor(t.TotalDmg or 0))
+		end
+		UI.upTitle.Text = string.format("%s • C%d%s%s", t.Def.Name, t.Level, brTxt, extraTxt)
 		local isEvoChoice = (t.Level == 3 and not t.Branch)
 		if t.Def.Kind == "Buff" then
 			local isRng = (t.BuffMode == "range")
@@ -4681,7 +4667,7 @@ local function updateHUD()
 			UI.upStats.Text = string.format("ST: %d • Tầm: %d • %.2fs • %d/s", curD, curRg, effRate, curDps)
 			if isEvoChoice then
 				if t.Def.Kind == "Barracks" then
-					UI.upPreview.Text = "Chiến Binh: ST x1.65 & Chém nhanh | Bảo Vệ: Máu x2.15 & Giáp"
+					UI.upPreview.Text = "+1 Lính (3) • Chiến Binh: Chém lan | Bảo Vệ: Phản ST 35%"
 				else
 					local dA = math.floor(t.Damage * 1.50)
 					local rB = math.floor(t.Range * 1.16)
@@ -4721,7 +4707,8 @@ local function updateHUD()
 		elseif t.Def.Kind == "Barracks" then
 			local aliveCnt = 0
 			if t.Soldiers then for _, s in ipairs(t.Soldiers) do if s.Alive then aliveCnt += 1 end end end
-			UI.targetLbl.Text = "Lính: " .. tostring(aliveCnt) .. "/2"
+			local totS = t.Soldiers and #t.Soldiers or 2
+			UI.targetLbl.Text = "Lính: " .. tostring(aliveCnt) .. "/" .. tostring(totS)
 		else
 			local mNames = { First = "Xa nhất", Strong = "Máu cao", Weak = "Máu thấp" }
 			UI.targetLbl.Text = "Mục tiêu: " .. (mNames[t.TargetMode or "First"] or "Xa nhất")
@@ -4848,6 +4835,7 @@ local function clearMatchLayers(asyncMode)
 end
 
 local function finishMatch(won)
+	if saveState.SavedMatch ~= nil then saveState.SavedMatch = nil end
 	TD.over = true
 	TD.active = false
 	local mid = TD.map.Id
@@ -5040,17 +5028,19 @@ local function getTowerAt(gx, gy)
 	return nil
 end
 
-local function buildTowerAt(gx, gy, towerIdx)
-	if TD.over or TD.paused then return end
+local function buildTowerAt(gx, gy, towerIdx, isRestore)
+	if not isRestore and (TD.over or TD.paused) then return end
 	if TD.pathCells[gx .. "_" .. gy] then return end
 	if getTowerAt(gx, gy) then return end
 	local def = TOWERS[towerIdx]
 	if not def then return end
-	if TD.gold < def.Cost then
-		showToast("Không đủ vàng để xây " .. def.Name .. " (" .. def.Cost .. "V)!", THEME.TextRed, 2.0)
-		return
+	if not isRestore then
+		if TD.gold < def.Cost then
+			showToast("Không đủ vàng để xây " .. def.Name .. " (" .. def.Cost .. "V)!", THEME.TextRed, 2.0)
+			return
+		end
+		TD.gold -= def.Cost
 	end
-	TD.gold -= def.Cost
 	local cx, cy = cellCenter(gx, gy)
 	local holder = Instance.new("TextButton")
 	holder.Size = UDim2.fromOffset(CELL, CELL)
@@ -5089,7 +5079,7 @@ local function buildTowerAt(gx, gy, towerIdx)
 		Def = def, Level = 1, Branch = nil, TargetMode = "First", Invested = def.Cost,
 		Damage = def.Damage * dmgMult, Range = def.Range, FireRate = def.FireRate,
 		BuffDmg = (def.BuffDmg or 0) + buffPermBonus, BuffRate = def.BuffRate or 0, BuffRange = (def.Kind == "Buff") and (0.18 + buffPermBonus) or 0, BuffMode = "dmg",
-		Cooldown = 0, StunTimer = 0, FreezeTimer = 0, Node = holder, Turret = turret, Barrel = barrel, LvTag = lvTag,
+		Cooldown = 0, StunTimer = 0, FreezeTimer = 0, TotalDmg = 0, StormShots = 0, Node = holder, Turret = turret, Barrel = barrel, LvTag = lvTag,
 	}
 	local stBadge = Instance.new("TextLabel")
 	stBadge.Size = UDim2.fromOffset(30, 12)
@@ -5106,10 +5096,12 @@ local function buildTowerAt(gx, gy, towerIdx)
 	stBadge.Parent = holder
 	addCorner(stBadge, 4)
 	tObj.StunBadge = stBadge
-	playSfx("place", 1.1)
-	spawnExplosionRing(cx, cy, 24, def.Accent)
-	spawnHitSparks(cx, cy, def.Accent, 4)
-	TD.shakeTime = math.max(TD.shakeTime or 0, 0.08)
+	if not isRestore then
+		playSfx("place", 1.1)
+		spawnExplosionRing(cx, cy, 24, def.Accent)
+		spawnHitSparks(cx, cy, def.Accent, 4)
+		TD.shakeTime = math.max(TD.shakeTime or 0, 0.08)
+	end
 
 	if def.Kind == "Barracks" then
 		local bestRX, bestRY, bestD = cx, cy, 9999
@@ -5159,13 +5151,11 @@ local function buildTowerAt(gx, gy, towerIdx)
 		addStroke(fCloth, THEME.TextGold, 1.2)
 		tObj.FlagNode = flag
 		tObj.Soldiers = {}
-		for sIdx = 1, 2 do
-			local ox = (sIdx == 1) and -8 or 8
-			local oy = (sIdx == 1) and -4 or 6
+		local function spawnOneSoldier(ox, oy)
 			local sn = Instance.new("Frame")
 			sn.Size = UDim2.fromOffset(18, 18)
 			sn.AnchorPoint = Vector2.new(0.5, 0.5)
-			sn.Position = UDim2.fromOffset(cx, cy)
+			sn.Position = UDim2.fromOffset(tObj.X, tObj.Y)
 			sn.BackgroundColor3 = Color3.fromRGB(64, 134, 218)
 			sn.BorderSizePixel = 0
 			sn.ZIndex = 16
@@ -5173,7 +5163,6 @@ local function buildTowerAt(gx, gy, towerIdx)
 			addCorner(sn, 99)
 			addStroke(sn, THEME.Outline, 1.5)
 			addGradient(sn, Color3.fromRGB(118, 186, 246), Color3.fromRGB(36, 82, 164), 90)
-			-- Mu giap & mao do chien binh
 			local plume = Instance.new("Frame")
 			plume.Size = UDim2.fromOffset(8, 5)
 			plume.Position = UDim2.new(0.5, 0, 0, -2)
@@ -5183,7 +5172,6 @@ local function buildTowerAt(gx, gy, towerIdx)
 			plume.ZIndex = 17
 			plume.Parent = sn
 			addCorner(plume, 3)
-			-- Khien vang ben trai
 			local shield = Instance.new("Frame")
 			shield.Size = UDim2.fromOffset(7, 10)
 			shield.Position = UDim2.fromOffset(-3, 5)
@@ -5193,7 +5181,6 @@ local function buildTowerAt(gx, gy, towerIdx)
 			shield.Parent = sn
 			addCorner(shield, 3)
 			addStroke(shield, THEME.Outline, 1.1)
-			-- Kiem bac ben phai
 			local sword = Instance.new("Frame")
 			sword.Size = UDim2.fromOffset(4, 13)
 			sword.Position = UDim2.fromOffset(16, 1)
@@ -5212,17 +5199,24 @@ local function buildTowerAt(gx, gy, towerIdx)
 			sh.ZIndex = 18
 			sh.Parent = sn
 			addCorner(sh, 2)
-			local maxSHp = 120 + twPermLv * 20
+			local hpMult = (tObj.Branch == "Bảo Vệ") and 2.15 or ((tObj.Branch == "Chiến Binh") and 1.25 or 1.0)
+			local maxSHp = math.floor((120 + (tObj.Level or 1) * 55 + twPermLv * 20) * hpMult)
 			table.insert(tObj.Soldiers, {
-				X = cx, Y = cy, TX = bestRX + ox, TY = bestRY + oy, OX = ox, OY = oy,
+				X = tObj.X, Y = tObj.Y, TX = (tObj.RallyX or bestRX) + ox, TY = (tObj.RallyY or bestRY) + oy, OX = ox, OY = oy,
 				HP = maxSHp, MaxHP = maxSHp, OutCombat = 0,
 				AtkCd = 0, RespawnCd = 0, Alive = true, Node = sn, HpBar = sh, Shield = shield, Plume = plume
 			})
 		end
+		tObj.AddSoldierFn = spawnOneSoldier
+		spawnOneSoldier(-8, -4)
+		spawnOneSoldier(8, 6)
 	end
 	addQuestProg("build", 1)
 	table.insert(TD.towers, tObj)
-	refreshAllBuffHalos()
+	if not isRestore then
+		refreshAllBuffHalos()
+		if UI.saveActiveMatchFn then UI.saveActiveMatchFn() end
+	end
 	holder.MouseButton1Click:Connect(function()
 		TD.rallyTower = nil
 		TD.pendingCell = nil
@@ -5231,6 +5225,7 @@ local function buildTowerAt(gx, gy, towerIdx)
 	end)
 	closeBoardPopups()
 	updateHUD()
+	return tObj
 end
 
 local function getStageWaypoints(mp, stageNum)
@@ -5652,8 +5647,12 @@ local function spawnEnemy(kind)
 	return eObj
 end
 
-local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcName)
+local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcName, srcTower)
 	if e.Dead then return end
+	-- Thap Lua phoi hop: quai dang bi thieu dot nhan them +15% sat thuong tu moi thap khac
+	if (e.BurnTimer or 0) > 0 and srcName and srcName ~= "Tháp Lửa" then
+		dmg = dmg * 1.15
+	end
 	local isCrit = false
 	if srcName and dmg >= 8 and math.random(1, 100) <= 14 then
 		isCrit = true
@@ -5662,6 +5661,7 @@ local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcN
 	local actual = math.min(e.HP, dmg)
 	if srcName and actual > 0 then
 		TD.dmgByTower[srcName] = (TD.dmgByTower[srcName] or 0) + actual
+		if srcTower then srcTower.TotalDmg = (srcTower.TotalDmg or 0) + actual end
 		spawnDmgNumber(e.X, e.Y, math.max(1, math.floor(actual + 0.5)), isCrit)
 	end
 	e.HP -= dmg
@@ -5775,7 +5775,7 @@ local function fireTower(t, target, effDmg)
 				spawnExplosionRing(curTarget.X, curTarget.Y, 22, Color3.fromRGB(132, 224, 248))
 				spawnFloatingText(curTarget.X, curTarget.Y - 12, "SIÊU DẪN!", THEME.TextCyan)
 			end
-			damageEnemy(curTarget, hitDmg, nil, nil, nil, nil, t.Def.Name)
+			damageEnemy(curTarget, hitDmg, nil, nil, nil, nil, t.Def.Name, t)
 			curX, curY = curTarget.X, curTarget.Y
 			local nextBest, bestD = nil, 110
 			for _, other in ipairs(TD.enemies) do
@@ -5792,6 +5792,21 @@ local function fireTower(t, target, effDmg)
 				t.StormShots = 0
 				spawnStormCloud(t)
 			end
+			if not (t.StormBadge and t.StormBadge.Parent) and t.Node then
+				local sb = Instance.new("TextLabel")
+				sb.Size = UDim2.fromOffset(22, 11)
+				sb.Position = UDim2.fromOffset(0, 0)
+				sb.BackgroundColor3 = Color3.fromRGB(16, 32, 56)
+				sb.BorderSizePixel = 0
+				sb.TextColor3 = THEME.TextCyan
+				sb.Font = THEME.FontHead
+				sb.TextSize = 8
+				sb.ZIndex = 17
+				sb.Parent = t.Node
+				addCorner(sb, 4)
+				t.StormBadge = sb
+			end
+			if t.StormBadge then t.StormBadge.Text = tostring(t.StormShots) .. "/10" end
 		end
 	elseif t.Def.Kind == "Laser" then
 		playSfx("laser", 1.0)
@@ -5803,22 +5818,22 @@ local function fireTower(t, target, effDmg)
 			spawnExplosionRing(target.X, target.Y, 24, THEME.TextGreen)
 			spawnFloatingText(target.X, target.Y - 12, "BÙNG ĐỘC!", THEME.TextGreen)
 		end
-		damageEnemy(target, hitDmg, nil, nil, nil, nil, t.Def.Name)
+		damageEnemy(target, hitDmg, nil, nil, nil, nil, t.Def.Name, t)
 	elseif t.Def.Kind == "Sniper" then
 		playSfx("shoot", 0.65)
-		local isCrit = (math.random() < (t.Def.CritChance or 0.30))
+		local isCrit = (math.random() < (t.Def.CritChance or 0.45))
 		local armorPierce = (target.Def.Boss or (target.MaxHP or 0) >= 220) and 1.25 or 1.0
-		local sDmg = (isCrit and (dmg * 2.0) or dmg) * armorPierce
-		local sCol = isCrit and Color3.fromRGB(255, 68, 68) or Color3.fromRGB(255, 214, 92)
-		spawnBeamLine(mx, my, target.X, target.Y, sCol, isCrit and 4.5 or 2.8, 0.18)
-		spawnHitSparks(target.X, target.Y, sCol, isCrit and 5 or 3)
+		local sDmg = (isCrit and (dmg * 3.0) or dmg) * armorPierce
+		local sCol = isCrit and Color3.fromRGB(255, 58, 58) or Color3.fromRGB(255, 214, 92)
+		spawnBeamLine(mx, my, target.X, target.Y, sCol, isCrit and 5.0 or 2.8, 0.20)
+		spawnHitSparks(target.X, target.Y, sCol, isCrit and 6 or 3)
 		if isCrit then
-			spawnExplosionRing(target.X, target.Y, 26, THEME.TextRed)
-			spawnFloatingText(target.X, target.Y - 12, (armorPierce > 1) and "XUYÊN GIÁP!" or "CHÍ MẠNG!", THEME.TextRed)
+			spawnExplosionRing(target.X, target.Y, 30, THEME.TextRed)
+			spawnFloatingText(target.X, target.Y - 12, "HEADSHOT x3!", THEME.TextRed)
 		else
 			spawnExplosionRing(target.X, target.Y, 13, THEME.TextGold)
 		end
-		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name)
+		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name, t)
 		-- Ban Tia Cap 3+: Dan xuyen them 1 muc tieu gan do (65% ST)
 		if (t.Level or 1) >= 3 then
 			local best2, bd2 = nil, 95
@@ -5831,7 +5846,7 @@ local function fireTower(t, target, effDmg)
 			if best2 then
 				spawnBeamLine(target.X, target.Y, best2.X, best2.Y, sCol, 2.2, 0.15)
 				spawnHitSparks(best2.X, best2.Y, sCol, 2)
-				damageEnemy(best2, sDmg * 0.65, nil, nil, nil, nil, t.Def.Name)
+				damageEnemy(best2, sDmg * 0.65, nil, nil, nil, nil, t.Def.Name, t)
 			end
 		end
 	elseif t.Def.Kind == "Flame" then
@@ -5915,7 +5930,7 @@ local function fireTower(t, target, effDmg)
 				oe.BurnTimer = math.max(oe.BurnTimer or 0, t.Def.BurnDur or 3.6)
 				oe.BurnDps = math.max(oe.BurnDps or 0, burnDps)
 				oe.BurnSrc = t.Def.Name
-				damageEnemy(oe, fDmg, nil, nil, nil, nil, t.Def.Name)
+				damageEnemy(oe, fDmg, nil, nil, nil, nil, t.Def.Name, t)
 			end
 		end
 	else
@@ -5996,30 +6011,78 @@ local function fireTower(t, target, effDmg)
 			Speed = t.Def.ProjSpeed or 320, Damage = dmg,
 			Splash = t.Def.Splash, Slow = t.Def.Slow, SlowDur = t.Def.SlowDur,
 			PoisonDps = t.Def.PoisonDps and (t.Def.PoisonDps * t.Level) or nil, PoisonDur = t.Def.PoisonDur,
-			SrcName = t.Def.Name, Color = t.Def.Accent, Node = pNode
+			SrcName = t.Def.Name, SrcTower = t, Color = t.Def.Accent, Node = pNode
 		})
-		-- Cung Thu Cap 3+: Ban them mui ten thu 2 (65% ST) vao muc tieu phu hoac cung muc tieu
+		-- Cung Thu Cap 3+: Ban them mui ten thu 2 (65% ST); Nhanh Sieu Toc C4+: ban them mui thu 3 (55% ST)
 		if t.Def.Kind == "Arrow" and (t.Level or 1) >= 3 then
-			local tgt2 = target
-			for _, oe in ipairs(TD.enemies) do
-				if oe ~= target and not oe.Dead and math.sqrt((oe.X - t.X)^2 + (oe.Y - t.Y)^2) <= t.Range then
-					tgt2 = oe
-					break
+			local extraCount = ((t.Level or 1) >= 4 and t.Branch == "Siêu Tốc") and 2 or 1
+			local used = { [target] = true }
+			for ai = 1, extraCount do
+				local tgtExtra = target
+				for _, oe in ipairs(TD.enemies) do
+					if not used[oe] and not oe.Dead and math.sqrt((oe.X - t.X)^2 + (oe.Y - t.Y)^2) <= t.Range then
+						tgtExtra = oe
+						used[oe] = true
+						break
+					end
 				end
+				local pExtra = pNode:Clone()
+				pExtra.Position = UDim2.fromOffset(mx + math.random(-5, 5), my + math.random(-5, 5))
+				pExtra.Parent = UI.fxLayer
+				table.insert(TD.projectiles, {
+					X = mx, Y = my, Target = tgtExtra, TX = tgtExtra.X, TY = tgtExtra.Y,
+					Speed = (t.Def.ProjSpeed or 320) * (1.04 + ai * 0.04), Damage = dmg * ((ai == 1) and 0.65 or 0.55),
+					SrcName = t.Def.Name, SrcTower = t, Color = t.Def.Accent, Node = pExtra
+				})
 			end
-			local p2 = pNode:Clone()
-			p2.Position = UDim2.fromOffset(mx + math.random(-4, 4), my + math.random(-4, 4))
-			p2.Parent = UI.fxLayer
-			table.insert(TD.projectiles, {
-				X = mx, Y = my, Target = tgt2, TX = tgt2.X, TY = tgt2.Y,
-				Speed = (t.Def.ProjSpeed or 320) * 1.06, Damage = dmg * 0.65,
-				SrcName = t.Def.Name, Color = t.Def.Accent, Node = p2
-			})
 		end
 	end
 end
 
-local function startNewMatch()
+local function saveActiveMatch()
+	if not (TD.active and not TD.over and TD.map) then return end
+	local tList = {}
+	for _, t in ipairs(TD.towers) do
+		table.insert(tList, {
+			gx = t.GX, gy = t.GY, id = t.Def.Id, lv = t.Level, br = t.Branch,
+			tm = t.TargetMode, bm = t.BuffMode, inv = t.Invested,
+			dmg = t.Damage, rng = t.Range, fr = t.FireRate,
+			bd = t.BuffDmg, brt = t.BuffRate, brg = t.BuffRange,
+			rx = t.RallyX, ry = t.RallyY, tdmg = math.floor(t.TotalDmg or 0),
+		})
+	end
+	local trList = {}
+	for _, tr in ipairs(TD.traps) do
+		table.insert(trList, { id = tr.Def.Id, x = tr.X, y = tr.Y, uses = tr.Uses })
+	end
+	saveState.SavedMatch = {
+		mapIdx = saveState.SelectedMap,
+		mapId = TD.map.Id,
+		stage = TD.stage or 1,
+		diff = saveState.Difficulty,
+		wave = TD.wave or 0,
+		gold = math.floor(TD.gold or 0),
+		lives = TD.lives or 20,
+		maxLives = TD.maxLives or 20,
+		kills = TD.kills or 0,
+		speedMult = TD.speedMult or 1,
+		autoWave = TD.autoWave and true or false,
+		towers = tList,
+		traps = trList,
+	}
+	saveData()
+end
+UI.saveActiveMatchFn = saveActiveMatch
+
+local function clearSavedMatch()
+	if saveState.SavedMatch ~= nil then
+		saveState.SavedMatch = nil
+		saveData()
+	end
+end
+
+local function startNewMatch(keepSaved)
+	if not keepSaved then clearSavedMatch() end
 	TD.map = MAPS[saveState.SelectedMap] or MAPS[1]
 	local maxU = math.clamp(saveState.StageUnlocked[TD.map.Id] or 1, 1, 7)
 	TD.stage = TD.map.Endless and 1 or math.clamp(saveState.SelectedStage or 1, 1, maxU)
@@ -6064,7 +6127,161 @@ local function startNewMatch()
 	updateHUD()
 end
 
+local function resumeSavedMatch(sm)
+	if not sm then startNewMatch() return end
+	if sm.mapIdx and MAPS[sm.mapIdx] then saveState.SelectedMap = sm.mapIdx end
+	if sm.stage then saveState.SelectedStage = sm.stage end
+	if sm.diff then saveState.Difficulty = sm.diff end
+	startNewMatch(true)
+	TD.gold = sm.gold or TD.gold
+	TD.lives = sm.lives or TD.lives
+	TD.maxLives = sm.maxLives or TD.maxLives
+	TD.wave = sm.wave or 0
+	TD.kills = sm.kills or 0
+	TD.speedMult = sm.speedMult or 1
+	TD.autoWave = sm.autoWave and true or false
+	if type(sm.towers) == "table" then
+		for _, st in ipairs(sm.towers) do
+			local tIdx = nil
+			for idx, td in ipairs(TOWERS) do
+				if td.Id == st.id then tIdx = idx break end
+			end
+			if tIdx then
+				local t = buildTowerAt(st.gx, st.gy, tIdx, true)
+				if t then
+					t.Level = st.lv or 1
+					t.Branch = st.br
+					t.TargetMode = st.tm or "First"
+					t.BuffMode = st.bm or "dmg"
+					t.Invested = st.inv or t.Invested
+					t.Damage = st.dmg or t.Damage
+					t.Range = st.rng or t.Range
+					t.FireRate = st.fr or t.FireRate
+					t.BuffDmg = st.bd or t.BuffDmg
+					t.BuffRate = st.brt or t.BuffRate
+					t.BuffRange = st.brg or t.BuffRange
+					t.TotalDmg = st.tdmg or 0
+					if t.Def.Kind == "Barracks" and (t.Level or 1) >= 4 and t.Soldiers and #t.Soldiers < 3 and t.AddSoldierFn then t.AddSoldierFn(0, 10) end
+					if t.LvTag then
+						if t.Level == 4 and (t.Branch == "Hủy Diệt" or t.Branch == "Chiến Binh") then t.LvTag.Text = "C4A"
+						elseif t.Level == 4 and (t.Branch == "Siêu Tốc" or t.Branch == "Bảo Vệ") then t.LvTag.Text = "C4B"
+						else t.LvTag.Text = "C" .. tostring(t.Level) end
+					end
+					if t.BuffAura then t.BuffAura.Size = UDim2.fromOffset(t.Range * 2, t.Range * 2) end
+					if st.rx and st.ry then
+						t.RallyX, t.RallyY = st.rx, st.ry
+						if t.FlagNode and t.FlagNode.Parent then t.FlagNode.Position = UDim2.fromOffset(st.rx, st.ry) end
+						if t.Soldiers then
+							local hpMult = (t.Branch == "Bảo Vệ") and 2.15 or ((t.Branch == "Chiến Binh") and 1.25 or 1.0)
+							for _, s in ipairs(t.Soldiers) do
+								s.MaxHP = math.floor((120 + t.Level * 55) * hpMult)
+								s.HP = s.MaxHP
+								s.TX = st.rx + (s.OX or 0)
+								s.TY = st.ry + (s.OY or 0)
+								if s.Shield and t.Branch == "Bảo Vệ" then s.Shield.Size = UDim2.fromOffset(9, 12) s.Shield.BackgroundColor3 = Color3.fromRGB(82, 218, 246) end
+								if s.Plume and t.Branch == "Chiến Binh" then s.Plume.BackgroundColor3 = Color3.fromRGB(254, 198, 48) end
+							end
+						end
+					end
+					updateTowerVisual(t)
+				end
+			end
+		end
+	end
+	if type(sm.traps) == "table" then
+		for _, trd in ipairs(sm.traps) do
+			local trDef = TRAPS[trd.id]
+			if trDef and trd.x and trd.y then
+				local trNode = GFX.buildTrapSprite(UI.trapLayer, trDef.Id, 8)
+				trNode.Position = UDim2.fromOffset(trd.x, trd.y)
+				table.insert(TD.traps, { Def = trDef, X = trd.x, Y = trd.y, Uses = trd.uses or trDef.Uses, Cd = 0, Node = trNode })
+			end
+		end
+	end
+	refreshAllBuffHalos()
+	updateHUD()
+	showToast("Đã tiếp tục trận từ Đợt " .. tostring(TD.wave) .. "!", THEME.TextGreen, 2.2)
+end
+
+local function promptResumeOrRestart(sm)
+	if UI.resumeOverlay and UI.resumeOverlay.Parent then UI.resumeOverlay:Destroy() end
+	local ov = Instance.new("TextButton")
+	ov.Size = UDim2.fromScale(1, 1)
+	ov.BackgroundColor3 = Color3.fromRGB(6, 8, 18)
+	ov.BackgroundTransparency = 0.40
+	ov.Text = ""
+	ov.AutoButtonColor = false
+	ov.Active = true
+	ov.Modal = true
+	ov.BorderSizePixel = 0
+	ov.ZIndex = 62
+	ov.Parent = mainFrame
+	addCorner(ov, 14)
+
+	local box = Instance.new("TextButton")
+	box.Size = UDim2.fromOffset(416, 178)
+	box.Position = UDim2.fromScale(0.5, 0.5)
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.BackgroundColor3 = Color3.fromRGB(22, 26, 48)
+	box.Text = ""
+	box.AutoButtonColor = false
+	box.Active = true
+	box.Modal = true
+	box.BorderSizePixel = 0
+	box.ZIndex = 63
+	box.Parent = ov
+	addCorner(box, 14)
+	addStroke(box, THEME.TextGold, 2.2)
+
+	local ttl = Instance.new("TextLabel")
+	ttl.Size = UDim2.new(1, -24, 0, 26)
+	ttl.Position = UDim2.fromOffset(12, 14)
+	ttl.BackgroundTransparency = 1
+	ttl.Text = "TIẾP TỤC TRẬN ĐANG CHƠI?"
+	ttl.TextColor3 = THEME.TextGold
+	ttl.Font = THEME.FontHead
+	ttl.TextSize = 15
+	ttl.ZIndex = 64
+	ttl.Parent = box
+
+	local mpName = (MAPS[sm.mapIdx] and MAPS[sm.mapIdx].Name) or "Bản đồ"
+	local stTxt = (MAPS[sm.mapIdx] and MAPS[sm.mapIdx].Endless) and "Vô Tận" or ("Ải " .. tostring(sm.stage or 1))
+	local tCnt = (type(sm.towers) == "table") and #sm.towers or 0
+	local info = Instance.new("TextLabel")
+	info.Size = UDim2.new(1, -28, 0, 56)
+	info.Position = UDim2.fromOffset(14, 46)
+	info.BackgroundTransparency = 1
+	info.Text = string.format("%s (%s) • Đợt %d
+Máu: %d/%d • Vàng: %sV • Tháp: %d", mpName, stTxt, sm.wave or 0, sm.lives or 20, sm.maxLives or 20, formatNum(sm.gold or 0), tCnt)
+	info.TextColor3 = THEME.TextMain
+	info.Font = THEME.FontBody
+	info.TextSize = 12
+	info.TextWrapped = true
+	info.ZIndex = 64
+	info.Parent = box
+
+	local contB = makeArcadeBtn(box, "TIẾP TỤC", UDim2.fromOffset(180, 40), UDim2.fromOffset(18, 118), Color3.fromRGB(54, 214, 88), Color3.fromRGB(22, 146, 52), 10, { TextSize = 13, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 64, Depth = 4 })
+	local newB  = makeArcadeBtn(box, "CHƠI LẠI TỪ ĐẦU", UDim2.fromOffset(180, 40), UDim2.fromOffset(218, 118), Color3.fromRGB(42, 172, 242), Color3.fromRGB(18, 92, 198), 10, { TextSize = 13, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 64, Depth = 4 })
+
+	contB.MouseButton1Click:Connect(function()
+		ov:Destroy()
+		UI.resumeOverlay = nil
+		resumeSavedMatch(sm)
+	end)
+	newB.MouseButton1Click:Connect(function()
+		ov:Destroy()
+		UI.resumeOverlay = nil
+		startNewMatch()
+	end)
+	ov.MouseButton1Click:Connect(function()
+		ov:Destroy()
+		UI.resumeOverlay = nil
+	end)
+	UI.resumeOverlay = ov
+end
+
 local function goLobby()
+	if TD.active and not TD.over then saveActiveMatch() end
 	TD.active = false
 	TD.paused = false
 	TD.rallyTower = nil
@@ -6136,6 +6353,7 @@ local function applyTowerUpgrade(branchName)
 		t.Branch = "Hủy Diệt"
 		t.Damage = t.Damage * 1.50
 		t.Range = t.Range * 1.08
+		if t.Def.Kind == "Laser" then t.FireRate = math.min(t.FireRate, 0.28) end
 		if t.Def.Kind == "Buff" then
 			t.BuffDmg = math.min(0.65, (t.BuffDmg or 0.20) + 0.10)
 			t.BuffRange = math.min(0.60, (t.BuffRange or 0.18) + 0.10)
@@ -6146,6 +6364,7 @@ local function applyTowerUpgrade(branchName)
 		t.Damage = t.Damage * 1.18
 		t.Range = t.Range * 1.16
 		t.FireRate = math.max(0.14, t.FireRate * 0.74)
+		if t.Def.Kind == "Laser" then t.FireRate = math.min(t.FireRate, 0.22) end
 		if t.Def.Kind == "Buff" then
 			t.BuffRate = math.min(0.42, (t.BuffRate or 0.14) + 0.08)
 			t.BuffRange = math.min(0.60, (t.BuffRange or 0.18) + 0.08)
@@ -6173,6 +6392,7 @@ local function applyTowerUpgrade(branchName)
 	if t.Level >= 3 then addQuestProg("tier3", 1) end
 	if t.BuffAura then t.BuffAura.Size = UDim2.fromOffset(t.Range * 2, t.Range * 2) end
 	if t.Soldiers then
+		if (t.Level or 1) >= 4 and #t.Soldiers < 3 and t.AddSoldierFn then t.AddSoldierFn(0, 10) end
 		local hpMult = (t.Branch == "Bảo Vệ") and 2.15 or ((t.Branch == "Chiến Binh") and 1.25 or 1.0)
 		for _, s in ipairs(t.Soldiers) do
 			s.MaxHP = math.floor((120 + t.Level * 55) * hpMult)
@@ -6189,7 +6409,8 @@ local function applyTowerUpgrade(branchName)
 	spawnExplosionRing(t.X, t.Y, 30, THEME.TextGold)
 	spawnHitSparks(t.X, t.Y, THEME.TextGold, 5)
 	refreshAllBuffHalos()
-	showToast("Đã nâng " .. t.Def.Name .. " lên Cấp " .. t.Level .. (branchName and (" (" .. branchName .. ")") or "") .. "!", THEME.TextGreen, 2.0)
+	saveActiveMatch()
+	showToast("Đã nâng  .. t.Def.Name .. " lên Cấp " .. t.Level .. (branchName and (" (" .. branchName .. ")") or "") .. "!", THEME.TextGreen, 2.0)
 	updateHUD()
 end
 
@@ -7147,7 +7368,14 @@ UI.openDiffModal = function(mp)
 	end
 	startBtn.MouseButton1Click:Connect(function()
 		UI.pmOverlay.Visible = false
-		startNewMatch()
+		local mpSel = MAPS[saveState.SelectedMap] or MAPS[1]
+		local stSel = mpSel.Endless and 1 or (saveState.SelectedStage or 1)
+		local sm = saveState.SavedMatch
+		if sm and sm.mapId == mpSel.Id and (mpSel.Endless or (sm.stage or 1) == stSel) then
+			promptResumeOrRestart(sm)
+		else
+			startNewMatch()
+		end
 	end)
 
 	UI.pmOverlay.Visible = true
@@ -7838,6 +8066,7 @@ UI.sellBtn.MouseButton1Click:Connect(function()
 	end
 	TD.selectedTower = nil
 	refreshAllBuffHalos()
+	saveActiveMatch()
 	updateHUD()
 end)
 
@@ -8104,28 +8333,14 @@ local function openPauseMenu()
 		playSfx("place", 1.1)
 	end)
 
-	-- Hang 3 nut 3D gon dep o day: TIEP TUC | CHOI LAI | THOAT
-	local function makePmBtn(xOff, imgKey, fallbackTxt, c1, c2)
-		local u = getMapImageAsset(imgKey)
-		if u then
-			local ib = Instance.new("ImageButton")
-			ib.Size = UDim2.fromOffset(134, 44)
-			ib.Position = UDim2.fromOffset(xOff, 234)
-			ib.BackgroundTransparency = 1
-			ib.Image = u
-			ib.ScaleType = Enum.ScaleType.Fit
-			ib.AutoButtonColor = false
-			ib.ZIndex = 60
-			ib.Parent = box
-			return ib
-		else
-			return makeArcadeBtn(box, fallbackTxt, UDim2.fromOffset(134, 40), UDim2.fromOffset(xOff, 236), c1, c2, 10, { TextSize = 12, ZIndex = 60, Depth = 3 })
-		end
+	-- Hang 3 nut chu binh thuong gon dep o day: TIEP TUC | CHOI LAI | THOAT
+	local function makePmBtn(xOff, txt, c1, c2)
+		return makeArcadeBtn(box, txt, UDim2.fromOffset(134, 40), UDim2.fromOffset(xOff, 236), c1, c2, 10, { TextSize = 13, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 60, Depth = 4 })
 	end
 
-	local resBtn    = makePmBtn(12,  "pm_resume",  "Tiếp Tục", Color3.fromRGB(54, 214, 88),  Color3.fromRGB(22, 146, 52))
-	local replayBtn = makePmBtn(156, "btn_replay", "Chơi Lại", Color3.fromRGB(42, 172, 242), Color3.fromRGB(18, 92, 198))
-	local quitBtn   = makePmBtn(300, "pm_quit",    "Thoát",    Color3.fromRGB(224, 58, 66),  Color3.fromRGB(158, 24, 34))
+	local resBtn    = makePmBtn(12,  "TIẾP TỤC", Color3.fromRGB(54, 214, 88),  Color3.fromRGB(22, 146, 52))
+	local replayBtn = makePmBtn(156, "CHƠI LẠI", Color3.fromRGB(42, 172, 242), Color3.fromRGB(18, 92, 198))
+	local quitBtn   = makePmBtn(300, "THOÁT",    Color3.fromRGB(224, 58, 66),  Color3.fromRGB(158, 24, 34))
 
 	resBtn.MouseButton1Click:Connect(function()
 		ov.Visible = false
@@ -8155,7 +8370,7 @@ end
 UI.apply3dState = apply3dState
 
 local function minimizeMenu()
-	if TD.active then TD.paused = true UI.pauseLbl.Text = "▶" end
+	if TD.active and not TD.over then TD.paused = true end
 	mainFrame.Visible = false
 	backdrop.Visible = false
 	floatBtn.Visible = true
@@ -8166,11 +8381,17 @@ local function restoreMenu()
 	floatBtn.Visible = false
 	mainFrame.Visible = true
 	backdrop.Visible = true
+	if UI.pauseOverlay then UI.pauseOverlay.Visible = false end
+	if UI.resumeOverlay then UI.resumeOverlay.Visible = false end
+	if TD.active and not TD.over then TD.paused = false end
 	apply3dState()
 end
 
 screenGui.Destroying:Connect(function()
-	pcall(function() RunService:Set3dRenderingEnabled(true) end)
+	pcall(function()
+		if TD.active and not TD.over then saveActiveMatch() end
+		RunService:Set3dRenderingEnabled(true)
+	end)
 end)
 apply3dState()
 
@@ -8251,7 +8472,7 @@ local function openExitConfirm()
 		cancelB.MouseButton1Click:Connect(function() ov.Visible = false end)
 		ov.MouseButton1Click:Connect(function() ov.Visible = false end)
 		okB.MouseButton1Click:Connect(function()
-			saveData()
+			if TD.active and not TD.over then saveActiveMatch() else saveData() end
 			screenGui:Destroy()
 		end)
 		UI.exitOverlay = ov
@@ -8710,11 +8931,28 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						tgt.BlockedTimer = 0.22
 						if s.AtkCd <= 0 then
 							s.AtkCd = math.max(0.40, t.FireRate)
-							damageEnemy(tgt, t.Damage * (bDmg or 1), nil, nil, nil, nil, t.Def.Name)
-							spawnExplosionRing(tgt.X, tgt.Y, 12, (t.Branch == "Chiến Binh") and THEME.TextRed or THEME.TextCyan)
+							local hitVal = t.Damage * (bDmg or 1)
+							damageEnemy(tgt, hitVal, nil, nil, nil, nil, t.Def.Name, t)
+							if t.Branch == "Chiến Binh" then
+								-- Chien Binh chem lan AoE 38px (55% ST)
+								spawnExplosionRing(tgt.X, tgt.Y, 24, Color3.fromRGB(248, 122, 48))
+								for _, oe in ipairs(TD.enemies) do
+									if oe ~= tgt and not oe.Dead and math.sqrt((oe.X - tgt.X)^2 + (oe.Y - tgt.Y)^2) <= 38 then
+										damageEnemy(oe, hitVal * 0.55, nil, nil, nil, nil, t.Def.Name, t)
+									end
+								end
+							else
+								spawnExplosionRing(tgt.X, tgt.Y, 12, THEME.TextCyan)
+							end
 						end
 						local defMult = (t.Branch == "Bảo Vệ") and 0.65 or 1.0
-						s.HP -= (tgt.Def.Damage or 1) * 14 * defMult * dt
+						local inDmg = (tgt.Def.Damage or 1) * 14 * defMult * dt
+						s.HP -= inDmg
+						if t.Branch == "Bảo Vệ" then
+							-- Khien Bao Ve phan 35% ST len quai dang tan cong
+							local thorn = math.max(inDmg * 0.35, t.Damage * 0.35 * dt)
+							damageEnemy(tgt, thorn, nil, nil, nil, nil, t.Def.Name, t)
+						end
 						if s.HpBar then s.HpBar.Size = UDim2.fromOffset(math.max(1, math.floor(18 * math.clamp(s.HP / math.max(1, s.MaxHP), 0, 1))), 3) end
 						if s.HP <= 0 then
 							s.Alive = false
@@ -8800,7 +9038,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					bm.Visible = true
 					local hitDmg = dpsPerBeam * dt
 					if (tgt.PoisonTimer or 0) > 0 then hitDmg *= 1.25 end
-					damageEnemy(tgt, hitDmg, nil, nil, nil, nil, t.Def.Name)
+					damageEnemy(tgt, hitDmg, nil, nil, nil, nil, t.Def.Name, t)
 				elseif bm and bm.Parent then
 					bm.Visible = false
 				end
@@ -8865,10 +9103,11 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						cl.StrikeCd = 0.75
 						local baseD = (cl.Tower and cl.Tower.Damage) or 40
 						local cDmg = math.max(1, baseD * 0.20 * (cl.PowerMult or 1))
-						spawnLightningBolt(cl.X, cl.Y + 6, bestE.X, bestE.Y, Color3.fromRGB(118, 242, 255))
-						spawnHitSparks(bestE.X, bestE.Y, THEME.TextCyan, 2)
+						local boltCol = ((cl.PowerMult or 1) > 1.01) and Color3.fromRGB(252, 212, 78) or Color3.fromRGB(118, 242, 255)
+						spawnLightningBolt(cl.X, cl.Y + 6, bestE.X, bestE.Y, boltCol)
+						spawnHitSparks(bestE.X, bestE.Y, boltCol, 2)
 						playSfx("zap", 1.35)
-						damageEnemy(bestE, cDmg, nil, nil, nil, nil, "Lôi Điện")
+						damageEnemy(bestE, cDmg, nil, nil, nil, nil, "Lôi Điện", cl.Tower)
 					end
 				end
 			end
@@ -8899,7 +9138,10 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 								spDmg = p.Damage * 1.30 + shatter
 								spawnFloatingText(e.X, e.Y - 12, "VỠ BĂNG!", THEME.TextCyan)
 							end
-							damageEnemy(e, spDmg, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName)
+							if p.SrcName == "Đại Bác" then
+								e.BlockedTimer = math.max(e.BlockedTimer or 0, e.Def.Boss and 0.15 or 0.40)
+							end
+							damageEnemy(e, spDmg, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName, p.SrcTower)
 						end
 					end
 				end
@@ -8913,7 +9155,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				else
 					spawnHitSparks(p.TX, p.TY, p.Color or THEME.TextGold, 2)
 				end
-				damageEnemy(p.Target, p.Damage, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName)
+				damageEnemy(p.Target, p.Damage, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName, p.SrcTower)
 			end
 			if p.Node and p.Node.Parent then p.Node:Destroy() end
 			table.remove(TD.projectiles, i)
@@ -8933,6 +9175,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 			addQuestProg("wave", 1)
 			local bonus = 35 + TD.wave * 10
 			TD.gold += bonus
+			saveActiveMatch()
 			local wStars = math.max(2, math.floor(2 * (getDiffDef(saveState.Difficulty).StarMult or 1) + 0.5))
 			local endlessExtra = 0
 			if TD.map.Endless and TD.wave % 5 == 0 then
@@ -8970,7 +9213,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v10.3 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v10.6 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
