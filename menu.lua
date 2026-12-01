@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v10.0 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v10.2 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -4230,6 +4230,99 @@ local function updateTowerVisual(t)
 		end
 		t.CrownDot.BackgroundColor3 = (t.Level >= 6) and Color3.fromRGB(214, 92, 232) or THEME.TextGold
 	end
+	-- Bien hinh ngoai hinh rieng cho tung loai thap khi dat Cap 3+
+	if t.Level >= 3 and not t.EvoModelAdded and t.Turret and t.Turret.Parent then
+		t.EvoModelAdded = true
+		local id = t.Def.Id
+		if id == "cannon" and t.Barrel then
+			-- Dai Bac len nong doi 2 ong song song
+			t.Barrel.Size = UDim2.fromScale(0.96, 0.34)
+			t.Barrel.Position = UDim2.fromScale(0.55, 0.30)
+			local b2 = t.Barrel:Clone()
+			b2.Position = UDim2.fromScale(0.55, 0.70)
+			b2.Parent = t.Turret
+		elseif id == "archer" then
+			-- Cung Thu len canh cung vang kep (ban 2 mui ten)
+			local wing = Instance.new("Frame")
+			wing.Size = UDim2.fromScale(0.30, 1.38)
+			wing.Position = UDim2.fromScale(0.76, 0.5)
+			wing.AnchorPoint = Vector2.new(0.5, 0.5)
+			wing.BackgroundColor3 = Color3.fromRGB(252, 214, 78)
+			wing.BorderSizePixel = 0
+			wing.ZIndex = 16
+			wing.Parent = t.Turret
+			addCorner(wing, 6)
+			addStroke(wing, THEME.Outline, 1.2)
+		elseif id == "sniper" and t.Barrel then
+			-- Ban Tia them tia ngam laser do keo dai tu dau nong
+			local sight = Instance.new("Frame")
+			sight.Size = UDim2.fromScale(0.95, 0.22)
+			sight.Position = UDim2.fromScale(1.0, 0.5)
+			sight.AnchorPoint = Vector2.new(0, 0.5)
+			sight.BackgroundColor3 = Color3.fromRGB(255, 58, 58)
+			sight.BackgroundTransparency = 0.32
+			sight.BorderSizePixel = 0
+			sight.ZIndex = 15
+			sight.Parent = t.Barrel
+			addCorner(sight, 99)
+		elseif id == "tesla" then
+			-- Loi Dien them vong plasma phat sang tren dinh
+			local orb = Instance.new("Frame")
+			orb.Size = UDim2.fromScale(0.86, 0.86)
+			orb.Position = UDim2.fromScale(0.5, 0.5)
+			orb.AnchorPoint = Vector2.new(0.5, 0.5)
+			orb.BackgroundTransparency = 1
+			orb.ZIndex = 17
+			orb.Parent = t.Turret
+			addCorner(orb, 99)
+			addStroke(orb, Color3.fromRGB(112, 242, 255), 2.0)
+		else
+			-- Cac thap khac nhan vien vang/nang luong tinh hoa o thap phao
+			local trim = Instance.new("Frame")
+			trim.Size = UDim2.fromScale(0.82, 0.82)
+			trim.Position = UDim2.fromScale(0.5, 0.5)
+			trim.AnchorPoint = Vector2.new(0.5, 0.5)
+			trim.BackgroundTransparency = 1
+			trim.ZIndex = 17
+			trim.Parent = t.Turret
+			addCorner(trim, 99)
+			addStroke(trim, Color3.fromRGB(255, 224, 112), 1.5)
+		end
+	end
+end
+
+local function refreshAllBuffHalos()
+	for _, t in ipairs(TD.towers) do
+		if t.Def.Kind ~= "Buff" and t.Node and t.Node.Parent then
+			local buffModeFound = nil
+			for _, ob in ipairs(TD.towers) do
+				if ob.Def.Kind == "Buff" and math.sqrt((ob.X - t.X)^2 + (ob.Y - t.Y)^2) <= ob.Range then
+					buffModeFound = ob.BuffMode or "dmg"
+					break
+				end
+			end
+			if buffModeFound then
+				if not (t.BuffHalo and t.BuffHalo.Parent) then
+					local h = Instance.new("Frame")
+					h.Size = UDim2.fromOffset(CELL - 2, CELL - 2)
+					h.Position = UDim2.fromScale(0.5, 0.5)
+					h.AnchorPoint = Vector2.new(0.5, 0.5)
+					h.BackgroundTransparency = 1
+					h.ZIndex = 10
+					h.Parent = t.Node
+					addCorner(h, 99)
+					t.BuffHaloStroke = addStroke(h, THEME.TextGold, 1.8)
+					t.BuffHalo = h
+				end
+				t.BuffHalo.Visible = true
+				if t.BuffHaloStroke then
+					t.BuffHaloStroke.Color = (buffModeFound == "range") and THEME.TextCyan or THEME.TextGold
+				end
+			elseif t.BuffHalo and t.BuffHalo.Parent then
+				t.BuffHalo.Visible = false
+			end
+		end
+	end
 end
 
 local function spawnExplosionRing(x, y, radius, col)
@@ -4239,12 +4332,28 @@ local function spawnExplosionRing(x, y, radius, col)
 	ring.Position = UDim2.fromOffset(x, y)
 	ring.AnchorPoint = Vector2.new(0.5, 0.5)
 	ring.BackgroundColor3 = col
-	ring.BackgroundTransparency = 0.42
+	ring.BackgroundTransparency = 0.52
 	ring.BorderSizePixel = 0
 	ring.ZIndex = 24
 	ring.Parent = UI.fxLayer
 	addCorner(ring, 999)
-	local tw = TweenService:Create(ring, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+	local st = addStroke(ring, lightenCol(col, 0.45), (radius >= 45) and 2.6 or 1.8)
+	local flash = Instance.new("Frame")
+	flash.Size = UDim2.fromScale(0.55, 0.55)
+	flash.Position = UDim2.fromScale(0.5, 0.5)
+	flash.AnchorPoint = Vector2.new(0.5, 0.5)
+	flash.BackgroundColor3 = Color3.fromRGB(255, 252, 232)
+	flash.BackgroundTransparency = 0.15
+	flash.BorderSizePixel = 0
+	flash.ZIndex = 25
+	flash.Parent = ring
+	addCorner(flash, 999)
+	TweenService:Create(flash, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(0.95, 0.95)
+	}):Play()
+	TweenService:Create(st, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1 }):Play()
+	local tw = TweenService:Create(ring, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Size = UDim2.fromOffset(radius * 2, radius * 2),
 		BackgroundTransparency = 1
 	})
@@ -4252,26 +4361,118 @@ local function spawnExplosionRing(x, y, radius, col)
 	tw.Completed:Connect(function() releaseFx(ring) end)
 end
 
+local function spawnMuzzleFlash(x, y, col, sz)
+	if saveState.LowFx or not canSpawnFx(false) then return end
+	local s = sz or 12
+	local mf = Instance.new("Frame")
+	mf.Size = UDim2.fromOffset(s, s)
+	mf.Position = UDim2.fromOffset(x, y)
+	mf.AnchorPoint = Vector2.new(0.5, 0.5)
+	mf.Rotation = math.random(0, 89)
+	mf.BackgroundColor3 = lightenCol(col, 0.35)
+	mf.BackgroundTransparency = 0.12
+	mf.BorderSizePixel = 0
+	mf.ZIndex = 25
+	mf.Parent = UI.fxLayer
+	addCorner(mf, 3)
+	local core = Instance.new("Frame")
+	core.Size = UDim2.fromScale(0.52, 0.52)
+	core.Position = UDim2.fromScale(0.5, 0.5)
+	core.AnchorPoint = Vector2.new(0.5, 0.5)
+	core.BackgroundColor3 = Color3.fromRGB(255, 255, 240)
+	core.BorderSizePixel = 0
+	core.ZIndex = 26
+	core.Parent = mf
+	addCorner(core, 99)
+	local tw = TweenService:Create(mf, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.fromOffset(s * 1.7, s * 1.7),
+		BackgroundTransparency = 1
+	})
+	tw:Play()
+	tw.Completed:Connect(function() releaseFx(mf) end)
+end
+
+local function spawnHitSparks(x, y, col, count)
+	if saveState.LowFx then return end
+	local n = count or 3
+	for _ = 1, n do
+		if not canSpawnFx(false) then break end
+		local sp = Instance.new("Frame")
+		sp.Size = UDim2.fromOffset(5, 5)
+		sp.Position = UDim2.fromOffset(x, y)
+		sp.AnchorPoint = Vector2.new(0.5, 0.5)
+		sp.Rotation = 45
+		sp.BackgroundColor3 = lightenCol(col, 0.35)
+		sp.BorderSizePixel = 0
+		sp.ZIndex = 26
+		sp.Parent = UI.fxLayer
+		addCorner(sp, 2)
+		local a = math.rad(math.random(0, 359))
+		local d = math.random(10, 22)
+		local tw = TweenService:Create(sp, TweenInfo.new(0.20, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(x + math.cos(a) * d, y + math.sin(a) * d),
+			Size = UDim2.fromOffset(1, 1),
+			BackgroundTransparency = 1
+		})
+		tw:Play()
+		tw.Completed:Connect(function() releaseFx(sp) end)
+	end
+end
+
 local function spawnBeamLine(x1, y1, x2, y2, col, thick, dur)
 	local dx, dy = x2 - x1, y2 - y1
 	local len = math.sqrt(dx * dx + dy * dy)
 	if len < 2 then return end
+	local th = thick or 4
 	local beam = Instance.new("Frame")
-	beam.Size = UDim2.fromOffset(len, thick or 4)
+	beam.Size = UDim2.fromOffset(len, th + 2)
 	beam.Position = UDim2.fromOffset((x1 + x2) * 0.5, (y1 + y2) * 0.5)
 	beam.AnchorPoint = Vector2.new(0.5, 0.5)
 	beam.Rotation = math.deg(math.atan2(dy, dx))
 	beam.BackgroundColor3 = col
+	beam.BackgroundTransparency = 0.22
 	beam.BorderSizePixel = 0
 	beam.ZIndex = 25
 	beam.Parent = UI.fxLayer
 	addCorner(beam, 99)
-	local tw = TweenService:Create(beam, TweenInfo.new(dur or 0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+	local core = Instance.new("Frame")
+	core.Size = UDim2.new(1, 0, 0, math.max(1, math.floor(th * 0.5)))
+	core.Position = UDim2.fromScale(0.5, 0.5)
+	core.AnchorPoint = Vector2.new(0.5, 0.5)
+	core.BackgroundColor3 = Color3.fromRGB(255, 252, 240)
+	core.BorderSizePixel = 0
+	core.ZIndex = 26
+	core.Parent = beam
+	addCorner(core, 99)
+	local d = dur or 0.16
+	TweenService:Create(core, TweenInfo.new(d, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 }):Play()
+	local tw = TweenService:Create(beam, TweenInfo.new(d, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		BackgroundTransparency = 1,
 		Size = UDim2.fromOffset(len, 1)
 	})
 	tw:Play()
 	tw.Completed:Connect(function() if beam.Parent then beam:Destroy() end end)
+end
+
+local function spawnLightningBolt(x1, y1, x2, y2, col)
+	local dx, dy = x2 - x1, y2 - y1
+	local dist = math.sqrt(dx * dx + dy * dy)
+	if dist < 4 then return end
+	if saveState.LowFx then
+		spawnBeamLine(x1, y1, x2, y2, col, 3.5, 0.16)
+		return
+	end
+	local segs = math.clamp(math.floor(dist / 26), 2, 4)
+	local nx, ny = -dy / dist, dx / dist
+	local px, py = x1, y1
+	for i = 1, segs do
+		local tFrac = i / segs
+		local jitter = (i < segs) and math.random(-9, 9) or 0
+		local qx = x1 + dx * tFrac + nx * jitter
+		local qy = y1 + dy * tFrac + ny * jitter
+		spawnBeamLine(px, py, qx, qy, col, 3.2, 0.18)
+		px, py = qx, qy
+	end
 end
 
 local function spawnDeathParticles(x, y, col)
@@ -4396,7 +4597,7 @@ local function updateHUD()
 
 	if TD.selectedTower then
 		local t = TD.selectedTower
-		local upCost = (t.Level >= 3) and (320 + (t.Level - 2) * 260) or math.floor(t.Def.UpgradeCost * t.Level)
+		local upCost = (t.Level >= 3) and (260 + (t.Level - 2) * 210) or math.floor(t.Def.UpgradeCost * t.Level)
 		local sellVal = math.floor(t.Invested * 0.7)
 		UI.upgradePopup.Visible = true
 		positionPopupNear(UI.upgradePopup, t.X, t.Y, 266, 126)
@@ -4425,7 +4626,10 @@ local function updateHUD()
 			if getTowerBuffMults then bD, bR, bRg = getTowerBuffMults(t) end
 			local curD = math.floor(t.Damage * bD)
 			local curRg = math.floor(t.Range * bRg)
-			UI.upStats.Text = string.format("ST: %d • Tầm: %d • Tốc: %.2fs", curD, curRg, t.FireRate * bR)
+			local effRate = math.max(0.12, t.FireRate * bR)
+			local beamMult = (t.Def.Kind == "Laser") and ((t.Level >= 5 and t.Branch == "Siêu Tốc") and 4 or ((t.Level >= 4) and 3 or ((t.Level >= 3) and 2 or 1))) or ((t.Def.Kind == "Arrow" and t.Level >= 3) and 1.65 or 1)
+			local curDps = math.floor((curD * beamMult) / effRate + 0.5)
+			UI.upStats.Text = string.format("ST: %d • Tầm: %d • %.2fs • %d/s", curD, curRg, effRate, curDps)
 			if isEvoChoice then
 				if t.Def.Kind == "Barracks" then
 					UI.upPreview.Text = "Chiến Binh: ST x1.65 & Chém nhanh | Bảo Vệ: Máu x2.15 & Giáp"
@@ -4853,6 +5057,8 @@ local function buildTowerAt(gx, gy, towerIdx)
 	addCorner(stBadge, 4)
 	tObj.StunBadge = stBadge
 	playSfx("place", 1.1)
+	spawnExplosionRing(cx, cy, 24, def.Accent)
+	spawnHitSparks(cx, cy, def.Accent, 4)
 	TD.shakeTime = math.max(TD.shakeTime or 0, 0.08)
 
 	if def.Kind == "Barracks" then
@@ -4966,6 +5172,7 @@ local function buildTowerAt(gx, gy, towerIdx)
 	end
 	addQuestProg("build", 1)
 	table.insert(TD.towers, tObj)
+	refreshAllBuffHalos()
 	holder.MouseButton1Click:Connect(function()
 		TD.rallyTower = nil
 		TD.pendingCell = nil
@@ -5412,6 +5619,16 @@ local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcN
 	if slowFrac and slowDur and not e.Elite then
 		e.SlowFactor = math.min(e.SlowFactor, 1 - slowFrac)
 		e.SlowTimer = math.max(e.SlowTimer, slowDur)
+		if srcName == "Băng Giá" then
+			e.FrostHits = (e.FrostHits or 0) + 1
+			if e.FrostHits >= 4 then
+				e.FrostHits = 0
+				e.SlowFactor = 0.02
+				e.SlowTimer = math.max(e.SlowTimer, 1.15)
+				spawnExplosionRing(e.X, e.Y, 24, Color3.fromRGB(168, 246, 255))
+				spawnFloatingText(e.X, e.Y - 14, "ĐÓNG BĂNG!", THEME.TextCyan)
+			end
+		end
 	end
 	if poisonDps and poisonDur then
 		e.PoisonDps = math.max(e.PoisonDps, poisonDps)
@@ -5428,6 +5645,19 @@ local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcN
 			saveState.Stars += bStars
 			addQuestProg("boss", 1)
 			spawnFloatingText(e.X, e.Y - 14, "+" .. bStars .. " Sao", THEME.TextPurple)
+		end
+		-- Thap Doc: Quai chet khi dang dinh doc se no vung axit lan xung quanh
+		if (e.PoisonTimer or 0) > 0 and not e._acidExploded then
+			e._acidExploded = true
+			local acidDmg = math.min(e.Def.Boss and 280 or 160, math.max(18, math.floor(e.MaxHP * 0.18)))
+			spawnExplosionRing(e.X, e.Y, 54, THEME.TextGreen)
+			spawnHitSparks(e.X, e.Y, Color3.fromRGB(142, 252, 86), 5)
+			spawnFloatingText(e.X, e.Y - 14, "NỔ AXIT!", THEME.TextGreen)
+			for _, oe in ipairs(TD.enemies) do
+				if oe ~= e and not oe.Dead and math.sqrt((oe.X - e.X)^2 + (oe.Y - e.Y)^2) <= 58 then
+					damageEnemy(oe, acidDmg, nil, nil, math.max(12, e.PoisonDps or 14), 3.5, "Tháp Độc")
+				end
+			end
 		end
 		playSfx("kill", 1.1)
 		spawnDeathParticles(e.X, e.Y, e.Def.Color)
@@ -5468,23 +5698,27 @@ local function fireTower(t, target, effDmg)
 			end
 		end
 	end
-	local ang = math.deg(math.atan2(target.Y - t.Y, target.X - t.X))
+	local radAng = math.atan2(target.Y - t.Y, target.X - t.X)
+	local ang = math.deg(radAng)
+	local mx, my = t.X + math.cos(radAng) * 15, t.Y + math.sin(radAng) * 15
 	t.Turret.Rotation = ang
-	-- Hoat anh giat nong sung (Recoil)
+	-- Hoat anh giat nong sung (Recoil) + chop nong ruc ro
 	t.Barrel.Position = UDim2.fromScale(0.38, 0.5)
 	TweenService:Create(t.Barrel, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Position = UDim2.fromScale(0.55, 0.5)
 	}):Play()
+	spawnMuzzleFlash(mx, my, t.Def.Accent, (t.Def.Kind == "Cannon" or t.Def.Kind == "Flame") and 15 or 11)
 
 	if t.Def.Kind == "Lightning" then
 		playSfx("zap", 1.1)
 		local hitSet = {}
-		local curX, curY = t.X, t.Y
+		local curX, curY = mx, my
 		local curTarget = target
 		for _ = 1, (t.Def.Chain or 3) do
 			if not curTarget or curTarget.Dead then break end
 			hitSet[curTarget] = true
-			spawnBeamLine(curX, curY, curTarget.X, curTarget.Y, THEME.TextCyan, 3.5, 0.16)
+			spawnLightningBolt(curX, curY, curTarget.X, curTarget.Y, Color3.fromRGB(96, 228, 255))
+			spawnHitSparks(curTarget.X, curTarget.Y, THEME.TextCyan, 3)
 			local hitDmg = dmg
 			if (curTarget.SlowTimer or 0) > 0 then
 				hitDmg = dmg * 1.35
@@ -5516,13 +5750,33 @@ local function fireTower(t, target, effDmg)
 	elseif t.Def.Kind == "Sniper" then
 		playSfx("shoot", 0.65)
 		local isCrit = (math.random() < (t.Def.CritChance or 0.30))
-		local sDmg = isCrit and (dmg * 2.0) or dmg
-		spawnBeamLine(t.X, t.Y, target.X, target.Y, isCrit and THEME.TextRed or THEME.TextGold, isCrit and 3.5 or 2.0, 0.16)
+		local armorPierce = (target.Def.Boss or (target.MaxHP or 0) >= 220) and 1.25 or 1.0
+		local sDmg = (isCrit and (dmg * 2.0) or dmg) * armorPierce
+		local sCol = isCrit and Color3.fromRGB(255, 68, 68) or Color3.fromRGB(255, 214, 92)
+		spawnBeamLine(mx, my, target.X, target.Y, sCol, isCrit and 4.5 or 2.8, 0.18)
+		spawnHitSparks(target.X, target.Y, sCol, isCrit and 5 or 3)
 		if isCrit then
-			spawnExplosionRing(target.X, target.Y, 22, THEME.TextRed)
-			spawnFloatingText(target.X, target.Y - 12, "CHÍ MẠNG!", THEME.TextRed)
+			spawnExplosionRing(target.X, target.Y, 26, THEME.TextRed)
+			spawnFloatingText(target.X, target.Y - 12, (armorPierce > 1) and "XUYÊN GIÁP!" or "CHÍ MẠNG!", THEME.TextRed)
+		else
+			spawnExplosionRing(target.X, target.Y, 13, THEME.TextGold)
 		end
 		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name)
+		-- Ban Tia Cap 3+: Dan xuyen them 1 muc tieu gan do (65% ST)
+		if (t.Level or 1) >= 3 then
+			local best2, bd2 = nil, 95
+			for _, oe in ipairs(TD.enemies) do
+				if oe ~= target and not oe.Dead then
+					local d2 = math.sqrt((oe.X - target.X)^2 + (oe.Y - target.Y)^2)
+					if d2 < bd2 then bd2 = d2 best2 = oe end
+				end
+			end
+			if best2 then
+				spawnBeamLine(target.X, target.Y, best2.X, best2.Y, sCol, 2.2, 0.15)
+				spawnHitSparks(best2.X, best2.Y, sCol, 2)
+				damageEnemy(best2, sDmg * 0.65, nil, nil, nil, nil, t.Def.Name)
+			end
+		end
 	elseif t.Def.Kind == "Flame" then
 		-- Phun hang lua chay ruc duoi mat duong di moi 0.5s + thieu dot vua phai
 		playSfx("flame", 0.58)
@@ -5605,33 +5859,102 @@ local function fireTower(t, target, effDmg)
 		end
 	else
 		local pNode = Instance.new("Frame")
-		if t.Def.Kind == "Arrow" then
-			pNode.Size = UDim2.fromOffset(14, 4)
-			pNode.Rotation = ang
-			addCorner(pNode, 2)
-		elseif t.Def.Kind == "Frost" then
-			pNode.Size = UDim2.fromOffset(11, 6)
-			pNode.Rotation = ang
-			addCorner(pNode, 3)
-		else
-			pNode.Size = UDim2.fromOffset(12, 12)
-			addCorner(pNode, 99)
-		end
-		pNode.Position = UDim2.fromOffset(t.X, t.Y)
+		pNode.Position = UDim2.fromOffset(mx, my)
 		pNode.AnchorPoint = Vector2.new(0.5, 0.5)
-		pNode.BackgroundColor3 = t.Def.Accent
 		pNode.BorderSizePixel = 0
 		pNode.ZIndex = 20
 		pNode.Parent = UI.fxLayer
-		addStroke(pNode, THEME.Outline, 1.4)
+		if t.Def.Kind == "Arrow" then
+			-- Mui ten vang co dau bac sac & duoi sang
+			pNode.Size = UDim2.fromOffset(18, 4)
+			pNode.Rotation = ang
+			pNode.BackgroundColor3 = Color3.fromRGB(246, 208, 86)
+			addCorner(pNode, 2)
+			addStroke(pNode, THEME.Outline, 1.1)
+			local head = Instance.new("Frame")
+			head.Size = UDim2.fromOffset(6, 6)
+			head.Position = UDim2.fromScale(0.95, 0.5)
+			head.AnchorPoint = Vector2.new(0.5, 0.5)
+			head.Rotation = 45
+			head.BackgroundColor3 = Color3.fromRGB(245, 250, 255)
+			head.BorderSizePixel = 0
+			head.ZIndex = 21
+			head.Parent = pNode
+			addCorner(head, 1)
+		elseif t.Def.Kind == "Frost" then
+			-- Mui bang pha le phat sang xanh ngoc
+			pNode.Size = UDim2.fromOffset(16, 7)
+			pNode.Rotation = ang
+			pNode.BackgroundColor3 = Color3.fromRGB(102, 224, 255)
+			addCorner(pNode, 4)
+			addStroke(pNode, Color3.fromRGB(218, 250, 255), 1.2)
+			local fCore = Instance.new("Frame")
+			fCore.Size = UDim2.fromOffset(10, 3)
+			fCore.Position = UDim2.fromScale(0.55, 0.5)
+			fCore.AnchorPoint = Vector2.new(0.5, 0.5)
+			fCore.BackgroundColor3 = Color3.fromRGB(242, 254, 255)
+			fCore.BorderSizePixel = 0
+			fCore.ZIndex = 21
+			fCore.Parent = pNode
+			addCorner(fCore, 99)
+		elseif t.Def.Kind == "Cannon" then
+			-- Dan phao sat ruc lua cam co duoi khoi lua
+			pNode.Size = UDim2.fromOffset(14, 14)
+			pNode.Rotation = ang
+			pNode.BackgroundColor3 = Color3.fromRGB(48, 52, 64)
+			addCorner(pNode, 99)
+			addStroke(pNode, Color3.fromRGB(255, 142, 46), 1.8)
+			local glow = Instance.new("Frame")
+			glow.Size = UDim2.fromOffset(6, 6)
+			glow.Position = UDim2.fromScale(0.32, 0.34)
+			glow.AnchorPoint = Vector2.new(0.5, 0.5)
+			glow.BackgroundColor3 = Color3.fromRGB(255, 224, 118)
+			glow.BorderSizePixel = 0
+			glow.ZIndex = 21
+			glow.Parent = pNode
+			addCorner(glow, 99)
+		else
+			-- Cau doc / nang luong phat sang 2 lop
+			pNode.Size = UDim2.fromOffset(12, 12)
+			pNode.BackgroundColor3 = t.Def.Accent
+			addCorner(pNode, 99)
+			addStroke(pNode, lightenCol(t.Def.Accent, 0.40), 1.5)
+			local orb = Instance.new("Frame")
+			orb.Size = UDim2.fromOffset(5, 5)
+			orb.Position = UDim2.fromScale(0.4, 0.38)
+			orb.AnchorPoint = Vector2.new(0.5, 0.5)
+			orb.BackgroundColor3 = Color3.fromRGB(235, 255, 220)
+			orb.BorderSizePixel = 0
+			orb.ZIndex = 21
+			orb.Parent = pNode
+			addCorner(orb, 99)
+		end
 		playSfx(t.Def.Kind == "Frost" and "frost" or "shoot", 1.0)
 		table.insert(TD.projectiles, {
-			X = t.X, Y = t.Y, Target = target, TX = target.X, TY = target.Y,
+			X = mx, Y = my, Target = target, TX = target.X, TY = target.Y,
 			Speed = t.Def.ProjSpeed or 320, Damage = dmg,
 			Splash = t.Def.Splash, Slow = t.Def.Slow, SlowDur = t.Def.SlowDur,
 			PoisonDps = t.Def.PoisonDps and (t.Def.PoisonDps * t.Level) or nil, PoisonDur = t.Def.PoisonDur,
 			SrcName = t.Def.Name, Color = t.Def.Accent, Node = pNode
 		})
+		-- Cung Thu Cap 3+: Ban them mui ten thu 2 (65% ST) vao muc tieu phu hoac cung muc tieu
+		if t.Def.Kind == "Arrow" and (t.Level or 1) >= 3 then
+			local tgt2 = target
+			for _, oe in ipairs(TD.enemies) do
+				if oe ~= target and not oe.Dead and math.sqrt((oe.X - t.X)^2 + (oe.Y - t.Y)^2) <= t.Range then
+					tgt2 = oe
+					break
+				end
+			end
+			local p2 = pNode:Clone()
+			p2.Position = UDim2.fromOffset(mx + math.random(-4, 4), my + math.random(-4, 4))
+			p2.Parent = UI.fxLayer
+			table.insert(TD.projectiles, {
+				X = mx, Y = my, Target = tgt2, TX = tgt2.X, TY = tgt2.Y,
+				Speed = (t.Def.ProjSpeed or 320) * 1.06, Damage = dmg * 0.65,
+				SrcName = t.Def.Name, Color = t.Def.Accent, Node = p2
+			})
+		end
 	end
 end
 
@@ -5729,7 +6052,7 @@ end)
 local function applyTowerUpgrade(branchName)
 	local t = TD.selectedTower
 	if not t then return end
-	local cost = (t.Level >= 3) and (320 + (t.Level - 2) * 260) or math.floor(t.Def.UpgradeCost * t.Level)
+	local cost = (t.Level >= 3) and (260 + (t.Level - 2) * 210) or math.floor(t.Def.UpgradeCost * t.Level)
 	if TD.gold < cost then
 		showToast("Cần " .. formatNum(cost) .. " Vàng để nâng cấp!", THEME.TextRed, 2.0)
 		return
@@ -5802,7 +6125,9 @@ local function applyTowerUpgrade(branchName)
 	end
 	updateTowerVisual(t)
 	playSfx("upgrade", 1.0)
-	spawnExplosionRing(t.X, t.Y, 28, THEME.TextGold)
+	spawnExplosionRing(t.X, t.Y, 30, THEME.TextGold)
+	spawnHitSparks(t.X, t.Y, THEME.TextGold, 5)
+	refreshAllBuffHalos()
 	showToast("Đã nâng " .. t.Def.Name .. " lên Cấp " .. t.Level .. (branchName and (" (" .. branchName .. ")") or "") .. "!", THEME.TextGreen, 2.0)
 	updateHUD()
 end
@@ -5833,6 +6158,7 @@ UI.targetBtn.MouseButton1Click:Connect(function()
 	if not t or t.Def.Kind == "Barracks" then return end
 	if t.Def.Kind == "Buff" then
 		t.BuffMode = (t.BuffMode == "range") and "dmg" or "range"
+		refreshAllBuffHalos()
 		if t.BuffAura then
 			t.BuffAura.BackgroundColor3 = (t.BuffMode == "range") and Color3.fromRGB(64, 198, 232) or Color3.fromRGB(232, 196, 64)
 		end
@@ -7441,6 +7767,7 @@ UI.sellBtn.MouseButton1Click:Connect(function()
 		if TD.towers[i] == t then table.remove(TD.towers, i) break end
 	end
 	TD.selectedTower = nil
+	refreshAllBuffHalos()
 	updateHUD()
 end)
 
@@ -8366,24 +8693,38 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					if not (bm and bm.Parent) then
 						bm = Instance.new("Frame")
 						bm.AnchorPoint = Vector2.new(0.5, 0.5)
-						bm.BackgroundColor3 = t.Def.Accent
+						bm.BackgroundColor3 = Color3.fromRGB(242, 72, 172)
+						bm.BackgroundTransparency = 0.14
 						bm.BorderSizePixel = 0
 						bm.ZIndex = 20
 						bm.Parent = UI.fxLayer
 						addCorner(bm, 99)
+						addStroke(bm, Color3.fromRGB(255, 164, 224), 1.4)
 						local core = Instance.new("Frame")
-						core.Size = UDim2.new(1, 0, 0, 2)
+						core.Size = UDim2.new(1, 0, 0, 3)
 						core.Position = UDim2.fromScale(0.5, 0.5)
 						core.AnchorPoint = Vector2.new(0.5, 0.5)
-						core.BackgroundColor3 = Color3.fromRGB(255, 232, 248)
+						core.BackgroundColor3 = Color3.fromRGB(255, 250, 232)
 						core.BorderSizePixel = 0
 						core.ZIndex = 21
 						core.Parent = bm
+						addCorner(core, 99)
+						local tip = Instance.new("Frame")
+						tip.Size = UDim2.fromOffset(12, 12)
+						tip.Position = UDim2.fromScale(1, 0.5)
+						tip.AnchorPoint = Vector2.new(0.5, 0.5)
+						tip.BackgroundColor3 = Color3.fromRGB(255, 236, 168)
+						tip.BorderSizePixel = 0
+						tip.ZIndex = 22
+						tip.Parent = bm
+						addCorner(tip, 99)
+						addStroke(tip, Color3.fromRGB(246, 92, 186), 1.6)
 						t.LaserBeams[bi] = bm
 					end
 					local ldx, ldy = tgt.X - t.X, tgt.Y - t.Y
 					local ldist = math.max(2, math.sqrt(ldx * ldx + ldy * ldy))
-					bm.Size = UDim2.fromOffset(ldist, (t.Level >= 4) and 6 or 5)
+					local pulse = math.sin(os.clock() * 28 + bi) * 1.2
+					bm.Size = UDim2.fromOffset(ldist, ((t.Level >= 4) and 7 or 6) + pulse)
 					bm.Position = UDim2.fromOffset((t.X + tgt.X) * 0.5, (t.Y + tgt.Y) * 0.5)
 					bm.Rotation = math.deg(math.atan2(ldy, ldx))
 					bm.Visible = true
@@ -8437,6 +8778,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 			if p.Splash then
 				playSfx("explosion", 1.15)
 				spawnExplosionRing(p.TX, p.TY, p.Splash, p.Color)
+				spawnHitSparks(p.TX, p.TY, Color3.fromRGB(255, 178, 62), 5)
 				for _, e in ipairs(TD.enemies) do
 					if not e.Dead then
 						local ed = math.sqrt((e.X - p.TX)^2 + (e.Y - p.TY)^2)
@@ -8452,8 +8794,15 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					end
 				end
 			elseif p.Target and not p.Target.Dead then
-				if p.Slow then spawnExplosionRing(p.TX, p.TY, 18, THEME.TextCyan) end
-				if p.PoisonDps then spawnExplosionRing(p.TX, p.TY, 16, THEME.TextGreen) end
+				if p.Slow then
+					spawnExplosionRing(p.TX, p.TY, 20, THEME.TextCyan)
+					spawnHitSparks(p.TX, p.TY, Color3.fromRGB(168, 242, 255), 3)
+				elseif p.PoisonDps then
+					spawnExplosionRing(p.TX, p.TY, 18, THEME.TextGreen)
+					spawnHitSparks(p.TX, p.TY, Color3.fromRGB(152, 248, 96), 3)
+				else
+					spawnHitSparks(p.TX, p.TY, p.Color or THEME.TextGold, 2)
+				end
 				damageEnemy(p.Target, p.Damage, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName)
 			end
 			if p.Node and p.Node.Parent then p.Node:Destroy() end
@@ -8511,7 +8860,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v10.0 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v10.2 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
