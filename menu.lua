@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v10.2 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v10.3 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -168,9 +168,9 @@ local TOWERS = {
 	},
 	{
 		Id = "sniper", Name = "Bắn Tỉa", Cost = 240, UpgradeCost = 195,
-		Damage = 108, Range = 245, FireRate = 1.60, CritChance = 0.32,
+		Damage = 535, Range = 350, FireRate = 3.50, CritChance = 0.32,
 		Kind = "Sniper", BaseCol = Color3.fromRGB(56, 72, 92), TopCol = Color3.fromRGB(196, 204, 214),
-		Accent = Color3.fromRGB(232, 72, 62), Desc = "Tầm siêu xa, 32% chí mạng x2 sát thương trị Boss"
+		Accent = Color3.fromRGB(232, 72, 62), Desc = "Tầm siêu xa 350, ST cực đại 535 xuyên giáp trị Boss"
 	},
 	{
 		Id = "tesla", Name = "Lôi Điện", Cost = 270, UpgradeCost = 220,
@@ -180,15 +180,15 @@ local TOWERS = {
 	},
 	{
 		Id = "flame", Name = "Tháp Lửa", Cost = 300, UpgradeCost = 240,
-		Damage = 9, Range = 72, FireRate = 0.50, Splash = 46, BurnDps = 13, BurnDur = 3.2,
+		Damage = 80, Range = 72, FireRate = 0.10, Splash = 46, BurnDps = 28, BurnDur = 3.2,
 		Kind = "Flame", BaseCol = Color3.fromRGB(218, 72, 34), TopCol = Color3.fromRGB(244, 172, 42),
-		Accent = Color3.fromRGB(252, 212, 64), Desc = "Tầm ngắn, phun hàng lửa mỗi 0.5s & thiêu đốt theo giây"
+		Accent = Color3.fromRGB(252, 212, 64), Desc = "Tầm ngắn, phun hàng lửa siêu tốc 0.1s & thiêu đốt mạnh"
 	},
 	{
 		Id = "laser", Name = "Laze Thần", Cost = 2000, UpgradeCost = 1200,
-		Damage = 58, Range = 172, FireRate = 0.30,
+		Damage = 320, Range = 172, FireRate = 0.30,
 		Kind = "Laser", BaseCol = Color3.fromRGB(204, 58, 118), TopCol = Color3.fromRGB(224, 184, 54),
-		Accent = Color3.fromRGB(228, 92, 168), Desc = "Tia laze siêu tốc 0.3s bám quái đa tia diệt Boss"
+		Accent = Color3.fromRGB(228, 92, 168), Desc = "C1-3 bắn tia thường 0.3s; C4+ chiếu laze liên tục đa tia"
 	},
 }
 
@@ -4475,6 +4475,55 @@ local function spawnLightningBolt(x1, y1, x2, y2, col)
 	end
 end
 
+local function spawnStormCloud(t)
+	TD.stormClouds = TD.stormClouds or {}
+	-- Gioi han 6 dam may hien thi/thap de giu FPS muot tren dien thoai; vuot 6 se cong don +20% ST cho cac may hien co
+	local ownClouds = {}
+	for _, cl in ipairs(TD.stormClouds) do
+		if cl.Tower == t then table.insert(ownClouds, cl) end
+	end
+	if #ownClouds >= 6 then
+		for _, cl in ipairs(ownClouds) do cl.PowerMult = (cl.PowerMult or 1) + 0.20 end
+		spawnFloatingText(t.X, t.Y - 16, "MÂY SÉT +20%!", THEME.TextCyan)
+		return
+	end
+	local cloud = Instance.new("Frame")
+	cloud.Size = UDim2.fromOffset(34, 18)
+	cloud.Position = UDim2.fromOffset(t.X, t.Y - 22)
+	cloud.AnchorPoint = Vector2.new(0.5, 0.5)
+	cloud.BackgroundColor3 = Color3.fromRGB(48, 56, 88)
+	cloud.BorderSizePixel = 0
+	cloud.ZIndex = 23
+	cloud.Parent = UI.fxLayer
+	addCorner(cloud, 99)
+	addStroke(cloud, Color3.fromRGB(108, 232, 255), 1.6)
+	for _, pf in ipairs({{0.26, 0.22, 16, 14}, {0.54, 0.08, 18, 16}, {0.78, 0.28, 14, 12}}) do
+		local puff = Instance.new("Frame")
+		puff.Size = UDim2.fromOffset(pf[3], pf[4])
+		puff.Position = UDim2.fromScale(pf[1], pf[2])
+		puff.AnchorPoint = Vector2.new(0.5, 0.5)
+		puff.BackgroundColor3 = Color3.fromRGB(64, 76, 118)
+		puff.BorderSizePixel = 0
+		puff.ZIndex = 23
+		puff.Parent = cloud
+		addCorner(puff, 99)
+	end
+	local spark = Instance.new("Frame")
+	spark.Size = UDim2.fromOffset(10, 4)
+	spark.Position = UDim2.fromScale(0.5, 0.84)
+	spark.AnchorPoint = Vector2.new(0.5, 0.5)
+	spark.BackgroundColor3 = Color3.fromRGB(142, 246, 255)
+	spark.BorderSizePixel = 0
+	spark.ZIndex = 24
+	spark.Parent = cloud
+	addCorner(spark, 99)
+	table.insert(TD.stormClouds, {
+		Tower = t, X = t.X, Y = t.Y - 22, StrikeCd = 0.25, PowerMult = 1.0, Node = cloud
+	})
+	spawnExplosionRing(t.X, t.Y - 18, 22, THEME.TextCyan)
+	spawnFloatingText(t.X, t.Y - 18, "TRIỆU HỒI MÂY SÉT!", THEME.TextCyan)
+end
+
 local function spawnDeathParticles(x, y, col)
 	if saveState.LowFx then return end
 	for _ = 1, 5 do
@@ -4626,8 +4675,8 @@ local function updateHUD()
 			if getTowerBuffMults then bD, bR, bRg = getTowerBuffMults(t) end
 			local curD = math.floor(t.Damage * bD)
 			local curRg = math.floor(t.Range * bRg)
-			local effRate = math.max(0.12, t.FireRate * bR)
-			local beamMult = (t.Def.Kind == "Laser") and ((t.Level >= 5 and t.Branch == "Siêu Tốc") and 4 or ((t.Level >= 4) and 3 or ((t.Level >= 3) and 2 or 1))) or ((t.Def.Kind == "Arrow" and t.Level >= 3) and 1.65 or 1)
+			local effRate = math.max(0.08, t.FireRate * bR)
+			local beamMult = (t.Def.Kind == "Laser") and ((t.Level >= 5 and t.Branch == "Siêu Tốc") and 4 or ((t.Level >= 5) and 3 or ((t.Level >= 4) and 2 or 1))) or ((t.Def.Kind == "Arrow" and t.Level >= 3) and 1.65 or 1)
 			local curDps = math.floor((curD * beamMult) / effRate + 0.5)
 			UI.upStats.Text = string.format("ST: %d • Tầm: %d • %.2fs • %d/s", curD, curRg, effRate, curDps)
 			if isEvoChoice then
@@ -4642,7 +4691,7 @@ local function updateHUD()
 			elseif t.Level < 3 then
 				local nD = math.floor(t.Damage * 1.35)
 				local nRg = math.floor(t.Range * 1.08)
-				local nFr = math.max(0.16, t.FireRate * 0.92)
+				local nFr = math.max((t.Def.FireRate <= 0.15) and 0.08 or 0.16, t.FireRate * 0.92)
 				UI.upPreview.Text = string.format("Nâng: ST %d→%d | Tầm %d→%d | Tốc %.2f→%.2fs", math.floor(t.Damage), nD, math.floor(t.Range), nRg, t.FireRate, nFr)
 			else
 				local nD = math.floor(t.Damage * 1.18)
@@ -4777,6 +4826,7 @@ local function clearMatchLayers(asyncMode)
 	TD.towers = {}
 	TD.enemies = {}
 	TD.projectiles = {}
+	TD.stormClouds = {}
 	TD.obstacles = {}
 	TD.traps = {}
 	TD.fxCount = 0
@@ -5736,6 +5786,13 @@ local function fireTower(t, target, effDmg)
 			end
 			curTarget = nextBest
 		end
+		if (t.Level or 1) >= 4 then
+			t.StormShots = (t.StormShots or 0) + 1
+			if t.StormShots >= 10 then
+				t.StormShots = 0
+				spawnStormCloud(t)
+			end
+		end
 	elseif t.Def.Kind == "Laser" then
 		playSfx("laser", 1.0)
 		spawnBeamLine(t.X, t.Y, target.X, target.Y, t.Def.Accent, 5, 0.22)
@@ -5795,7 +5852,10 @@ local function fireTower(t, target, effDmg)
 		if #fireSpots == 0 then
 			table.insert(fireSpots, { x = target.X, y = target.Y })
 		end
-		-- Ve hang lua phu deu 100% moi o duong trong tam voi ngon lua 3 lop ruc ro (khong bi lo cho co cho khong)
+		-- Ve hang lua phu deu 100% moi o duong trong tam (lam muot chu ky VFX 0.38s de toc do 0.1s khong gay lag may)
+		local nowVfx = os.clock()
+		if (not t.LastFlameVfx) or (nowVfx - t.LastFlameVfx >= 0.38) then
+			t.LastFlameVfx = nowVfx
 		for _, sp in ipairs(fireSpots) do
 			local patch = Instance.new("Frame")
 			patch.Size = UDim2.fromOffset(CELL - 2, CELL - 2)
@@ -5841,7 +5901,8 @@ local function fireTower(t, target, effDmg)
 				if patch and patch.Parent then patch:Destroy() end
 			end)
 		end
-		local burnDps = math.floor(dmg * 1.15 + (t.Level or 1) * 5)
+		end
+		local burnDps = math.floor(dmg * 0.45 + (t.Level or 1) * 8)
 		for _, oe in ipairs(TD.enemies) do
 			if not oe.Dead and math.sqrt((oe.X - t.X)^2 + (oe.Y - t.Y)^2) <= rad then
 				local fDmg = dmg
@@ -6092,7 +6153,7 @@ local function applyTowerUpgrade(branchName)
 		t.LvTag.Text = "C4B"
 	elseif t.Level > 3 then
 		t.Damage = t.Damage * 1.18
-		t.Range = math.min(230, t.Range + 3)
+		t.Range = math.min(math.max(230, (t.Def.Range or 150) + 80), t.Range + 3)
 		if t.Def.Kind == "Buff" then
 			t.BuffDmg = math.min(0.65, (t.BuffDmg or 0.20) + 0.04)
 			t.BuffRange = math.min(0.60, (t.BuffRange or 0.18) + 0.04)
@@ -6101,7 +6162,7 @@ local function applyTowerUpgrade(branchName)
 	else
 		t.Damage = t.Damage * 1.35
 		t.Range = t.Range * 1.08
-		t.FireRate = math.max(0.16, t.FireRate * 0.92)
+		t.FireRate = math.max((t.Def.FireRate <= 0.15) and 0.08 or 0.16, t.FireRate * 0.92)
 		if t.Def.Kind == "Buff" then
 			t.BuffDmg = (t.BuffDmg or 0.20) + 0.06
 			t.BuffRange = (t.BuffRange or 0.18) + 0.06
@@ -7757,6 +7818,15 @@ UI.sellBtn.MouseButton1Click:Connect(function()
 	TD.gold += refund
 	spawnFloatingText(t.X, t.Y, "+" .. refund .. "V", THEME.TextGold)
 	if t.LaserBeams then for _, bm in ipairs(t.LaserBeams) do if bm and bm.Parent then bm:Destroy() end end end
+	if TD.stormClouds then
+		for ci = #TD.stormClouds, 1, -1 do
+			local cl = TD.stormClouds[ci]
+			if cl.Tower == t then
+				if cl.Node and cl.Node.Parent then cl.Node:Destroy() end
+				table.remove(TD.stormClouds, ci)
+			end
+		end
+	end
 	if t.FlagNode and t.FlagNode.Parent then t.FlagNode:Destroy() end
 	if TD.rallyTower == t then TD.rallyTower = nil end
 	if t.Soldiers then
@@ -8661,10 +8731,10 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					end
 				end
 			end
-		elseif t.Def.Kind == "Laser" then
+		elseif t.Def.Kind == "Laser" and (t.Level or 1) >= 4 then
 			local bDmg, bRate, bRange = getTowerBuffMults(t)
 			local effRange = t.Range * (bRange or 1)
-			local maxBeams = (t.Level >= 5 and t.Branch == "Siêu Tốc") and 4 or ((t.Level >= 4) and 3 or ((t.Level >= 3) and 2 or 1))
+			local maxBeams = (t.Level >= 5 and t.Branch == "Siêu Tốc") and 4 or ((t.Level >= 5) and 3 or 2)
 			local cands = {}
 			for _, e in ipairs(TD.enemies) do
 				if not e.Dead and math.sqrt((e.X - t.X)^2 + (e.Y - t.Y)^2) <= effRange then
@@ -8758,8 +8828,48 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				if t.Cooldown <= 0 then
 					local rageDmg = ((TD.rageTimer or 0) > 0) and 1.50 or 1.0
 					local rageRate = ((TD.rageTimer or 0) > 0) and 0.60 or 1.0
-					t.Cooldown = math.max(0.12, t.FireRate * bRate * rageRate)
+					t.Cooldown = math.max(0.08, t.FireRate * bRate * rageRate)
 					fireTower(t, bestE, t.Damage * bDmg * rageDmg)
+				end
+			end
+		end
+	end
+
+	-- Cap nhat Dam May Sam Set vinh vien cua Loi Dien Cap 4+
+	if TD.stormClouds and #TD.stormClouds > 0 then
+		for ci = #TD.stormClouds, 1, -1 do
+			local cl = TD.stormClouds[ci]
+			if not (cl.Node and cl.Node.Parent) then
+				table.remove(TD.stormClouds, ci)
+			else
+				cl.StrikeCd = math.max(0, (cl.StrikeCd or 0) - dt)
+				local bestE, bestScore = nil, -1
+				for _, e in ipairs(TD.enemies) do
+					if not e.Dead then
+						local d = math.sqrt((e.X - cl.X)^2 + (e.Y - cl.Y)^2)
+						local sc = (e.Progress or 0) - d * 0.25
+						if bestE == nil or sc > bestScore then bestScore = sc bestE = e end
+					end
+				end
+				if bestE then
+					local tx, ty = bestE.X, bestE.Y - 24
+					local dx, dy = tx - cl.X, ty - cl.Y
+					local d = math.sqrt(dx * dx + dy * dy)
+					if d > 4 then
+						local mv = math.min(d, 120 * dt)
+						cl.X += (dx / d) * mv
+						cl.Y += (dy / d) * mv
+					end
+					cl.Node.Position = UDim2.fromOffset(cl.X, cl.Y + math.sin(os.clock() * 4 + ci) * 2)
+					if d <= 36 and cl.StrikeCd <= 0 then
+						cl.StrikeCd = 0.75
+						local baseD = (cl.Tower and cl.Tower.Damage) or 40
+						local cDmg = math.max(1, baseD * 0.20 * (cl.PowerMult or 1))
+						spawnLightningBolt(cl.X, cl.Y + 6, bestE.X, bestE.Y, Color3.fromRGB(118, 242, 255))
+						spawnHitSparks(bestE.X, bestE.Y, THEME.TextCyan, 2)
+						playSfx("zap", 1.35)
+						damageEnemy(bestE, cDmg, nil, nil, nil, nil, "Lôi Điện")
+					end
 				end
 			end
 		end
@@ -8860,7 +8970,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v10.2 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v10.3 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
