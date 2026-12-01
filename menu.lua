@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v10.7 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v10.8 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -52,6 +52,7 @@ local oldGui = guiParent:FindFirstChild(GUI_NAME)
 if oldGui then pcall(function() oldGui:Destroy() end) end
 
 local connections = {}
+local FN = {}
 local function track(conn)
 	table.insert(connections, conn)
 	return conn
@@ -4259,7 +4260,7 @@ local function updateTowerVisual(t)
 	end
 end
 
-local function refreshAllBuffHalos()
+function FN.refreshAllBuffHalos()
 	for _, t in ipairs(TD.towers) do
 		if t.Def.Kind ~= "Buff" and t.Node and t.Node.Parent then
 			local buffModeFound = nil
@@ -4293,7 +4294,7 @@ local function refreshAllBuffHalos()
 	end
 end
 
-local function spawnExplosionRing(x, y, radius, col)
+function FN.spawnExplosionRing(x, y, radius, col)
 	if (saveState.LowFx and radius < 40) or not canSpawnFx(radius >= 40) then return end
 	local ring = Instance.new("Frame")
 	ring.Size = UDim2.fromOffset(10, 10)
@@ -4329,7 +4330,7 @@ local function spawnExplosionRing(x, y, radius, col)
 	tw.Completed:Connect(function() releaseFx(ring) end)
 end
 
-local function spawnMuzzleFlash(x, y, col, sz)
+function FN.spawnMuzzleFlash(x, y, col, sz)
 	if saveState.LowFx or not canSpawnFx(false) then return end
 	local s = sz or 12
 	local mf = Instance.new("Frame")
@@ -4360,7 +4361,7 @@ local function spawnMuzzleFlash(x, y, col, sz)
 	tw.Completed:Connect(function() releaseFx(mf) end)
 end
 
-local function spawnHitSparks(x, y, col, count)
+function FN.spawnHitSparks(x, y, col, count)
 	if saveState.LowFx then return end
 	local n = count or 3
 	for _ = 1, n do
@@ -4387,7 +4388,7 @@ local function spawnHitSparks(x, y, col, count)
 	end
 end
 
-local function spawnBeamLine(x1, y1, x2, y2, col, thick, dur)
+function FN.spawnBeamLine(x1, y1, x2, y2, col, thick, dur)
 	local dx, dy = x2 - x1, y2 - y1
 	local len = math.sqrt(dx * dx + dy * dy)
 	if len < 2 then return end
@@ -4422,12 +4423,12 @@ local function spawnBeamLine(x1, y1, x2, y2, col, thick, dur)
 	tw.Completed:Connect(function() if beam.Parent then beam:Destroy() end end)
 end
 
-local function spawnLightningBolt(x1, y1, x2, y2, col)
+function FN.spawnLightningBolt(x1, y1, x2, y2, col)
 	local dx, dy = x2 - x1, y2 - y1
 	local dist = math.sqrt(dx * dx + dy * dy)
 	if dist < 4 then return end
 	if saveState.LowFx then
-		spawnBeamLine(x1, y1, x2, y2, col, 3.5, 0.16)
+		FN.spawnBeamLine(x1, y1, x2, y2, col, 3.5, 0.16)
 		return
 	end
 	local segs = math.clamp(math.floor(dist / 26), 2, 4)
@@ -4438,12 +4439,12 @@ local function spawnLightningBolt(x1, y1, x2, y2, col)
 		local jitter = (i < segs) and math.random(-9, 9) or 0
 		local qx = x1 + dx * tFrac + nx * jitter
 		local qy = y1 + dy * tFrac + ny * jitter
-		spawnBeamLine(px, py, qx, qy, col, 3.2, 0.18)
+		FN.spawnBeamLine(px, py, qx, qy, col, 3.2, 0.18)
 		px, py = qx, qy
 	end
 end
 
-local function spawnStormCloud(t)
+function FN.spawnStormCloud(t)
 	TD.stormClouds = TD.stormClouds or {}
 	-- Gioi han 6 dam may hien thi/thap de giu FPS muot tren dien thoai; vuot 6 se cong don +20% ST cho cac may hien co
 	local ownClouds = {}
@@ -4500,11 +4501,11 @@ local function spawnStormCloud(t)
 	table.insert(TD.stormClouds, {
 		Tower = t, X = t.X, Y = t.Y - 22, StrikeCd = 0.25, PowerMult = 1.0, Node = cloud
 	})
-	spawnExplosionRing(t.X, t.Y - 18, 22, THEME.TextCyan)
+	FN.spawnExplosionRing(t.X, t.Y - 18, 22, THEME.TextCyan)
 	spawnFloatingText(t.X, t.Y - 18, "TRIỆU HỒI MÂY SÉT!", THEME.TextCyan)
 end
 
-local function spawnDeathParticles(x, y, col)
+function FN.spawnDeathParticles(x, y, col)
 	if saveState.LowFx then return end
 	for _ = 1, 5 do
 		local p = Instance.new("Frame")
@@ -5098,8 +5099,8 @@ local function buildTowerAt(gx, gy, towerIdx, isRestore)
 	tObj.StunBadge = stBadge
 	if not isRestore then
 		playSfx("place", 1.1)
-		spawnExplosionRing(cx, cy, 24, def.Accent)
-		spawnHitSparks(cx, cy, def.Accent, 4)
+		FN.spawnExplosionRing(cx, cy, 24, def.Accent)
+		FN.spawnHitSparks(cx, cy, def.Accent, 4)
 		TD.shakeTime = math.max(TD.shakeTime or 0, 0.08)
 	end
 
@@ -5214,7 +5215,7 @@ local function buildTowerAt(gx, gy, towerIdx, isRestore)
 	addQuestProg("build", 1)
 	table.insert(TD.towers, tObj)
 	if not isRestore then
-		refreshAllBuffHalos()
+		FN.refreshAllBuffHalos()
 		if UI.saveActiveMatchFn then UI.saveActiveMatchFn() end
 	end
 	holder.MouseButton1Click:Connect(function()
@@ -5318,7 +5319,7 @@ local function buildMapBoard(mp)
 								end
 								TD.rallyTower = nil
 								playSfx("place", 1.25)
-								spawnExplosionRing(tx, ty, 20, THEME.TextGold)
+								FN.spawnExplosionRing(tx, ty, 20, THEME.TextGold)
 								showToast("Đã dời cờ tập kết lính!", THEME.TextGreen, 1.8)
 							else
 								showToast("Ô đường này nằm ngoài tầm Tháp Gọi Lính!", THEME.TextRed, 1.8)
@@ -5339,7 +5340,7 @@ local function buildMapBoard(mp)
 									Def = trDef, X = tx, Y = ty, Uses = trDef.Uses, Cd = 0, Node = trNode
 								})
 								playSfx("upgrade", 1.2)
-								spawnExplosionRing(tx, ty, 18, trDef.Color)
+								FN.spawnExplosionRing(tx, ty, 18, trDef.Color)
 							else
 								showToast("Hết " .. trDef.Name .. "! Mua thêm ở Cửa Hàng ngoài Sảnh.", THEME.TextRed, 2.0)
 							end
@@ -5675,7 +5676,7 @@ local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcN
 				e.FrostHits = 0
 				e.SlowFactor = 0.02
 				e.SlowTimer = math.max(e.SlowTimer, 1.15)
-				spawnExplosionRing(e.X, e.Y, 24, Color3.fromRGB(168, 246, 255))
+				FN.spawnExplosionRing(e.X, e.Y, 24, Color3.fromRGB(168, 246, 255))
 				spawnFloatingText(e.X, e.Y - 14, "ĐÓNG BĂNG!", THEME.TextCyan)
 			end
 		end
@@ -5700,8 +5701,8 @@ local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcN
 		if (e.PoisonTimer or 0) > 0 and not e._acidExploded then
 			e._acidExploded = true
 			local acidDmg = math.min(e.Def.Boss and 280 or 160, math.max(18, math.floor(e.MaxHP * 0.18)))
-			spawnExplosionRing(e.X, e.Y, 54, THEME.TextGreen)
-			spawnHitSparks(e.X, e.Y, Color3.fromRGB(142, 252, 86), 5)
+			FN.spawnExplosionRing(e.X, e.Y, 54, THEME.TextGreen)
+			FN.spawnHitSparks(e.X, e.Y, Color3.fromRGB(142, 252, 86), 5)
 			spawnFloatingText(e.X, e.Y - 14, "NỔ AXIT!", THEME.TextGreen)
 			for _, oe in ipairs(TD.enemies) do
 				if oe ~= e and not oe.Dead and math.sqrt((oe.X - e.X)^2 + (oe.Y - e.Y)^2) <= 58 then
@@ -5710,7 +5711,7 @@ local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcN
 			end
 		end
 		playSfx("kill", 1.1)
-		spawnDeathParticles(e.X, e.Y, e.Def.Color)
+		FN.spawnDeathParticles(e.X, e.Y, e.Def.Color)
 		spawnFloatingText(e.X, e.Y, "+" .. tostring(e.Def.Reward) .. "V", THEME.TextGold)
 		if e.Node and e.Node.Parent then e.Node:Destroy() end
 		updateHUD()
@@ -5743,7 +5744,7 @@ local function fireTower(t, target, effDmg)
 	if not saveState.LowFx then
 		for _, ob in ipairs(TD.towers) do
 			if ob.Def.Kind == "Buff" and math.sqrt((ob.X - t.X)^2 + (ob.Y - t.Y)^2) <= ob.Range then
-				spawnBeamLine(ob.X, ob.Y, t.X, t.Y, (ob.BuffMode == "range") and THEME.TextCyan or THEME.TextGold, 1.5, 0.10)
+				FN.spawnBeamLine(ob.X, ob.Y, t.X, t.Y, (ob.BuffMode == "range") and THEME.TextCyan or THEME.TextGold, 1.5, 0.10)
 				break
 			end
 		end
@@ -5757,7 +5758,7 @@ local function fireTower(t, target, effDmg)
 	TweenService:Create(t.Barrel, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Position = UDim2.fromScale(0.55, 0.5)
 	}):Play()
-	spawnMuzzleFlash(mx, my, t.Def.Accent, (t.Def.Kind == "Cannon" or t.Def.Kind == "Flame") and 15 or 11)
+	FN.spawnMuzzleFlash(mx, my, t.Def.Accent, (t.Def.Kind == "Cannon" or t.Def.Kind == "Flame") and 15 or 11)
 
 	if t.Def.Kind == "Lightning" then
 		playSfx("zap", 1.1)
@@ -5767,12 +5768,12 @@ local function fireTower(t, target, effDmg)
 		for _ = 1, (t.Def.Chain or 3) do
 			if not curTarget or curTarget.Dead then break end
 			hitSet[curTarget] = true
-			spawnLightningBolt(curX, curY, curTarget.X, curTarget.Y, Color3.fromRGB(96, 228, 255))
-			spawnHitSparks(curTarget.X, curTarget.Y, THEME.TextCyan, 3)
+			FN.spawnLightningBolt(curX, curY, curTarget.X, curTarget.Y, Color3.fromRGB(96, 228, 255))
+			FN.spawnHitSparks(curTarget.X, curTarget.Y, THEME.TextCyan, 3)
 			local hitDmg = dmg
 			if (curTarget.SlowTimer or 0) > 0 then
 				hitDmg = dmg * 1.35
-				spawnExplosionRing(curTarget.X, curTarget.Y, 22, Color3.fromRGB(132, 224, 248))
+				FN.spawnExplosionRing(curTarget.X, curTarget.Y, 22, Color3.fromRGB(132, 224, 248))
 				spawnFloatingText(curTarget.X, curTarget.Y - 12, "SIÊU DẪN!", THEME.TextCyan)
 			end
 			damageEnemy(curTarget, hitDmg, nil, nil, nil, nil, t.Def.Name, t)
@@ -5790,7 +5791,7 @@ local function fireTower(t, target, effDmg)
 			t.StormShots = (t.StormShots or 0) + 1
 			if t.StormShots >= 10 then
 				t.StormShots = 0
-				spawnStormCloud(t)
+				FN.spawnStormCloud(t)
 			end
 			if not (t.StormBadge and t.StormBadge.Parent) and t.Node then
 				local sb = Instance.new("TextLabel")
@@ -5810,12 +5811,12 @@ local function fireTower(t, target, effDmg)
 		end
 	elseif t.Def.Kind == "Laser" then
 		playSfx("laser", 1.0)
-		spawnBeamLine(t.X, t.Y, target.X, target.Y, t.Def.Accent, 5, 0.22)
-		spawnExplosionRing(target.X, target.Y, 16, t.Def.Accent)
+		FN.spawnBeamLine(t.X, t.Y, target.X, target.Y, t.Def.Accent, 5, 0.22)
+		FN.spawnExplosionRing(target.X, target.Y, 16, t.Def.Accent)
 		local hitDmg = dmg
 		if (target.PoisonTimer or 0) > 0 then
 			hitDmg = dmg * 1.25
-			spawnExplosionRing(target.X, target.Y, 24, THEME.TextGreen)
+			FN.spawnExplosionRing(target.X, target.Y, 24, THEME.TextGreen)
 			spawnFloatingText(target.X, target.Y - 12, "BÙNG ĐỘC!", THEME.TextGreen)
 		end
 		damageEnemy(target, hitDmg, nil, nil, nil, nil, t.Def.Name, t)
@@ -5825,13 +5826,13 @@ local function fireTower(t, target, effDmg)
 		local armorPierce = (target.Def.Boss or (target.MaxHP or 0) >= 220) and 1.25 or 1.0
 		local sDmg = (isCrit and (dmg * 3.0) or dmg) * armorPierce
 		local sCol = isCrit and Color3.fromRGB(255, 58, 58) or Color3.fromRGB(255, 214, 92)
-		spawnBeamLine(mx, my, target.X, target.Y, sCol, isCrit and 5.0 or 2.8, 0.20)
-		spawnHitSparks(target.X, target.Y, sCol, isCrit and 6 or 3)
+		FN.spawnBeamLine(mx, my, target.X, target.Y, sCol, isCrit and 5.0 or 2.8, 0.20)
+		FN.spawnHitSparks(target.X, target.Y, sCol, isCrit and 6 or 3)
 		if isCrit then
-			spawnExplosionRing(target.X, target.Y, 30, THEME.TextRed)
+			FN.spawnExplosionRing(target.X, target.Y, 30, THEME.TextRed)
 			spawnFloatingText(target.X, target.Y - 12, "HEADSHOT x3!", THEME.TextRed)
 		else
-			spawnExplosionRing(target.X, target.Y, 13, THEME.TextGold)
+			FN.spawnExplosionRing(target.X, target.Y, 13, THEME.TextGold)
 		end
 		damageEnemy(target, sDmg, nil, nil, nil, nil, t.Def.Name, t)
 		-- Ban Tia Cap 3+: Dan xuyen them 1 muc tieu gan do (65% ST)
@@ -5844,8 +5845,8 @@ local function fireTower(t, target, effDmg)
 				end
 			end
 			if best2 then
-				spawnBeamLine(target.X, target.Y, best2.X, best2.Y, sCol, 2.2, 0.15)
-				spawnHitSparks(best2.X, best2.Y, sCol, 2)
+				FN.spawnBeamLine(target.X, target.Y, best2.X, best2.Y, sCol, 2.2, 0.15)
+				FN.spawnHitSparks(best2.X, best2.Y, sCol, 2)
 				damageEnemy(best2, sDmg * 0.65, nil, nil, nil, nil, t.Def.Name, t)
 			end
 		end
@@ -6039,7 +6040,7 @@ local function fireTower(t, target, effDmg)
 	end
 end
 
-local function saveActiveMatch()
+function FN.saveActiveMatch()
 	if not (TD.active and not TD.over and TD.map) then return end
 	local tList = {}
 	for _, t in ipairs(TD.towers) do
@@ -6072,17 +6073,17 @@ local function saveActiveMatch()
 	}
 	saveData()
 end
-UI.saveActiveMatchFn = saveActiveMatch
+UI.saveActiveMatchFn = FN.saveActiveMatch
 
-local function clearSavedMatch()
+function FN.clearSavedMatch()
 	if saveState.SavedMatch ~= nil then
 		saveState.SavedMatch = nil
 		saveData()
 	end
 end
 
-local function startNewMatch(keepSaved)
-	if not keepSaved then clearSavedMatch() end
+function FN.startNewMatch(keepSaved)
+	if not keepSaved then FN.clearSavedMatch() end
 	TD.map = MAPS[saveState.SelectedMap] or MAPS[1]
 	local maxU = math.clamp(saveState.StageUnlocked[TD.map.Id] or 1, 1, 7)
 	TD.stage = TD.map.Endless and 1 or math.clamp(saveState.SelectedStage or 1, 1, maxU)
@@ -6127,12 +6128,12 @@ local function startNewMatch(keepSaved)
 	updateHUD()
 end
 
-local function resumeSavedMatch(sm)
-	if not sm then startNewMatch() return end
+function FN.resumeSavedMatch(sm)
+	if not sm then FN.startNewMatch() return end
 	if sm.mapIdx and MAPS[sm.mapIdx] then saveState.SelectedMap = sm.mapIdx end
 	if sm.stage then saveState.SelectedStage = sm.stage end
 	if sm.diff then saveState.Difficulty = sm.diff end
-	startNewMatch(true)
+	FN.startNewMatch(true)
 	TD.gold = sm.gold or TD.gold
 	TD.lives = sm.lives or TD.lives
 	TD.maxLives = sm.maxLives or TD.maxLives
@@ -6198,12 +6199,12 @@ local function resumeSavedMatch(sm)
 			end
 		end
 	end
-	refreshAllBuffHalos()
+	FN.refreshAllBuffHalos()
 	updateHUD()
 	showToast("Đã tiếp tục trận từ Đợt " .. tostring(TD.wave) .. "!", THEME.TextGreen, 2.2)
 end
 
-local function promptResumeOrRestart(sm)
+function FN.promptResumeOrRestart(sm)
 	if UI.resumeOverlay and UI.resumeOverlay.Parent then UI.resumeOverlay:Destroy() end
 	local ov = Instance.new("TextButton")
 	ov.Size = UDim2.fromScale(1, 1)
@@ -6251,8 +6252,7 @@ local function promptResumeOrRestart(sm)
 	info.Size = UDim2.new(1, -28, 0, 56)
 	info.Position = UDim2.fromOffset(14, 46)
 	info.BackgroundTransparency = 1
-	info.Text = string.format("%s (%s) • Đợt %d
-Máu: %d/%d • Vàng: %sV • Tháp: %d", mpName, stTxt, sm.wave or 0, sm.lives or 20, sm.maxLives or 20, formatNum(sm.gold or 0), tCnt)
+	info.Text = string.format("%s (%s) • Đợt %d\nMáu: %d/%d • Vàng: %sV • Tháp: %d", mpName, stTxt, sm.wave or 0, sm.lives or 20, sm.maxLives or 20, formatNum(sm.gold or 0), tCnt)
 	info.TextColor3 = THEME.TextMain
 	info.Font = THEME.FontBody
 	info.TextSize = 12
@@ -6266,12 +6266,12 @@ Máu: %d/%d • Vàng: %sV • Tháp: %d", mpName, stTxt, sm.wave or 0, sm.lives
 	contB.MouseButton1Click:Connect(function()
 		ov:Destroy()
 		UI.resumeOverlay = nil
-		resumeSavedMatch(sm)
+		FN.resumeSavedMatch(sm)
 	end)
 	newB.MouseButton1Click:Connect(function()
 		ov:Destroy()
 		UI.resumeOverlay = nil
-		startNewMatch()
+		FN.startNewMatch()
 	end)
 	ov.MouseButton1Click:Connect(function()
 		ov:Destroy()
@@ -6280,8 +6280,8 @@ Máu: %d/%d • Vàng: %sV • Tháp: %d", mpName, stTxt, sm.wave or 0, sm.lives
 	UI.resumeOverlay = ov
 end
 
-local function goLobby()
-	if TD.active and not TD.over then saveActiveMatch() end
+function FN.goLobby()
+	if TD.active and not TD.over then FN.saveActiveMatch() end
 	TD.active = false
 	TD.paused = false
 	TD.rallyTower = nil
@@ -6327,7 +6327,7 @@ UI.upClose.MouseButton1Click:Connect(function()
 	updateHUD()
 end)
 
-local function applyTowerUpgrade(branchName)
+function FN.applyTowerUpgrade(branchName)
 	local t = TD.selectedTower
 	if not t then return end
 	local cost = (t.Level >= 3) and (260 + (t.Level - 2) * 210) or math.floor(t.Def.UpgradeCost * t.Level)
@@ -6406,22 +6406,22 @@ local function applyTowerUpgrade(branchName)
 	end
 	updateTowerVisual(t)
 	playSfx("upgrade", 1.0)
-	spawnExplosionRing(t.X, t.Y, 30, THEME.TextGold)
-	spawnHitSparks(t.X, t.Y, THEME.TextGold, 5)
-	refreshAllBuffHalos()
-	saveActiveMatch()
+	FN.spawnExplosionRing(t.X, t.Y, 30, THEME.TextGold)
+	FN.spawnHitSparks(t.X, t.Y, THEME.TextGold, 5)
+	FN.refreshAllBuffHalos()
+	FN.saveActiveMatch()
 	showToast("Đã nâng " .. t.Def.Name .. " lên Cấp " .. t.Level .. (branchName and (" (" .. branchName .. ")") or "") .. "!", THEME.TextGreen, 2.0)
 	updateHUD()
 end
 
-UI.upgBtn.MouseButton1Click:Connect(function() applyTowerUpgrade(nil) end)
+UI.upgBtn.MouseButton1Click:Connect(function() FN.applyTowerUpgrade(nil) end)
 UI.evoABtn.MouseButton1Click:Connect(function()
 	local t = TD.selectedTower
-	applyTowerUpgrade((t and t.Def.Kind == "Barracks") and "Chiến Binh" or "Hủy Diệt")
+	FN.applyTowerUpgrade((t and t.Def.Kind == "Barracks") and "Chiến Binh" or "Hủy Diệt")
 end)
 UI.evoBBtn.MouseButton1Click:Connect(function()
 	local t = TD.selectedTower
-	applyTowerUpgrade((t and t.Def.Kind == "Barracks") and "Bảo Vệ" or "Siêu Tốc")
+	FN.applyTowerUpgrade((t and t.Def.Kind == "Barracks") and "Bảo Vệ" or "Siêu Tốc")
 end)
 
 UI.rallyBtn.MouseButton1Click:Connect(function()
@@ -6440,7 +6440,7 @@ UI.targetBtn.MouseButton1Click:Connect(function()
 	if not t or t.Def.Kind == "Barracks" then return end
 	if t.Def.Kind == "Buff" then
 		t.BuffMode = (t.BuffMode == "range") and "dmg" or "range"
-		refreshAllBuffHalos()
+		FN.refreshAllBuffHalos()
 		if t.BuffAura then
 			t.BuffAura.BackgroundColor3 = (t.BuffMode == "range") and Color3.fromRGB(64, 198, 232) or Color3.fromRGB(232, 196, 64)
 		end
@@ -6460,7 +6460,7 @@ UI.autoBtn.MouseButton1Click:Connect(function()
 end)
 
 
-local function openPermUpgrades()
+function FN.openPermUpgrades()
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
 		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
 	end
@@ -6569,7 +6569,7 @@ local function openPermUpgrades()
 		backR.ZIndex = 53
 		backR.Parent = UI.pmList
 		local bkBtn = makeArcadeBtn(backR, "QUAY LẠI CÂY KỸ NĂNG", UDim2.fromOffset(220, 28), UDim2.new(0.5, -110, 0, 2), Color3.fromRGB(54, 148, 212), Color3.fromRGB(30, 86, 174), 8, { TextSize = 11, ZIndex = 54, Depth = 3 })
-		bkBtn.MouseButton1Click:Connect(openPermUpgrades)
+		bkBtn.MouseButton1Click:Connect(FN.openPermUpgrades)
 		for _, sk in ipairs(TD_SKINS) do
 			local owned = (saveState.OwnedSkins[sk.Id] == true)
 			local eq = (saveState.EquippedSkin == sk.Id)
@@ -6615,7 +6615,7 @@ local function openPermUpgrades()
 					saveState.EquippedSkin = sk.Id
 					saveData()
 					showToast("Đã trang bị Skin: " .. sk.Name, THEME.TextGreen, 2.0)
-					openPermUpgrades()
+					FN.openPermUpgrades()
 				elseif saveState.Stars >= sk.Cost then
 					saveState.Stars -= sk.Cost
 					saveState.OwnedSkins[sk.Id] = true
@@ -6624,7 +6624,7 @@ local function openPermUpgrades()
 					playSfx("upgrade", 1.1)
 					refreshLobbyStats()
 					showToast("Đã mở khóa Skin: " .. sk.Name .. "!", THEME.TextGold, 2.5)
-					openPermUpgrades()
+					FN.openPermUpgrades()
 				else
 					showToast("Cần " .. sk.Cost .. " Sao để mở Skin này!", THEME.TextRed, 2.0)
 				end
@@ -6687,14 +6687,14 @@ local function openPermUpgrades()
 			saveData()
 			playSfx("upgrade", 1.0)
 			refreshLobbyStats()
-			openPermUpgrades()
+			FN.openPermUpgrades()
 		end)
 	end
 	UI.pmOverlay.Visible = true
 end
 
 -- Modal Nang Cap Sat Thuong Vinh Vien cho tung Thap (co do hoa thap dung tren be nang cap 3D)
-local function openTowerUpgradeModal()
+function FN.openTowerUpgradeModal()
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
 		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
 	end
@@ -6871,10 +6871,10 @@ local function openTowerUpgradeModal()
 	end
 	UI.pmOverlay.Visible = true
 end
-UI.upgLobbyBtn.MouseButton1Click:Connect(openTowerUpgradeModal)
+UI.upgLobbyBtn.MouseButton1Click:Connect(FN.openTowerUpgradeModal)
 
 -- Modal Ruong Moc Sao Ai (bam vao o Sao 0/84 ngoai Sanh)
-local function openStarMilestoneModal()
+function FN.openStarMilestoneModal()
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
 		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
 	end
@@ -6978,16 +6978,16 @@ local function openStarMilestoneModal()
 	end
 	UI.pmOverlay.Visible = true
 end
-if UI.lobbyStarBtn then UI.lobbyStarBtn.MouseButton1Click:Connect(openStarMilestoneModal) end
+if UI.lobbyStarBtn then UI.lobbyStarBtn.MouseButton1Click:Connect(FN.openStarMilestoneModal) end
 
 UI.shopBtn.MouseButton1Click:Connect(function()
-	if not UI.openStarShop then openPermUpgrades() end
+	if not UI.openStarShop then FN.openPermUpgrades() end
 	if UI.openStarShop then UI.openStarShop() end
 end)
 UI.pmClose.MouseButton1Click:Connect(function() UI.pmOverlay.Visible = false end)
 
 -- Modal Nhiem Vu Kiem Sao (dung chung pmOverlay gon gang)
-local function openStarQuests()
+function FN.openStarQuests()
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
 		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
 	end
@@ -7085,7 +7085,7 @@ local function openStarQuests()
 					saveState.Quests = createDefaultQuests()
 					saveData()
 					refreshLobbyStats()
-					openStarQuests()
+					FN.openStarQuests()
 				end)
 			end
 		end)
@@ -7101,12 +7101,12 @@ local function openStarQuests()
 			saveState.Quests = createDefaultQuests()
 			saveData()
 			refreshLobbyStats()
-			openStarQuests()
+			FN.openStarQuests()
 		end)
 	end
 	UI.pmOverlay.Visible = true
 end
-UI.questBtn.MouseButton1Click:Connect(openStarQuests)
+UI.questBtn.MouseButton1Click:Connect(FN.openStarQuests)
 
 -- Bang chon Man Choi & Cap Do 3D: bo chu tru sao, dung nut Khoa/Xich 3D va them nut BAT DAU
 UI.openDiffModal = function(mp)
@@ -7372,9 +7372,9 @@ UI.openDiffModal = function(mp)
 		local stSel = mpSel.Endless and 1 or (saveState.SelectedStage or 1)
 		local sm = saveState.SavedMatch
 		if sm and sm.mapId == mpSel.Id and (mpSel.Endless or (sm.stage or 1) == stSel) then
-			promptResumeOrRestart(sm)
+			FN.promptResumeOrRestart(sm)
 		else
-			startNewMatch()
+			FN.startNewMatch()
 		end
 	end)
 
@@ -7382,7 +7382,7 @@ UI.openDiffModal = function(mp)
 end
 
 -- Bang Cai Dat o sanh chinh (Cong tac gat Toggle Switch + Thanh truot Am Luong)
-local function openLobbySettings()
+function FN.openLobbySettings()
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
 		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
 	end
@@ -7465,19 +7465,19 @@ local function openLobbySettings()
 	addToggleOpt("Tối ưu FPS (Giảm hiệu ứng)", "Tắt chữ dame, hạt nổ nhỏ, thời tiết để mượt hơn", saveState.LowFx, function()
 		saveState.LowFx = not saveState.LowFx
 		saveData()
-		openLobbySettings()
+		FN.openLobbySettings()
 	end)
 	addToggleOpt("Ẩn 3D nền khi chơi (Siêu mượt)", "Tạm tắt vẽ game 3D phía sau; thu nhỏ sẽ tự bật lại", saveState.Hide3D, function()
 		saveState.Hide3D = not saveState.Hide3D
 		saveData()
 		if UI.apply3dState then UI.apply3dState() end
-		openLobbySettings()
+		FN.openLobbySettings()
 	end)
 	addToggleOpt("Âm thanh chiến đấu (SFX)", "Bật hoặc tắt tiếng bắn tháp, nổ pháo, nâng cấp", saveState.SfxOn, function()
 		saveState.SfxOn = not saveState.SfxOn
 		UI.sfxLbl.Text = saveState.SfxOn and "Âm" or "Tắt"
 		saveData()
-		openLobbySettings()
+		FN.openLobbySettings()
 	end)
 
 	-- Thanh truot chon muc Am Luong (20% - 100%)
@@ -7526,13 +7526,13 @@ local function openLobbySettings()
 	vMinus.MouseButton1Click:Connect(function()
 		saveState.SfxVol = math.max(0.2, math.floor(((saveState.SfxVol or 0.7) - 0.2) * 10 + 0.5) / 10)
 		saveData()
-		openLobbySettings()
+		FN.openLobbySettings()
 	end)
 	vPlus.MouseButton1Click:Connect(function()
 		saveState.SfxVol = math.min(1.0, math.floor(((saveState.SfxVol or 0.7) + 0.2) * 10 + 0.5) / 10)
 		saveData()
 		playSfx("upgrade", 1.1)
-		openLobbySettings()
+		FN.openLobbySettings()
 	end)
 
 	-- Nhap Code nhan Sao + Ky Nang + Tui Vang (kem nut ? goi y code)
@@ -7684,7 +7684,7 @@ local function openLobbySettings()
 		backR.ZIndex = 53
 		backR.Parent = UI.pmList
 		local bk = makeArcadeBtn(backR, "QUAY LẠI CÀI ĐẶT", UDim2.fromOffset(180, 30), UDim2.new(0.5, -90, 0, 3), Color3.fromRGB(154, 72, 218), Color3.fromRGB(94, 34, 168), 8, { TextSize = 10, ZIndex = 54, Depth = 3 })
-		bk.MouseButton1Click:Connect(openLobbySettings)
+		bk.MouseButton1Click:Connect(FN.openLobbySettings)
 	end)
 
 	cBtn.MouseButton1Click:Connect(function()
@@ -7821,7 +7821,7 @@ local function openLobbySettings()
 		local cancelB = makeArcadeBtn(actRow, "HỦY", UDim2.fromOffset(156, 36), UDim2.new(0.5, -166, 0, 4), Color3.fromRGB(82, 92, 128), Color3.fromRGB(48, 54, 82), 9, { TextSize = 12, ZIndex = 54, Depth = 3 })
 		local okB     = makeArcadeBtn(actRow, "XÁC NHẬN RESET", UDim2.fromOffset(176, 36), UDim2.new(0.5, 6, 0, 4), Color3.fromRGB(224, 58, 68), Color3.fromRGB(152, 24, 34), 9, { TextSize = 12, ZIndex = 54, Depth = 3 })
 
-		cancelB.MouseButton1Click:Connect(openLobbySettings)
+		cancelB.MouseButton1Click:Connect(FN.openLobbySettings)
 		okB.MouseButton1Click:Connect(function()
 			saveState.BestWave = { meadow = 0, desert = 0, citadel = 0, heroic_boss = 0, endless = 0 }
 			saveState.Wins = { meadow = 0, desert = 0, citadel = 0, heroic_boss = 0, endless = 0 }
@@ -7855,10 +7855,10 @@ local function openLobbySettings()
 
 	UI.pmOverlay.Visible = true
 end
-UI.settingsBtn.MouseButton1Click:Connect(openLobbySettings)
+UI.settingsBtn.MouseButton1Click:Connect(FN.openLobbySettings)
 
 -- Bang KHO DO: chi hien thi vat pham & ky nang da mua (so luong > 0) kem hinh anh 3D
-local function openInventoryModal()
+function FN.openInventoryModal()
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
 		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
 	end
@@ -7957,10 +7957,10 @@ local function openInventoryModal()
 	end
 	UI.pmOverlay.Visible = true
 end
-UI.bagBtn.MouseButton1Click:Connect(openInventoryModal)
+UI.bagBtn.MouseButton1Click:Connect(FN.openInventoryModal)
 
 
-local function refreshTrapHighlight()
+function FN.refreshTrapHighlight()
 	if UI.spikeStroke then
 		UI.spikeStroke.Color = (TD.trapMode == "spike") and THEME.TextGold or Color3.fromRGB(72, 78, 118)
 		UI.spikeStroke.Thickness = (TD.trapMode == "spike") and 2.6 or 1.4
@@ -7980,7 +7980,7 @@ UI.spikeBtn.MouseButton1Click:Connect(function()
 		if (saveState.SkillStock.spike or 0) <= 0 then showToast("Hết Bẫy Gai! Mua thêm ở Cửa Hàng ngoài Sảnh.", THEME.TextRed, 2.0) return end
 		showToast("Chạm vào đường đi để đặt Bẫy Gai (Còn x" .. tostring(saveState.SkillStock.spike) .. ")", THEME.TextCyan, 2.0)
 	end
-	refreshTrapHighlight()
+	FN.refreshTrapHighlight()
 end)
 
 UI.mineBtn.MouseButton1Click:Connect(function()
@@ -7992,7 +7992,7 @@ UI.mineBtn.MouseButton1Click:Connect(function()
 		if (saveState.SkillStock.mine or 0) <= 0 then showToast("Hết Mìn Nổ! Mua thêm ở Cửa Hàng ngoài Sảnh.", THEME.TextRed, 2.0) return end
 		showToast("Chạm vào đường đi để đặt Mìn Nổ (Còn x" .. tostring(saveState.SkillStock.mine) .. ")", THEME.TextRed, 2.0)
 	end
-	refreshTrapHighlight()
+	FN.refreshTrapHighlight()
 end)
 
 UI.goldBagBtn.MouseButton1Click:Connect(function()
@@ -8032,7 +8032,7 @@ UI.blizBtn.MouseButton1Click:Connect(function()
 			e.SlowTimer = math.max(e.SlowTimer, 4.5)
 			local bDmg = (140 + TD.wave * 36 + math.floor(e.MaxHP * (e.Def.Boss and 0.04 or 0.12))) * bMult
 			damageEnemy(e, bDmg, 0.05, 4.5, nil, nil, "Bão Tuyết")
-			spawnExplosionRing(e.X, e.Y, 28, THEME.TextCyan)
+			FN.spawnExplosionRing(e.X, e.Y, 28, THEME.TextCyan)
 		end
 	end
 	showToast("Bão Tuyết đóng băng 4.5s & gây sát thương băng giá!", THEME.TextCyan, 2.2)
@@ -8065,13 +8065,13 @@ UI.sellBtn.MouseButton1Click:Connect(function()
 		if TD.towers[i] == t then table.remove(TD.towers, i) break end
 	end
 	TD.selectedTower = nil
-	refreshAllBuffHalos()
-	saveActiveMatch()
+	FN.refreshAllBuffHalos()
+	FN.saveActiveMatch()
 	updateHUD()
 end)
 
 -- Do hoa hieu ung chien dau (VFX) cho 8 ky nang moi
-local function spawnSkillVfxMeteor(tx, ty)
+function FN.spawnSkillVfxMeteor(tx, ty)
 	if not canSpawnFx(true) then return end
 	local rock = Instance.new("Frame")
 	rock.Size = UDim2.fromOffset(18, 18)
@@ -8089,7 +8089,7 @@ local function spawnSkillVfxMeteor(tx, ty)
 	tw:Play()
 	tw.Completed:Connect(function()
 		releaseFx(rock)
-		spawnExplosionRing(tx, ty, 38, Color3.fromRGB(234, 98, 42))
+		FN.spawnExplosionRing(tx, ty, 38, Color3.fromRGB(234, 98, 42))
 	end)
 end
 
@@ -8118,7 +8118,7 @@ UI.voidBtn.MouseButton1Click:Connect(function()
 	addCorner(vn, 99)
 	addStroke(vn, Color3.fromRGB(196, 72, 242), 3.0)
 	TD.voidHole = { X = lead.X, Y = lead.Y, Timer = 3.5, Node = vn }
-	spawnExplosionRing(lead.X, lead.Y, 64, Color3.fromRGB(192, 72, 238))
+	FN.spawnExplosionRing(lead.X, lead.Y, 64, Color3.fromRGB(192, 72, 238))
 	showToast("Hố Đen xuất hiện — hút và nghiền nát quái!", THEME.TextPurple, 2.2)
 	updateHUD()
 end)
@@ -8142,7 +8142,7 @@ UI.skillBtn.MouseButton1Click:Connect(function()
 	for _, e in ipairs(TD.enemies) do
 		if not e.Dead then
 			local dmg = (260 + TD.wave * 68 + math.floor(e.MaxHP * (e.Def.Boss and 0.08 or 0.22))) * mMult
-			spawnSkillVfxMeteor(e.X, e.Y)
+			FN.spawnSkillVfxMeteor(e.X, e.Y)
 			damageEnemy(e, dmg, nil, nil, nil, nil, "Thiên Thạch")
 		end
 	end
@@ -8151,16 +8151,16 @@ UI.skillBtn.MouseButton1Click:Connect(function()
 end)
 
 UI.waveBtn.MouseButton1Click:Connect(startNextWave)
-UI.endReplayBtn.MouseButton1Click:Connect(startNewMatch)
-UI.homeBtn.MouseButton1Click:Connect(goLobby)
-UI.endHomeBtn.MouseButton1Click:Connect(goLobby)
+UI.endReplayBtn.MouseButton1Click:Connect(function() FN.startNewMatch(false) end)
+UI.homeBtn.MouseButton1Click:Connect(FN.goLobby)
+UI.endHomeBtn.MouseButton1Click:Connect(FN.goLobby)
 
 UI.spdBtn.MouseButton1Click:Connect(function()
 	TD.speedMult = (TD.speedMult == 1) and 2 or ((TD.speedMult == 2) and 3 or 1)
 	updateHUD()
 end)
 
-local function openPauseMenu()
+function FN.openPauseMenu()
 	if not TD.active or TD.over then return end
 	TD.paused = true
 	if UI.pauseOverlay and UI.pauseOverlay.Parent then UI.pauseOverlay:Destroy() UI.pauseOverlay = nil end
@@ -8349,56 +8349,56 @@ local function openPauseMenu()
 	replayBtn.MouseButton1Click:Connect(function()
 		ov.Visible = false
 		TD.paused = false
-		startNewMatch()
+		FN.startNewMatch()
 	end)
 	quitBtn.MouseButton1Click:Connect(function()
 		ov.Visible = false
 		TD.paused = false
-		goLobby()
+		FN.goLobby()
 	end)
 
 	UI.pauseOverlay = ov
 end
 
-UI.pauseBtn.MouseButton1Click:Connect(openPauseMenu)
+UI.pauseBtn.MouseButton1Click:Connect(FN.openPauseMenu)
 
-local function apply3dState()
+function FN.apply3dState()
 	pcall(function()
 		RunService:Set3dRenderingEnabled(not (saveState.Hide3D and mainFrame.Visible))
 	end)
 end
-UI.apply3dState = apply3dState
+UI.apply3dState = FN.apply3dState
 
-local function minimizeMenu()
+function FN.minimizeMenu()
 	if TD.active and not TD.over then TD.paused = true end
 	mainFrame.Visible = false
 	backdrop.Visible = false
 	floatBtn.Visible = true
-	apply3dState()
+	FN.apply3dState()
 end
 
-local function restoreMenu()
+function FN.restoreMenu()
 	floatBtn.Visible = false
 	mainFrame.Visible = true
 	backdrop.Visible = true
 	if UI.pauseOverlay then UI.pauseOverlay.Visible = false end
 	if UI.resumeOverlay then UI.resumeOverlay.Visible = false end
 	if TD.active and not TD.over then TD.paused = false end
-	apply3dState()
+	FN.apply3dState()
 end
 
 screenGui.Destroying:Connect(function()
 	pcall(function()
-		if TD.active and not TD.over then saveActiveMatch() end
+		if TD.active and not TD.over then FN.saveActiveMatch() end
 		RunService:Set3dRenderingEnabled(true)
 	end)
 end)
-apply3dState()
+FN.apply3dState()
 
-UI.minBtn.MouseButton1Click:Connect(minimizeMenu)
-floatBtn.MouseButton1Click:Connect(function() if not floatDragged then restoreMenu() end end)
+UI.minBtn.MouseButton1Click:Connect(FN.minimizeMenu)
+floatBtn.MouseButton1Click:Connect(function() if not floatDragged then FN.restoreMenu() end end)
 -- Hop thoai Xac Nhan Thoat Game gon gang (khong long khung ngoai lon)
-local function openExitConfirm()
+function FN.openExitConfirm()
 	if not UI.exitOverlay then
 		local ov = Instance.new("TextButton")
 		ov.Size = UDim2.fromScale(1, 1)
@@ -8472,7 +8472,7 @@ local function openExitConfirm()
 		cancelB.MouseButton1Click:Connect(function() ov.Visible = false end)
 		ov.MouseButton1Click:Connect(function() ov.Visible = false end)
 		okB.MouseButton1Click:Connect(function()
-			if TD.active and not TD.over then saveActiveMatch() else saveData() end
+			if TD.active and not TD.over then FN.saveActiveMatch() else saveData() end
 			screenGui:Destroy()
 		end)
 		UI.exitOverlay = ov
@@ -8482,17 +8482,17 @@ end
 
 UI.closeBtn.MouseButton1Click:Connect(function()
 	if gamePage.Visible and TD.active and not TD.over then
-		openPauseMenu()
+		FN.openPauseMenu()
 	else
-		openExitConfirm()
+		FN.openExitConfirm()
 	end
 end)
-UI.lobbyExitBtn.MouseButton1Click:Connect(openExitConfirm)
+UI.lobbyExitBtn.MouseButton1Click:Connect(FN.openExitConfirm)
 
 track(UserInputService.InputBegan:Connect(function(inp, gp)
 	if gp then return end
 	if inp.KeyCode == Enum.KeyCode.RightShift then
-		if mainFrame.Visible then minimizeMenu() else restoreMenu() end
+		if mainFrame.Visible then FN.minimizeMenu() else FN.restoreMenu() end
 	end
 end))
 
@@ -8603,7 +8603,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					e.BurnTick = 0
 					damageEnemy(e, chunk, nil, nil, nil, nil, e.BurnSrc or "Tháp Lửa")
 					if not e.Dead then
-						spawnExplosionRing(e.X, e.Y, 10, Color3.fromRGB(248, 122, 34))
+						FN.spawnExplosionRing(e.X, e.Y, 10, Color3.fromRGB(248, 122, 34))
 					end
 				end
 				if e.Dead then table.remove(TD.enemies, i) continue end
@@ -8640,7 +8640,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					local roll = math.random(1, 4)
 					if roll == 1 then
 						-- Goi 2-3 linh con tai vi tri Boss
-						spawnExplosionRing(e.X, e.Y, 44, Color3.fromRGB(178, 82, 224))
+						FN.spawnExplosionRing(e.X, e.Y, 44, Color3.fromRGB(178, 82, 224))
 						spawnFloatingText(e.X, e.Y - 12, "GỌI LÍNH!", THEME.TextPurple)
 						local pool = { "goblin", "spider", "skeleton" }
 						local cnt = e.Def.HeroBoss and 3 or 2
@@ -8661,8 +8661,8 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						for _, tw in ipairs(TD.towers) do
 							if math.sqrt((tw.X - e.X)^2 + (tw.Y - e.Y)^2) <= 175 then
 								tw.FreezeTimer = math.max(tw.FreezeTimer or 0, 2.2)
-								spawnBeamLine(e.X, e.Y, tw.X, tw.Y, THEME.TextCyan, 4, 0.28)
-								spawnExplosionRing(tw.X, tw.Y, 26, THEME.TextCyan)
+								FN.spawnBeamLine(e.X, e.Y, tw.X, tw.Y, THEME.TextCyan, 4, 0.28)
+								FN.spawnExplosionRing(tw.X, tw.Y, 26, THEME.TextCyan)
 								spawnFloatingText(tw.X, tw.Y - 10, "ĐÓNG BĂNG!", THEME.TextCyan)
 								hit += 1
 								if hit >= 2 then break end
@@ -8679,8 +8679,8 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						if nearT then
 							nearT.StunTimer = math.max(nearT.StunTimer or 0, 2.0)
 							TD.shakeTime = math.max(TD.shakeTime or 0, 0.16)
-							spawnBeamLine(e.X, e.Y, nearT.X, nearT.Y, Color3.fromRGB(186, 86, 232), 4, 0.25)
-							spawnExplosionRing(nearT.X, nearT.Y, 28, Color3.fromRGB(186, 86, 232))
+							FN.spawnBeamLine(e.X, e.Y, nearT.X, nearT.Y, Color3.fromRGB(186, 86, 232), 4, 0.25)
+							FN.spawnExplosionRing(nearT.X, nearT.Y, 28, Color3.fromRGB(186, 86, 232))
 							spawnFloatingText(nearT.X, nearT.Y - 10, "CHOÁNG!", THEME.TextPurple)
 						else
 							e.SprintTimer = 2.0
@@ -8690,11 +8690,11 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 							local heal = math.floor(e.MaxHP * 0.04)
 							e.HP = math.min(e.MaxHP, e.HP + heal)
 							e.HpFill.Size = UDim2.fromScale(math.clamp(e.HP / e.MaxHP, 0, 1), 1)
-							spawnExplosionRing(e.X, e.Y, 44, Color3.fromRGB(186, 86, 232))
+							FN.spawnExplosionRing(e.X, e.Y, 44, Color3.fromRGB(186, 86, 232))
 							spawnFloatingText(e.X, e.Y, "+" .. formatNum(heal) .. " HP", THEME.TextPurple)
 						else
 							e.SprintTimer = 2.0
-							spawnExplosionRing(e.X, e.Y, 36, THEME.TextRed)
+							FN.spawnExplosionRing(e.X, e.Y, 36, THEME.TextRed)
 							spawnFloatingText(e.X, e.Y - 12, "TĂNG TỐC!", THEME.TextRed)
 						end
 					end
@@ -8712,7 +8712,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						end
 						if nearT then
 							nearT.StunTimer = math.max(nearT.StunTimer or 0, 1.3)
-							spawnExplosionRing(nearT.X, nearT.Y, 22, THEME.TextGold)
+							FN.spawnExplosionRing(nearT.X, nearT.Y, 22, THEME.TextGold)
 							spawnFloatingText(nearT.X, nearT.Y - 10, "CHOÁNG!", THEME.TextGold)
 						end
 					elseif e.Kind == "wraith" or e.Kind == "skeleton" then
@@ -8723,7 +8723,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						end
 						if nearT then
 							nearT.FreezeTimer = math.max(nearT.FreezeTimer or 0, 1.5)
-							spawnBeamLine(e.X, e.Y, nearT.X, nearT.Y, THEME.TextCyan, 3, 0.22)
+							FN.spawnBeamLine(e.X, e.Y, nearT.X, nearT.Y, THEME.TextCyan, 3, 0.22)
 							spawnFloatingText(nearT.X, nearT.Y - 10, "ĐÓNG BĂNG!", THEME.TextCyan)
 						end
 					elseif (e.Kind == "scorpion" or e.Elite) and #TD.enemies < 32 then
@@ -8812,7 +8812,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 					if tr.Def.Id == "mine" then
 						local mDmg = (tr.Def.Damage + TD.wave * 55 + math.floor(e.MaxHP * (e.Def.Boss and 0.08 or 0.24))) * (1 + (saveState.Upgrades.dmg or 0) * 0.10)
 						playSfx("sk_mine", 1.0)
-						spawnExplosionRing(tr.X, tr.Y, tr.Def.Splash or 82, tr.Def.Color)
+						FN.spawnExplosionRing(tr.X, tr.Y, tr.Def.Splash or 82, tr.Def.Color)
 						for _, oe in ipairs(TD.enemies) do
 							if not oe.Dead and math.sqrt((oe.X - tr.X)^2 + (oe.Y - tr.Y)^2) <= (tr.Def.Splash or 82) then
 								damageEnemy(oe, mDmg, nil, nil, nil, nil, "Mìn Nổ")
@@ -8823,7 +8823,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						local sDmg = (tr.Def.Damage + TD.wave * 18 + math.floor(e.MaxHP * (e.Def.Boss and 0.025 or 0.08))) * (1 + (saveState.Upgrades.dmg or 0) * 0.08)
 						playSfx("sk_spike", 1.0)
 						damageEnemy(e, sDmg, tr.Def.Slow, 1.4, nil, nil, "Bẫy Gai")
-						spawnExplosionRing(tr.X, tr.Y, 18, tr.Def.Color)
+						FN.spawnExplosionRing(tr.X, tr.Y, 18, tr.Def.Color)
 						tr.Uses -= 1
 						tr.Cd = 0.50
 					end
@@ -8935,14 +8935,14 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 							damageEnemy(tgt, hitVal, nil, nil, nil, nil, t.Def.Name, t)
 							if t.Branch == "Chiến Binh" then
 								-- Chien Binh chem lan AoE 38px (55% ST)
-								spawnExplosionRing(tgt.X, tgt.Y, 24, Color3.fromRGB(248, 122, 48))
+								FN.spawnExplosionRing(tgt.X, tgt.Y, 24, Color3.fromRGB(248, 122, 48))
 								for _, oe in ipairs(TD.enemies) do
 									if oe ~= tgt and not oe.Dead and math.sqrt((oe.X - tgt.X)^2 + (oe.Y - tgt.Y)^2) <= 38 then
 										damageEnemy(oe, hitVal * 0.55, nil, nil, nil, nil, t.Def.Name, t)
 									end
 								end
 							else
-								spawnExplosionRing(tgt.X, tgt.Y, 12, THEME.TextCyan)
+								FN.spawnExplosionRing(tgt.X, tgt.Y, 12, THEME.TextCyan)
 							end
 						end
 						local defMult = (t.Branch == "Bảo Vệ") and 0.65 or 1.0
@@ -9104,8 +9104,8 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 						local baseD = (cl.Tower and cl.Tower.Damage) or 40
 						local cDmg = math.max(1, baseD * 0.20 * (cl.PowerMult or 1))
 						local boltCol = ((cl.PowerMult or 1) > 1.01) and Color3.fromRGB(252, 212, 78) or Color3.fromRGB(118, 242, 255)
-						spawnLightningBolt(cl.X, cl.Y + 6, bestE.X, bestE.Y, boltCol)
-						spawnHitSparks(bestE.X, bestE.Y, boltCol, 2)
+						FN.spawnLightningBolt(cl.X, cl.Y + 6, bestE.X, bestE.Y, boltCol)
+						FN.spawnHitSparks(bestE.X, bestE.Y, boltCol, 2)
 						playSfx("zap", 1.35)
 						damageEnemy(bestE, cDmg, nil, nil, nil, nil, "Lôi Điện", cl.Tower)
 					end
@@ -9126,8 +9126,8 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 		if dist <= step + 4 then
 			if p.Splash then
 				playSfx("explosion", 1.15)
-				spawnExplosionRing(p.TX, p.TY, p.Splash, p.Color)
-				spawnHitSparks(p.TX, p.TY, Color3.fromRGB(255, 178, 62), 5)
+				FN.spawnExplosionRing(p.TX, p.TY, p.Splash, p.Color)
+				FN.spawnHitSparks(p.TX, p.TY, Color3.fromRGB(255, 178, 62), 5)
 				for _, e in ipairs(TD.enemies) do
 					if not e.Dead then
 						local ed = math.sqrt((e.X - p.TX)^2 + (e.Y - p.TY)^2)
@@ -9147,13 +9147,13 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				end
 			elseif p.Target and not p.Target.Dead then
 				if p.Slow then
-					spawnExplosionRing(p.TX, p.TY, 20, THEME.TextCyan)
-					spawnHitSparks(p.TX, p.TY, Color3.fromRGB(168, 242, 255), 3)
+					FN.spawnExplosionRing(p.TX, p.TY, 20, THEME.TextCyan)
+					FN.spawnHitSparks(p.TX, p.TY, Color3.fromRGB(168, 242, 255), 3)
 				elseif p.PoisonDps then
-					spawnExplosionRing(p.TX, p.TY, 18, THEME.TextGreen)
-					spawnHitSparks(p.TX, p.TY, Color3.fromRGB(152, 248, 96), 3)
+					FN.spawnExplosionRing(p.TX, p.TY, 18, THEME.TextGreen)
+					FN.spawnHitSparks(p.TX, p.TY, Color3.fromRGB(152, 248, 96), 3)
 				else
-					spawnHitSparks(p.TX, p.TY, p.Color or THEME.TextGold, 2)
+					FN.spawnHitSparks(p.TX, p.TY, p.Color or THEME.TextGold, 2)
 				end
 				damageEnemy(p.Target, p.Damage, p.Slow, p.SlowDur, p.PoisonDps, p.PoisonDur, p.SrcName, p.SrcTower)
 			end
@@ -9175,7 +9175,7 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 			addQuestProg("wave", 1)
 			local bonus = 35 + TD.wave * 10
 			TD.gold += bonus
-			saveActiveMatch()
+			FN.saveActiveMatch()
 			local wStars = math.max(2, math.floor(2 * (getDiffDef(saveState.Difficulty).StarMult or 1) + 0.5))
 			local endlessExtra = 0
 			if TD.map.Endless and TD.wave % 5 == 0 then
@@ -9213,7 +9213,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v10.7 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v10.8 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
