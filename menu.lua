@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v11.1 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v11.2 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -5393,6 +5393,7 @@ local function buildMapBoard(mp)
 		local cx, cy = cellCenter(wp[1], wp[2])
 		table.insert(TD.pathPoints, { x = cx, y = cy })
 	end
+	local orderedMain = {}
 	for w = 1, #activeWps - 1 do
 		local a, b = activeWps[w], activeWps[w + 1]
 		local dx = (b[1] > a[1]) and 1 or ((b[1] < a[1]) and -1 or 0)
@@ -5400,9 +5401,77 @@ local function buildMapBoard(mp)
 		local cx, cy = a[1], a[2]
 		while true do
 			TD.pathCells[cx .. "_" .. cy] = true
+			table.insert(orderedMain, { gx = cx, gy = cy, wpIdx = w + 1 })
 			if cx == b[1] and cy == b[2] then break end
 			cx += dx
 			cy += dy
+		end
+	end
+	-- Chuan bi 3 cong o mep trai (cot x=1, KHONG nam de len duong di chinh) voi nhanh noi vao duong chinh
+	local pStart0 = TD.pathPoints[1]
+	TD.portals = { { x = pStart0.x, y = pStart0.y, gx = activeWps[1][1], gy = activeWps[1][2], wpIdx = 2, prog = 0, customPath = nil, rim = Color3.fromRGB(238, 78, 102), core = Color3.fromRGB(228, 46, 78) } }
+	local use3Portals = (mp.Endless == true) or ((TD.stage or 1) >= 3)
+	if use3Portals then
+		local gy1 = activeWps[1][2]
+		local freeRows = {}
+		for r = 1, ROWS do
+			if not TD.pathCells["1_" .. r] and math.abs(r - gy1) >= 2 then
+				table.insert(freeRows, r)
+			end
+		end
+		if #freeRows < 2 then
+			freeRows = {}
+			for r = 1, ROWS do
+				if not TD.pathCells["1_" .. r] then table.insert(freeRows, r) end
+			end
+		end
+		local pickRows = {}
+		if #freeRows >= 2 then
+			table.insert(pickRows, freeRows[1])
+			table.insert(pickRows, freeRows[#freeRows])
+		elseif #freeRows == 1 then
+			table.insert(pickRows, freeRows[1])
+		end
+		local sideStyles = {
+			{ rim = Color3.fromRGB(196, 82, 246), core = Color3.fromRGB(148, 42, 224) },
+			{ rim = Color3.fromRGB(246, 148, 48), core = Color3.fromRGB(224, 92, 28) },
+		}
+		for idxP, py in ipairs(pickRows) do
+			-- Tim o duong di chinh gan nhat o nua dau ban do de noi nhanh vao
+			local bestJoin, bestDist = nil, 999
+			local maxSearch = math.max(4, math.floor(#orderedMain * 0.45))
+			for oi = 2, maxSearch do
+				local mc = orderedMain[oi]
+				local md = math.abs(mc.gx - 1) + math.abs(mc.gy - py)
+				if md < bestDist then bestDist = md bestJoin = mc end
+			end
+			if bestJoin then
+				-- Danh dau nhanh noi tu (1, py) -> (bestJoin.gx, py) -> (bestJoin.gx, bestJoin.gy)
+				local sx, sy = 1, py
+				TD.pathCells[sx .. "_" .. sy] = true
+				local stepX = (bestJoin.gx >= sx) and 1 or -1
+				while sx ~= bestJoin.gx do
+					sx += stepX
+					TD.pathCells[sx .. "_" .. sy] = true
+				end
+				local stepY = (bestJoin.gy >= sy) and 1 or -1
+				while sy ~= bestJoin.gy do
+					sy += stepY
+					TD.pathCells[sx .. "_" .. sy] = true
+				end
+				-- Xay dung duong di rieng cho cong nay: tu cong -> goc noi -> diem nhap -> phan con lai cua duong chinh
+				local px0, py0 = cellCenter(1, py)
+				local cxCorner, cyCorner = cellCenter(bestJoin.gx, py)
+				local jx, jy = cellCenter(bestJoin.gx, bestJoin.gy)
+				local cPath = { { x = px0, y = py0 } }
+				if bestJoin.gx ~= 1 then table.insert(cPath, { x = cxCorner, y = cyCorner }) end
+				if bestJoin.gy ~= py then table.insert(cPath, { x = jx, y = jy }) end
+				for wi = bestJoin.wpIdx, #TD.pathPoints do
+					table.insert(cPath, TD.pathPoints[wi])
+				end
+				local st = sideStyles[idxP] or sideStyles[1]
+				table.insert(TD.portals, { x = px0, y = py0, gx = 1, gy = py, wpIdx = 2, prog = 0, customPath = cPath, rim = st.rim, core = st.core })
+			end
 		end
 	end
 
@@ -5571,33 +5640,7 @@ local function buildMapBoard(mp)
 	-- Cong xoan do xuat phat & Thanh tri xanh-vang chi tiet
 	local pStart = TD.pathPoints[1]
 	local pEnd = TD.pathPoints[#TD.pathPoints]
-	-- Tao 1 cong (Ai 1-2) hoac 3 cong (Ai 3..7 tat ca man choi & Vo Tan)
-	TD.portals = { { x = pStart.x, y = pStart.y, wpIdx = 2, prog = 0, rim = Color3.fromRGB(238, 78, 102), core = Color3.fromRGB(228, 46, 78) } }
-	local use3Portals = (mp.Endless == true) or ((TD.stage or 1) >= 3)
-	if use3Portals then
-		local orderedCells = {}
-		local cumProg = 0
-		for w = 1, #activeWps - 1 do
-			local a, b = activeWps[w], activeWps[w + 1]
-			local dx = (b[1] > a[1]) and 1 or ((b[1] < a[1]) and -1 or 0)
-			local dy = (b[2] > a[2]) and 1 or ((b[2] < a[2]) and -1 or 0)
-			local cx, cy = a[1], a[2]
-			while not (cx == b[1] and cy == b[2]) do
-				local wx, wy = cellCenter(cx, cy)
-				table.insert(orderedCells, { x = wx, y = wy, wpIdx = w + 1, prog = cumProg })
-				cx += dx
-				cy += dy
-				cumProg += CELL
-			end
-		end
-		if #orderedCells >= 8 then
-			local idx2 = math.clamp(math.floor(#orderedCells * 0.22), 3, #orderedCells - 5)
-			local idx3 = math.clamp(math.floor(#orderedCells * 0.42), idx2 + 3, #orderedCells - 3)
-			local c2, c3 = orderedCells[idx2], orderedCells[idx3]
-			if c2 then table.insert(TD.portals, { x = c2.x, y = c2.y, wpIdx = c2.wpIdx, prog = c2.prog, rim = Color3.fromRGB(196, 82, 246), core = Color3.fromRGB(148, 42, 224) }) end
-			if c3 then table.insert(TD.portals, { x = c3.x, y = c3.y, wpIdx = c3.wpIdx, prog = c3.prog, rim = Color3.fromRGB(246, 148, 48), core = Color3.fromRGB(224, 92, 28) }) end
-		end
-	end
+	-- Ve toan bo cong spawn da dat san o mep trai (TD.portals)
 	TD.portalRoll = 0
 	UI.portalVortices = {}
 	for pIdx, pt in ipairs(TD.portals) do
@@ -5817,7 +5860,7 @@ local function spawnEnemy(kind)
 	node.Position = UDim2.fromOffset(p0.x, p0.y)
 	local eObj = {
 		Kind = kind, Def = def, Elite = isElite, HP = maxHp, MaxHP = maxHp,
-		X = p0.x, Y = p0.y, WpIdx = p0.wpIdx or 2, Progress = p0.prog or 0,
+		X = p0.x, Y = p0.y, Path = p0.customPath, WpIdx = p0.wpIdx or 2, Progress = p0.prog or 0,
 		SlowTimer = 0, SlowFactor = 1, PoisonTimer = 0, PoisonDps = 0, SprintTimer = 0, HitFlash = 0, BobPhase = math.random() * 6, SkillCd = 6.2,
 		Node = node, Body = body, HpFill = hpFill, FrostCoat = frostCoat,
 		WingL = wingL, WingR = wingR, Dead = false
@@ -9073,7 +9116,8 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				end
 			end
 
-			local wp = TD.pathPoints[e.WpIdx]
+			local pathPts = e.Path or TD.pathPoints
+			local wp = pathPts[e.WpIdx]
 			if wp then
 				local dx, dy = wp.x - e.X, wp.y - e.Y
 				local dist = math.sqrt(dx * dx + dy * dy)
@@ -9563,7 +9607,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v11.1 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v11.2 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
