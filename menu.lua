@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v10.8 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v11.1 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -53,6 +53,17 @@ if oldGui then pcall(function() oldGui:Destroy() end) end
 
 local connections = {}
 local FN = {}
+function FN.getStageStar(mapId, stageIdx, diffId)
+	local dId = diffId or (saveState and saveState.Difficulty) or "easy"
+	local baseKey = tostring(mapId) .. "_" .. tostring(stageIdx)
+	local dKey = baseKey .. "_" .. tostring(dId)
+	local v = saveState and saveState.StageStars and saveState.StageStars[dKey]
+	if v ~= nil then return tonumber(v) or 0 end
+	if dId == "easy" and saveState and saveState.StageStars then
+		return tonumber(saveState.StageStars[baseKey]) or 0
+	end
+	return 0
+end
 local function track(conn)
 	table.insert(connections, conn)
 	return conn
@@ -238,6 +249,8 @@ local ENEMIES = {
 	wraith           = { Name = "Ma Bóng Đêm",       HP = 210,   Speed = 76, Reward = 22,  Size = 24, Color = Color3.fromRGB(148, 86, 212),  Eye = Color3.fromRGB(220, 212, 228),Alpha = 0.25, Damage = 2 },
 	orc              = { Name = "Chằn Tinh Orc",     HP = 520,   Speed = 42, Reward = 32,  Size = 28, Color = Color3.fromRGB(74, 132, 54),   Eye = Color3.fromRGB(224, 68, 48),  Damage = 2 },
 	golem            = { Name = "Khổng Lồ Đá",       HP = 740,   Speed = 34, Reward = 42,  Size = 30, Color = Color3.fromRGB(156, 88, 62),   Eye = Color3.fromRGB(224, 182, 52), Damage = 3 },
+	shielder         = { Name = "Quái Khiên",        HP = 460,   Speed = 48, Reward = 34,  Size = 27, Color = Color3.fromRGB(58, 122, 208),  Eye = Color3.fromRGB(238, 246, 255), Shielded = true, Damage = 2 },
+	healer           = { Name = "Quái Hồi Máu",      HP = 320,   Speed = 54, Reward = 36,  Size = 25, Color = Color3.fromRGB(58, 188, 128),  Eye = Color3.fromRGB(255, 246, 178), Healer = true, Damage = 2 },
 	boss             = { Name = "Rồng Hắc Ám",       HP = 2400,  Speed = 36, Reward = 150, Size = 36, Color = Color3.fromRGB(198, 42, 66),   Eye = Color3.fromRGB(232, 196, 56), Boss = true, Damage = 5 },
 	cerberus         = { Name = "Chó Địa Ngục 3 Đầu",HP = 3600,  Speed = 40, Reward = 205, Size = 38, Color = Color3.fromRGB(178, 36, 42),   Eye = Color3.fromRGB(234, 186, 48), Boss = true, Damage = 5 },
 	lich_boss        = { Name = "Pháp Sư Xương",     HP = 4400,  Speed = 34, Reward = 235, Size = 38, Color = Color3.fromRGB(54, 34, 78),    Eye = Color3.fromRGB(118, 232, 134),Boss = true, HeroBoss = true, Damage = 6 },
@@ -1110,7 +1123,30 @@ function GFX.buildEnemySprite(parent, def, kind, zBase)
 	local wingL, wingR = nil, nil
 
 	-- Chi tiet dac trung cho 6 loai quai (Monster Character Breakdown)
-	if kind == "slime" then
+	if kind == "shielder" then
+		local sh = Instance.new("Frame")
+		sh.Size = UDim2.fromScale(0.46, 0.72)
+		sh.Position = UDim2.fromScale(0.96, 0.52)
+		sh.AnchorPoint = Vector2.new(0.5, 0.5)
+		sh.BackgroundColor3 = Color3.fromRGB(108, 204, 255)
+		sh.BorderSizePixel = 0
+		sh.ZIndex = zBase + 5
+		sh.Parent = body
+		addCorner(sh, 5)
+		addStroke(sh, Color3.fromRGB(235, 248, 255), 1.6)
+	elseif kind == "healer" then
+		for _, dims in ipairs({{0.52, 0.18}, {0.18, 0.52}}) do
+			local cr = Instance.new("Frame")
+			cr.Size = UDim2.fromScale(dims[1], dims[2])
+			cr.Position = UDim2.fromScale(0.5, 0.5)
+			cr.AnchorPoint = Vector2.new(0.5, 0.5)
+			cr.BackgroundColor3 = Color3.fromRGB(232, 255, 224)
+			cr.BorderSizePixel = 0
+			cr.ZIndex = zBase + 5
+			cr.Parent = body
+			addCorner(cr, 2)
+		end
+	elseif kind == "slime" then
 		-- Dom sang thach bong + mieng cuoi
 		local gloss = Instance.new("Frame")
 		gloss.Size = UDim2.fromScale(0.32, 0.22)
@@ -1354,6 +1390,33 @@ function GFX.buildEnemySprite(parent, def, kind, zBase)
 	hpFill.ZIndex = zBase + 7
 	hpFill.Parent = hpBg
 	addCorner(hpFill, 3)
+
+	-- 3 cham trang thai nho tren thanh mau (Chay / Doc / Bang)
+	local stRow = Instance.new("Frame")
+	stRow.Name = "StatusRow"
+	stRow.Size = UDim2.fromOffset(22, 6)
+	stRow.Position = UDim2.new(0.5, 0, 0, -17)
+	stRow.AnchorPoint = Vector2.new(0.5, 0.5)
+	stRow.BackgroundTransparency = 1
+	stRow.ZIndex = zBase + 8
+	stRow.Parent = holder
+	local function makeDot(nm, xOff, col)
+		local d = Instance.new("Frame")
+		d.Name = nm
+		d.Size = UDim2.fromOffset(6, 6)
+		d.Position = UDim2.fromOffset(xOff, 0)
+		d.BackgroundColor3 = col
+		d.BorderSizePixel = 0
+		d.Visible = false
+		d.ZIndex = zBase + 8
+		d.Parent = stRow
+		addCorner(d, 99)
+		addStroke(d, THEME.Outline, 0.9)
+		return d
+	end
+	makeDot("BurnDot", 0, Color3.fromRGB(255, 132, 34))
+	makeDot("PoisonDot", 8, Color3.fromRGB(118, 242, 76))
+	makeDot("SlowDot", 16, Color3.fromRGB(108, 226, 255))
 
 	return holder, body, hpFill, frostCoat, wingL, wingR, bodyStroke
 end
@@ -3713,6 +3776,16 @@ function SEC.buildGameUI()
 	UI.upgBtn = upgBtn
 	UI.upgLbl = upgLbl
 
+	local upg5Btn, upg5Lbl = makeArcadeBtn(
+		upgradePopup, "+5 CẤP",
+		UDim2.fromOffset(102, 28), UDim2.fromOffset(156, 52),
+		Color3.fromRGB(236, 152, 38), Color3.fromRGB(178, 86, 18), 8,
+		{ TextSize = 9, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.5 }
+	)
+	upg5Btn.Visible = false
+	UI.upg5Btn = upg5Btn
+	UI.upg5Lbl = upg5Lbl
+
 	-- 2 nhanh tien hoa khi nang tu Cap 2 len Cap 3
 	local evoABtn, evoALbl = makeArcadeBtn(
 		upgradePopup, "HỦY DIỆT",
@@ -4590,12 +4663,62 @@ local function updateHUD()
 	UI.livesLbl.Text = tostring(curL) .. "/" .. tostring(maxL)
 	if UI.livesBarFill then UI.livesBarFill.Size = UDim2.fromScale(math.clamp(curL / maxL, 0, 1), 1) end
 	UI.goldLbl.Text  = formatNum(TD.gold)
-	UI.waveLbl.Text  = TD.map.Endless and ('<font color="#F0D23C">Đợt ' .. tostring(TD.wave) .. '</font><font color="#E2E8F4"> ∞</font>') or ('<font color="#F0D23C">Đợt ' .. tostring(TD.wave) .. '</font><font color="#E2E8F4">/' .. tostring(TD.map.Waves) .. '</font>')
+	local bestEnd = saveState.BestWave and saveState.BestWave.endless or 0
+	UI.waveLbl.Text  = TD.map.Endless and ('<font color="#F0D23C">Đợt ' .. tostring(TD.wave) .. '</font><font color="#9ED8F8"> (KL:' .. tostring(math.max(bestEnd, TD.wave)) .. ')</font>') or ('<font color="#F0D23C">Đợt ' .. tostring(TD.wave) .. '</font><font color="#E2E8F4">/' .. tostring(TD.map.Waves) .. '</font>')
 	if UI.spdIsImg then
-		local su = getMapImageAsset("spd_x" .. tostring(TD.speedMult))
-		if su then UI.spdBtn.Image = su end
+		if TD.speedMult == 4 then
+			local su = getMapImageAsset("spd_x3")
+			if su then UI.spdBtn.Image = su end
+			if not (UI.spd4Tag and UI.spd4Tag.Parent) then
+				local t4 = Instance.new("TextLabel")
+				t4.Size = UDim2.fromOffset(22, 13)
+				t4.Position = UDim2.new(1, -20, 1, -13)
+				t4.BackgroundColor3 = Color3.fromRGB(224, 86, 36)
+				t4.BorderSizePixel = 0
+				t4.Text = "x4"
+				t4.TextColor3 = Color3.fromRGB(255, 255, 255)
+				t4.Font = THEME.FontHead
+				t4.TextSize = 9
+				t4.ZIndex = 14
+				t4.Parent = UI.spdBtn
+				addCorner(t4, 4)
+				UI.spd4Tag = t4
+			end
+			UI.spd4Tag.Visible = true
+		else
+			local su = getMapImageAsset("spd_x" .. tostring(TD.speedMult))
+			if su then UI.spdBtn.Image = su end
+			if UI.spd4Tag then UI.spd4Tag.Visible = false end
+		end
 	else
 		UI.spdLbl.Text = tostring(TD.speedMult) .. "x"
+	end
+	for _, tw in ipairs(TD.towers) do
+		if tw.Node and tw.Node.Parent then
+			local cNeed = (tw.Level >= 3) and (260 + (tw.Level - 2) * 210) or math.floor(tw.Def.UpgradeCost * tw.Level)
+			local canUp = (TD.gold >= cNeed)
+			if canUp then
+				if not (tw.UpReadyTag and tw.UpReadyTag.Parent) then
+					local ur = Instance.new("TextLabel")
+					ur.Size = UDim2.fromOffset(12, 12)
+					ur.Position = UDim2.new(1, -12, 0, 0)
+					ur.BackgroundColor3 = Color3.fromRGB(36, 198, 86)
+					ur.BorderSizePixel = 0
+					ur.Text = "^"
+					ur.TextColor3 = Color3.fromRGB(255, 255, 255)
+					ur.Font = THEME.FontHead
+					ur.TextSize = 10
+					ur.ZIndex = 17
+					ur.Parent = tw.Node
+					addCorner(ur, 99)
+					addStroke(ur, THEME.Outline, 1.0)
+					tw.UpReadyTag = ur
+				end
+				tw.UpReadyTag.Visible = true
+			elseif tw.UpReadyTag and tw.UpReadyTag.Parent then
+				tw.UpReadyTag.Visible = false
+			end
+		end
 	end
 
 	if TD.pendingCell then
@@ -4688,6 +4811,7 @@ local function updateHUD()
 		end
 		if isEvoChoice then
 			UI.upgBtn.Visible = false
+			if UI.upg5Btn then UI.upg5Btn.Visible = false end
 			UI.evoABtn.Visible = true
 			UI.evoBBtn.Visible = true
 			if t.Def.Kind == "Barracks" then
@@ -4701,7 +4825,22 @@ local function updateHUD()
 			UI.upgBtn.Visible = true
 			UI.evoABtn.Visible = false
 			UI.evoBBtn.Visible = false
-			UI.upgLbl.Text = (t.Level < 3) and ("NÂNG CẤP C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)") or ("CƯỜNG HÓA C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)")
+			local show5 = (TD.map and TD.map.Endless and t.Level >= 4)
+			if UI.upg5Btn then
+				UI.upg5Btn.Visible = show5
+				if show5 then
+					local cost5 = 0
+					for k = 0, 4 do cost5 += (260 + ((t.Level + k) - 2) * 210) end
+					UI.upgBtn.Size = UDim2.fromOffset(142, 28)
+					UI.upgLbl.Text = "C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)"
+					UI.upg5Lbl.Text = "+5 (" .. formatNum(cost5) .. "V)"
+				else
+					UI.upgBtn.Size = UDim2.fromOffset(250, 28)
+					UI.upgLbl.Text = (t.Level < 3) and ("NÂNG CẤP C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)") or ("CƯỜNG HÓA C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)")
+				end
+			else
+				UI.upgLbl.Text = (t.Level < 3) and ("NÂNG CẤP C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)") or ("CƯỜNG HÓA C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)")
+			end
 		end
 		if t.Def.Kind == "Buff" then
 			UI.targetLbl.Text = (t.BuffMode == "range") and "Chế độ: Buff Tầm" or "Chế độ: Buff Sức Mạnh"
@@ -4815,6 +4954,7 @@ local function clearMatchLayers(asyncMode)
 	TD.enemies = {}
 	TD.projectiles = {}
 	TD.stormClouds = {}
+	TD.drops = {}
 	TD.obstacles = {}
 	TD.traps = {}
 	TD.fxCount = 0
@@ -4862,8 +5002,10 @@ local function finishMatch(won)
 			earnedStageStars = 3
 			starNote = "3/3 Sao (Toàn thắng không lọt quái!)"
 		end
-		if earnedStageStars > (saveState.StageStars[stKey] or 0) then
-			saveState.StageStars[stKey] = earnedStageStars
+		local diffStKey = stKey .. "_" .. tostring(saveState.Difficulty or "easy")
+		if earnedStageStars > FN.getStageStar(mid, TD.stage or 1, saveState.Difficulty) then
+			saveState.StageStars[diffStKey] = earnedStageStars
+			if saveState.Difficulty == "easy" then saveState.StageStars[stKey] = nil end
 		end
 		if earnedStageStars > (saveState.MapStars[mid] or 0) then
 			saveState.MapStars[mid] = earnedStageStars
@@ -5429,51 +5571,82 @@ local function buildMapBoard(mp)
 	-- Cong xoan do xuat phat & Thanh tri xanh-vang chi tiet
 	local pStart = TD.pathPoints[1]
 	local pEnd = TD.pathPoints[#TD.pathPoints]
-	local gate = Instance.new("Frame")
-	gate.Size = UDim2.fromOffset(36, 36)
-	gate.Position = UDim2.fromOffset(pStart.x, pStart.y)
-	gate.AnchorPoint = Vector2.new(0.5, 0.5)
-	gate.BackgroundColor3 = Color3.fromRGB(46, 36, 62)
-	gate.BorderSizePixel = 0
-	gate.ZIndex = 7
-	gate.Parent = UI.tileLayer
-	addCorner(gate, 11)
-	addStroke(gate, Color3.fromRGB(238, 78, 102), 2.2)
-	addGradient(gate, Color3.fromRGB(72, 46, 88), Color3.fromRGB(28, 18, 42), 135)
-	for _, rp in ipairs({{0.14,0.14},{0.86,0.14},{0.14,0.86},{0.86,0.86}}) do
-		local rune = Instance.new("Frame")
-		rune.Size = UDim2.fromOffset(5, 5)
-		rune.Position = UDim2.fromScale(rp[1], rp[2])
-		rune.AnchorPoint = Vector2.new(0.5, 0.5)
-		rune.BackgroundColor3 = Color3.fromRGB(255, 168, 88)
-		rune.BorderSizePixel = 0
-		rune.ZIndex = 8
-		rune.Parent = gate
-		addCorner(rune, 99)
+	-- Tao 1 cong (Ai 1-2) hoac 3 cong (Ai 3..7 tat ca man choi & Vo Tan)
+	TD.portals = { { x = pStart.x, y = pStart.y, wpIdx = 2, prog = 0, rim = Color3.fromRGB(238, 78, 102), core = Color3.fromRGB(228, 46, 78) } }
+	local use3Portals = (mp.Endless == true) or ((TD.stage or 1) >= 3)
+	if use3Portals then
+		local orderedCells = {}
+		local cumProg = 0
+		for w = 1, #activeWps - 1 do
+			local a, b = activeWps[w], activeWps[w + 1]
+			local dx = (b[1] > a[1]) and 1 or ((b[1] < a[1]) and -1 or 0)
+			local dy = (b[2] > a[2]) and 1 or ((b[2] < a[2]) and -1 or 0)
+			local cx, cy = a[1], a[2]
+			while not (cx == b[1] and cy == b[2]) do
+				local wx, wy = cellCenter(cx, cy)
+				table.insert(orderedCells, { x = wx, y = wy, wpIdx = w + 1, prog = cumProg })
+				cx += dx
+				cy += dy
+				cumProg += CELL
+			end
+		end
+		if #orderedCells >= 8 then
+			local idx2 = math.clamp(math.floor(#orderedCells * 0.22), 3, #orderedCells - 5)
+			local idx3 = math.clamp(math.floor(#orderedCells * 0.42), idx2 + 3, #orderedCells - 3)
+			local c2, c3 = orderedCells[idx2], orderedCells[idx3]
+			if c2 then table.insert(TD.portals, { x = c2.x, y = c2.y, wpIdx = c2.wpIdx, prog = c2.prog, rim = Color3.fromRGB(196, 82, 246), core = Color3.fromRGB(148, 42, 224) }) end
+			if c3 then table.insert(TD.portals, { x = c3.x, y = c3.y, wpIdx = c3.wpIdx, prog = c3.prog, rim = Color3.fromRGB(246, 148, 48), core = Color3.fromRGB(224, 92, 28) }) end
+		end
 	end
-
-	local vortex = Instance.new("Frame")
-	vortex.Size = UDim2.fromOffset(24, 24)
-	vortex.Position = UDim2.fromScale(0.5, 0.5)
-	vortex.AnchorPoint = Vector2.new(0.5, 0.5)
-	vortex.BackgroundColor3 = Color3.fromRGB(228, 46, 78)
-	vortex.BorderSizePixel = 0
-	vortex.ZIndex = 8
-	vortex.Parent = gate
-	addCorner(vortex, 8)
-	addStroke(vortex, Color3.fromRGB(255, 142, 102), 1.8)
-	addGradient(vortex, Color3.fromRGB(255, 88, 112), Color3.fromRGB(118, 14, 48), 45)
-	local vCore = Instance.new("Frame")
-	vCore.Size = UDim2.fromOffset(10, 10)
-	vCore.Position = UDim2.fromScale(0.5, 0.5)
-	vCore.AnchorPoint = Vector2.new(0.5, 0.5)
-	vCore.Rotation = 45
-	vCore.BackgroundColor3 = Color3.fromRGB(255, 224, 142)
-	vCore.BorderSizePixel = 0
-	vCore.ZIndex = 9
-	vCore.Parent = vortex
-	addCorner(vCore, 3)
-	UI.portalVortex = vortex
+	TD.portalRoll = 0
+	UI.portalVortices = {}
+	for pIdx, pt in ipairs(TD.portals) do
+		local gate = Instance.new("Frame")
+		gate.Size = UDim2.fromOffset(pIdx == 1 and 36 or 32, pIdx == 1 and 36 or 32)
+		gate.Position = UDim2.fromOffset(pt.x, pt.y)
+		gate.AnchorPoint = Vector2.new(0.5, 0.5)
+		gate.BackgroundColor3 = Color3.fromRGB(46, 36, 62)
+		gate.BorderSizePixel = 0
+		gate.ZIndex = 7
+		gate.Parent = UI.tileLayer
+		addCorner(gate, 11)
+		addStroke(gate, pt.rim, 2.2)
+		addGradient(gate, Color3.fromRGB(72, 46, 88), Color3.fromRGB(28, 18, 42), 135)
+		for _, rp in ipairs({{0.14,0.14},{0.86,0.14},{0.14,0.86},{0.86,0.86}}) do
+			local rune = Instance.new("Frame")
+			rune.Size = UDim2.fromOffset(4, 4)
+			rune.Position = UDim2.fromScale(rp[1], rp[2])
+			rune.AnchorPoint = Vector2.new(0.5, 0.5)
+			rune.BackgroundColor3 = Color3.fromRGB(255, 168, 88)
+			rune.BorderSizePixel = 0
+			rune.ZIndex = 8
+			rune.Parent = gate
+			addCorner(rune, 99)
+		end
+		local vortex = Instance.new("Frame")
+		vortex.Size = UDim2.fromOffset(pIdx == 1 and 24 or 20, pIdx == 1 and 24 or 20)
+		vortex.Position = UDim2.fromScale(0.5, 0.5)
+		vortex.AnchorPoint = Vector2.new(0.5, 0.5)
+		vortex.BackgroundColor3 = pt.core
+		vortex.BorderSizePixel = 0
+		vortex.ZIndex = 8
+		vortex.Parent = gate
+		addCorner(vortex, 8)
+		addStroke(vortex, Color3.fromRGB(255, 188, 132), 1.6)
+		addGradient(vortex, lightenCol(pt.core, 0.25), darkenCol(pt.core, 0.45), 45)
+		local vCore = Instance.new("Frame")
+		vCore.Size = UDim2.fromOffset(9, 9)
+		vCore.Position = UDim2.fromScale(0.5, 0.5)
+		vCore.AnchorPoint = Vector2.new(0.5, 0.5)
+		vCore.Rotation = 45
+		vCore.BackgroundColor3 = Color3.fromRGB(255, 224, 142)
+		vCore.BorderSizePixel = 0
+		vCore.ZIndex = 9
+		vCore.Parent = vortex
+		addCorner(vCore, 3)
+		table.insert(UI.portalVortices, vortex)
+		if pIdx == 1 then UI.portalVortex = vortex end
+	end
 
 	-- Thanh Tri 3D theo tung che do choi
 	local cWallCol = (mp.Id == "desert") and Color3.fromRGB(204, 152, 82) or ((mp.Id == "citadel") and Color3.fromRGB(64, 58, 92) or ((mp.Id == "heroic_boss") and Color3.fromRGB(218, 214, 206) or ((mp.Id == "endless") and Color3.fromRGB(58, 44, 98) or Color3.fromRGB(168, 148, 122))))
@@ -5551,12 +5724,15 @@ local function buildWaveQueue(waveNum)
 			elseif waveNum >= 3 and i % 5 == 0 then k = "skeleton"
 			elseif waveNum >= 4 and i % 4 == 1 then k = "scorpion"
 			elseif waveNum >= 5 and i % 6 == 0 then k = "orc"
+			elseif waveNum >= 4 and i % 8 == 0 then k = "shielder"
+			elseif waveNum >= 6 and i % 9 == 0 then k = "healer"
 			elseif waveNum >= 7 and i % 7 == 0 then k = "golem" end
 			table.insert(q, k)
 		end
 		if waveNum % 3 == 0 then
 			local bIdx = math.min(#bossPool, math.floor(waveNum / 3))
 			table.insert(q, bossPool[bIdx])
+			table.insert(q, bossPool[math.max(1, bIdx - 1)])
 		end
 		return q
 	end
@@ -5577,8 +5753,10 @@ local function buildWaveQueue(waveNum)
 			table.insert(q, "titan_boss")
 		elseif waveNum >= 3 then
 			table.insert(q, "cerberus")
+			if (TD.stage or 1) >= 3 then table.insert(q, "boss") end
 		else
 			table.insert(q, "boss")
+			if (TD.stage or 1) >= 3 then table.insert(q, "cerberus") end
 		end
 		return q
 	end
@@ -5596,6 +5774,9 @@ local function buildWaveQueue(waveNum)
 		local bIdx = math.clamp(math.floor(waveNum / 4) + 1, 1, #bossPool)
 		if waveNum == TD.map.Waves then bIdx = math.min(#bossPool, bIdx + 1) end
 		table.insert(q, bossPool[bIdx])
+		if (TD.stage or 1) >= 3 then
+			table.insert(q, bossPool[math.max(1, bIdx - 1)])
+		end
 	end
 	return q
 end
@@ -5628,13 +5809,15 @@ local function spawnEnemy(kind)
 	local scaleHP = (1 + w0 * 0.28 + (w0 * w0) * 0.014) * stageMult * (diffDef.HpMult or 1.0)
 	local isElite = (TD.wave >= 6 and not def.Boss and math.random(1, 5) == 1)
 	local maxHp = math.max(15, math.floor(def.HP * scaleHP * (isElite and 1.75 or 1.0)))
-	local p0 = TD.pathPoints[1]
+	local pList = (TD.portals and #TD.portals > 0) and TD.portals or { { x = TD.pathPoints[1].x, y = TD.pathPoints[1].y, wpIdx = 2, prog = 0 } }
+	TD.portalRoll = ((TD.portalRoll or 0) % #pList) + 1
+	local p0 = pList[TD.portalRoll]
 	local node, body, hpFill, frostCoat, wingL, wingR, bodyStroke = GFX.buildEnemySprite(UI.enemyLayer, def, kind, 15)
 	if isElite and bodyStroke then bodyStroke.Color = Color3.fromRGB(224, 92, 224) bodyStroke.Thickness = 2.4 end
 	node.Position = UDim2.fromOffset(p0.x, p0.y)
 	local eObj = {
 		Kind = kind, Def = def, Elite = isElite, HP = maxHp, MaxHP = maxHp,
-		X = p0.x, Y = p0.y, WpIdx = 2, Progress = 0,
+		X = p0.x, Y = p0.y, WpIdx = p0.wpIdx or 2, Progress = p0.prog or 0,
 		SlowTimer = 0, SlowFactor = 1, PoisonTimer = 0, PoisonDps = 0, SprintTimer = 0, HitFlash = 0, BobPhase = math.random() * 6, SkillCd = 6.2,
 		Node = node, Body = body, HpFill = hpFill, FrostCoat = frostCoat,
 		WingL = wingL, WingR = wingR, Dead = false
@@ -5650,6 +5833,16 @@ end
 
 local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcName, srcTower)
 	if e.Dead then return end
+	-- Quai Khien: giam 45% ST thuong; khac che boi Ban Tia, Laze Than, Loi Dien (xuyen khien)
+	if e.Def.Shielded then
+		if srcName == "Bắn Tỉa" or srcName == "Laze Thần" or srcName == "Lôi Điện" then
+			if srcName == "Bắn Tỉa" and math.random(1, 3) == 1 then
+				spawnFloatingText(e.X, e.Y - 14, "PHÁ KHIÊN!", THEME.TextCyan)
+			end
+		else
+			dmg = dmg * 0.55
+		end
+	end
 	-- Thap Lua phoi hop: quai dang bi thieu dot nhan them +15% sat thuong tu moi thap khac
 	if (e.BurnTimer or 0) > 0 and srcName and srcName ~= "Tháp Lửa" then
 		dmg = dmg * 1.15
@@ -5696,6 +5889,9 @@ local function damageEnemy(e, dmg, slowFrac, slowDur, poisonDps, poisonDur, srcN
 			saveState.Stars += bStars
 			addQuestProg("boss", 1)
 			spawnFloatingText(e.X, e.Y - 14, "+" .. bStars .. " Sao", THEME.TextPurple)
+			if FN.spawnLootDrop then FN.spawnLootDrop(e.X, e.Y, true) end
+		elseif e.Elite and math.random(1, 100) <= 45 then
+			if FN.spawnLootDrop then FN.spawnLootDrop(e.X, e.Y, false) end
 		end
 		-- Thap Doc: Quai chet khi dang dinh doc se no vung axit lan xung quanh
 		if (e.PoisonTimer or 0) > 0 and not e._acidExploded then
@@ -6414,7 +6610,90 @@ function FN.applyTowerUpgrade(branchName)
 	updateHUD()
 end
 
+function FN.applyTowerUpgrade5()
+	local t = TD.selectedTower
+	if not t or t.Level < 4 then return end
+	local cost5 = 0
+	for k = 0, 4 do cost5 += (260 + ((t.Level + k) - 2) * 210) end
+	if TD.gold < cost5 then
+		showToast("Cần " .. formatNum(cost5) .. " Vàng để nâng nhanh +5 Cấp!", THEME.TextRed, 2.0)
+		return
+	end
+	TD.gold -= cost5
+	t.Invested += cost5
+	for _ = 1, 5 do
+		t.Level += 1
+		t.Damage = t.Damage * 1.18
+		t.Range = math.min(math.max(230, (t.Def.Range or 150) + 80), t.Range + 3)
+		if t.Def.Kind == "Buff" then
+			t.BuffDmg = math.min(0.65, (t.BuffDmg or 0.20) + 0.04)
+			t.BuffRange = math.min(0.60, (t.BuffRange or 0.18) + 0.04)
+		end
+	end
+	t.LvTag.Text = "C" .. tostring(t.Level)
+	if t.BuffAura then t.BuffAura.Size = UDim2.fromOffset(t.Range * 2, t.Range * 2) end
+	if t.Soldiers then
+		local hpMult = (t.Branch == "Bảo Vệ") and 2.15 or ((t.Branch == "Chiến Binh") and 1.25 or 1.0)
+		for _, s in ipairs(t.Soldiers) do
+			s.MaxHP = math.floor((120 + t.Level * 55) * hpMult)
+			if s.Alive then s.HP = s.MaxHP if s.HpBar then s.HpBar.Size = UDim2.fromOffset(18, 3) end end
+		end
+	end
+	updateTowerVisual(t)
+	playSfx("upgrade", 1.15)
+	FN.spawnExplosionRing(t.X, t.Y, 36, THEME.TextGold)
+	FN.spawnHitSparks(t.X, t.Y, THEME.TextGold, 6)
+	FN.refreshAllBuffHalos()
+	FN.saveActiveMatch()
+	showToast("Nâng nhanh " .. t.Def.Name .. " +5 Cấp → C" .. tostring(t.Level) .. "!", THEME.TextGold, 2.0)
+	updateHUD()
+end
+
+function FN.spawnLootDrop(x, y, isBoss)
+	TD.drops = TD.drops or {}
+	if #TD.drops >= 8 then return end
+	local isSkill = isBoss and (math.random(1, 100) <= 50) or (math.random(1, 100) <= 28)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.fromOffset(26, 26)
+	btn.Position = UDim2.fromOffset(x, y)
+	btn.AnchorPoint = Vector2.new(0.5, 0.5)
+	btn.BackgroundColor3 = isSkill and Color3.fromRGB(148, 56, 218) or Color3.fromRGB(234, 178, 38)
+	btn.BorderSizePixel = 0
+	btn.Text = isSkill and "KN" or "V+"
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.Font = THEME.FontHead
+	btn.TextSize = 10
+	btn.AutoButtonColor = false
+	btn.ZIndex = 28
+	btn.Parent = UI.fxLayer
+	addCorner(btn, 8)
+	addStroke(btn, Color3.fromRGB(255, 244, 168), 2.0)
+	local dropObj = { Node = btn, Life = 9.0, IsSkill = isSkill, IsBoss = isBoss, X = x, Y = y, Collected = false }
+	table.insert(TD.drops, dropObj)
+	btn.MouseButton1Click:Connect(function()
+		if dropObj.Collected or not TD.active then return end
+		dropObj.Collected = true
+		playSfx("sk_gold", 1.05)
+		FN.spawnExplosionRing(x, y, 28, isSkill and THEME.TextPurple or THEME.TextGold)
+		FN.spawnHitSparks(x, y, THEME.TextGold, 5)
+		if isSkill then
+			local pool = { {k="meteor", n="Thiên Thạch"}, {k="bliz", n="Bão Tuyết"}, {k="void", n="Hố Đen"} }
+			local pick = pool[math.random(1, #pool)]
+			saveState.SkillStock[pick.k] = (saveState.SkillStock[pick.k] or 0) + 1
+			saveData()
+			spawnFloatingText(x, y - 10, "+1 " .. pick.n .. "!", THEME.TextPurple)
+		else
+			local gVal = (isBoss and 180 or 90) + (TD.wave or 1) * 14
+			TD.gold += gVal
+			spawnFloatingText(x, y - 10, "+" .. formatNum(gVal) .. "V!", THEME.TextGold)
+		end
+		if btn and btn.Parent then btn:Destroy() end
+		updateHUD()
+	end)
+end
+
 UI.upgBtn.MouseButton1Click:Connect(function() FN.applyTowerUpgrade(nil) end)
+if UI.upg5Btn then UI.upg5Btn.MouseButton1Click:Connect(FN.applyTowerUpgrade5) end
 UI.evoABtn.MouseButton1Click:Connect(function()
 	local t = TD.selectedTower
 	FN.applyTowerUpgrade((t and t.Def.Kind == "Barracks") and "Chiến Binh" or "Hủy Diệt")
@@ -7151,8 +7430,9 @@ UI.openDiffModal = function(mp)
 		th.Parent = banner
 	end
 
+	local curDiffDef = getDiffDef(saveState.Difficulty)
 	local totalSt = 0
-	for s = 1, 7 do totalSt += (saveState.StageStars[mp.Id .. "_" .. tostring(s)] or 0) end
+	for s = 1, 7 do totalSt += FN.getStageStar(mp.Id, s, saveState.Difficulty) end
 	local bName = Instance.new("TextLabel")
 	bName.Size = UDim2.new(1, -60, 0, 20)
 	bName.Position = UDim2.fromOffset(52, 5)
@@ -7169,7 +7449,7 @@ UI.openDiffModal = function(mp)
 	bSub.Size = UDim2.new(1, -60, 0, 18)
 	bSub.Position = UDim2.fromOffset(52, 25)
 	bSub.BackgroundTransparency = 1
-	bSub.Text = mp.Endless and "Vượt Đợt 10 mở Bình Thường • Đợt 20 mở Khó" or string.format("Tổng Sao Ải: %d/21", totalSt)
+	bSub.Text = mp.Endless and "Vượt Đợt 10 mở Bình Thường • Đợt 20 mở Khó" or string.format("Sao (%s): %d/21", curDiffDef.Name, totalSt)
 	bSub.TextColor3 = THEME.TextCyan
 	bSub.Font = THEME.FontHead
 	bSub.TextSize = 11
@@ -7208,10 +7488,13 @@ UI.openDiffModal = function(mp)
 		stGrid.Parent = stCard
 
 		local lockUrl = getMapImageAsset("tile_lock")
+		local stageDotMap = {}
+		UI._curStageDotMap = stageDotMap
 		for sIdx = 1, 7 do
 			local unlocked = (sIdx <= maxUnlocked)
 			local picked = (curStage == sIdx)
-			local earned = saveState.StageStars[mp.Id .. "_" .. tostring(sIdx)] or 0
+			local earned = FN.getStageStar(mp.Id, sIdx, saveState.Difficulty)
+			stageDotMap[sIdx] = {}
 			local sBtn
 			if (not unlocked) and lockUrl then
 				sBtn = Instance.new("ImageButton")
@@ -7244,6 +7527,7 @@ UI.openDiffModal = function(mp)
 				stDot.Parent = stGrid
 				addCorner(stDot, 2)
 				addStroke(stDot, THEME.Outline, 1.1)
+				stageDotMap[sIdx][si] = stDot
 			end
 			sBtn.MouseButton1Click:Connect(function()
 				if not unlocked then
@@ -7326,6 +7610,23 @@ UI.openDiffModal = function(mp)
 			saveData()
 			for idKey, ring in pairs(diffStrokes) do
 				ring.Visible = (idKey == df.Id)
+			end
+			if not mp.Endless then
+				local dTot = 0
+				local dMap = UI._curStageDotMap
+				for sIdx = 1, 7 do
+					local er = FN.getStageStar(mp.Id, sIdx, df.Id)
+					dTot += er
+					if dMap and dMap[sIdx] then
+						for si = 1, 3 do
+							local dot = dMap[sIdx][si]
+							if dot and dot.Parent then
+								dot.BackgroundColor3 = (si <= er) and THEME.TextGold or Color3.fromRGB(54, 60, 88)
+							end
+						end
+					end
+				end
+				bSub.Text = string.format("Sao (%s): %d/21", df.Name, dTot)
 			end
 			playSfx("place", 1.15)
 		end)
@@ -8156,7 +8457,7 @@ UI.homeBtn.MouseButton1Click:Connect(FN.goLobby)
 UI.endHomeBtn.MouseButton1Click:Connect(FN.goLobby)
 
 UI.spdBtn.MouseButton1Click:Connect(function()
-	TD.speedMult = (TD.speedMult == 1) and 2 or ((TD.speedMult == 2) and 3 or 1)
+	TD.speedMult = (TD.speedMult == 1) and 2 or ((TD.speedMult == 2) and 3 or ((TD.speedMult == 3) and 4 or 1))
 	updateHUD()
 end)
 
@@ -8514,8 +8815,10 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 	end
 
 	-- Xoay vong cong quai
-	if UI.portalVortex and UI.portalVortex.Parent then
-		UI.portalVortex.Rotation = (UI.portalVortex.Rotation + dt * 160) % 360
+	if UI.portalVortices then
+		for pi, vx in ipairs(UI.portalVortices) do
+			if vx and vx.Parent then vx.Rotation = (vx.Rotation + dt * (160 + (pi - 1) * 35)) % 360 end
+		end
 	end
 
 	-- Hoi chieu Thien Thach
@@ -8613,6 +8916,35 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 				if e.SlowTimer == 0 then e.SlowFactor = 1 end
 			end
 			if e.FrostCoat then e.FrostCoat.Visible = (e.SlowTimer > 0) end
+			local stRow = e.Node and e.Node:FindFirstChild("StatusRow")
+			if stRow then
+				local bd = stRow:FindFirstChild("BurnDot")
+				local pd = stRow:FindFirstChild("PoisonDot")
+				local sd = stRow:FindFirstChild("SlowDot")
+				if bd then bd.Visible = ((e.BurnTimer or 0) > 0) end
+				if pd then pd.Visible = ((e.PoisonTimer or 0) > 0) end
+				if sd then sd.Visible = ((e.SlowTimer or 0) > 0) end
+			end
+			if e.Def.Healer and not e.Dead then
+				e.HealCd = (e.HealCd or 2.5) - dt
+				if e.HealCd <= 0 then
+					e.HealCd = 3.2
+					local healed = 0
+					for _, ally in ipairs(TD.enemies) do
+						if not ally.Dead and ally.HP < ally.MaxHP and math.sqrt((ally.X - e.X)^2 + (ally.Y - e.Y)^2) <= 90 then
+							local hAmt = math.max(12, math.floor(ally.MaxHP * 0.08))
+							ally.HP = math.min(ally.MaxHP, ally.HP + hAmt)
+							ally.HpFill.Size = UDim2.fromScale(math.clamp(ally.HP / ally.MaxHP, 0, 1), 1)
+							healed += 1
+							if healed >= 4 then break end
+						end
+					end
+					if healed > 0 then
+						FN.spawnExplosionRing(e.X, e.Y, 44, THEME.TextGreen)
+						spawnFloatingText(e.X, e.Y - 12, "+HỒI MÁU", THEME.TextGreen)
+					end
+				end
+			end
 			if e.HitFlash > 0 then
 				e.HitFlash = math.max(0, e.HitFlash - rawDt)
 				e.Body.BackgroundColor3 = Color3.fromRGB(224, 224, 232)
@@ -9167,6 +9499,22 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 		end
 	end
 
+	if TD.drops and #TD.drops > 0 then
+		for di = #TD.drops, 1, -1 do
+			local dr = TD.drops[di]
+			dr.Life -= rawDt
+			if dr.Collected or dr.Life <= 0 or not (dr.Node and dr.Node.Parent) then
+				if dr.Node and dr.Node.Parent then dr.Node:Destroy() end
+				table.remove(TD.drops, di)
+			else
+				dr.Node.Position = UDim2.fromOffset(dr.X, dr.Y + math.sin(os.clock() * 5 + di) * 2.5)
+				if dr.Life < 2.2 then
+					dr.Node.BackgroundTransparency = (math.floor(os.clock() * 8) % 2 == 0) and 0.55 or 0
+				end
+			end
+		end
+	end
+
 	-- Kiem tra hoan thanh dot quai + thuong Sao + Tu Dong Goi Dot
 	if not TD.waveSpawning and #TD.enemies == 0 and TD.wave > 0 then
 		if (not TD.map.Endless) and TD.wave >= TD.map.Waves then
@@ -9174,7 +9522,8 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 		elseif UI.waveBtnLbl.Text == "ĐANG CHIẾN..." then
 			addQuestProg("wave", 1)
 			local bonus = 35 + TD.wave * 10
-			TD.gold += bonus
+			local interest = math.min(350, math.floor((TD.gold or 0) * 0.05))
+			TD.gold += bonus + interest
 			FN.saveActiveMatch()
 			local wStars = math.max(2, math.floor(2 * (getDiffDef(saveState.Difficulty).StarMult or 1) + 0.5))
 			local endlessExtra = 0
@@ -9190,10 +9539,11 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 			end
 			saveData()
 			TD.autoTimer = 2.4
+			local intTxt = (interest > 0) and (" (+" .. interest .. "V lãi 5%)") or ""
 			if endlessExtra > 0 then
-				showToast("MỐC VÔ TẬN ĐỢT " .. TD.wave .. "! Thưởng +" .. bonus .. " Vàng trận & +" .. wStars .. " Vàng sảnh!", THEME.TextGold, 3.0)
+				showToast("MỐC VÔ TẬN ĐỢT " .. TD.wave .. "! +" .. bonus .. "V" .. intTxt .. " & +" .. wStars .. " Vàng sảnh!", THEME.TextGold, 3.0)
 			else
-				showToast("Xong Đợt " .. TD.wave .. "! Thưởng +" .. bonus .. " Vàng & +" .. wStars .. " Vàng sảnh", THEME.TextGreen, 2.2)
+				showToast("Xong Đợt " .. TD.wave .. "! +" .. bonus .. "V" .. intTxt .. " & +" .. wStars .. " Vàng sảnh", THEME.TextGreen, 2.2)
 			end
 			updateHUD()
 		elseif TD.autoWave then
@@ -9213,7 +9563,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v10.8 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v11.1 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
