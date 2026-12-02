@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v11.3 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v11.5 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -53,27 +53,6 @@ if oldGui then pcall(function() oldGui:Destroy() end) end
 
 local connections = {}
 local FN = {}
-function FN.getStageStar(mapId, stageIdx, diffId)
-	local dId = diffId or (saveState and saveState.Difficulty) or "easy"
-	local baseKey = tostring(mapId) .. "_" .. tostring(stageIdx)
-	local dKey = baseKey .. "_" .. tostring(dId)
-	local v = saveState and saveState.StageStars and saveState.StageStars[dKey]
-	if v ~= nil then return tonumber(v) or 0 end
-	if dId == "easy" and saveState and saveState.StageStars then
-		return tonumber(saveState.StageStars[baseKey]) or 0
-	end
-	return 0
-end
-function FN.setBtnAfford(btn, face, afford)
-	if not (btn and face) then return end
-	local c1 = afford and Color3.fromRGB(58, 198, 94) or Color3.fromRGB(204, 58, 64)
-	local c2 = afford and Color3.fromRGB(24, 134, 56) or Color3.fromRGB(136, 26, 34)
-	btn.BackgroundColor3 = darkenCol(c2, 0.56)
-	local g = face:FindFirstChildOfClass("UIGradient")
-	if g then
-		g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, lightenCol(c1, 0.12)), ColorSequenceKeypoint.new(1, c2) })
-	end
-end
 local function track(conn)
 	table.insert(connections, conn)
 	return conn
@@ -190,9 +169,9 @@ local TOWERS = {
 	},
 	{
 		Id = "sniper", Name = "Bắn Tỉa", Cost = 240, UpgradeCost = 195,
-		Damage = 535, Range = 350, FireRate = 3.50, CritChance = 0.45,
+		Damage = 180, Range = 320, FireRate = 3.50, CritChance = 0.45,
 		Kind = "Sniper", BaseCol = Color3.fromRGB(56, 72, 92), TopCol = Color3.fromRGB(196, 204, 214),
-		Accent = Color3.fromRGB(232, 72, 62), Desc = "Tầm siêu xa 350, 45% Headshot x3 sát thương & xuyên giáp"
+		Accent = Color3.fromRGB(232, 72, 62), Desc = "Tầm xa 320, 180 ST, 45% Headshot x3 sát thương & xuyên giáp"
 	},
 	{
 		Id = "tesla", Name = "Lôi Điện", Cost = 270, UpgradeCost = 220,
@@ -502,6 +481,46 @@ local function add3DGloss(parent, radius, z, alpha)
 	gr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
 	gr.Parent = gl
 	return gl
+end
+
+function FN.getStageStar(mapId, stageIdx, diffId)
+	local dId = diffId or (saveState and saveState.Difficulty) or "easy"
+	local baseKey = tostring(mapId) .. "_" .. tostring(stageIdx)
+	local dKey = baseKey .. "_" .. tostring(dId)
+	local v = saveState and saveState.StageStars and saveState.StageStars[dKey]
+	if v ~= nil then return tonumber(v) or 0 end
+	if dId == "easy" and saveState and saveState.StageStars then
+		return tonumber(saveState.StageStars[baseKey]) or 0
+	end
+	return 0
+end
+
+function FN.getStepUpgradeCost(t, lv)
+	if lv >= 3 then return 260 + (lv - 2) * 210 end
+	return math.floor((t.Def.UpgradeCost or 100) * lv)
+end
+
+function FN.getMultiUpgradeCost(t, count)
+	local total = 0
+	for k = 0, (count or 1) - 1 do
+		total += FN.getStepUpgradeCost(t, (t.Level or 1) + k)
+	end
+	return total
+end
+
+function FN.setBtnAfford(btn, face, afford)
+	if not (btn and face) then return end
+	pcall(function()
+		local c1 = afford and Color3.fromRGB(54, 206, 92) or Color3.fromRGB(218, 52, 58)
+		local c2 = afford and Color3.fromRGB(22, 138, 54) or Color3.fromRGB(142, 24, 32)
+		btn.BackgroundColor3 = darkenCol(c2, 0.56)
+		local g = face:FindFirstChildOfClass("UIGradient")
+		if g then
+			g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, lightenCol(c1, 0.12)), ColorSequenceKeypoint.new(1, c2) })
+		else
+			face.BackgroundColor3 = c1
+		end
+	end)
 end
 
 local function makeArcadeBtn(parent, text, size, pos, c1, c2, radius, opts)
@@ -3810,7 +3829,7 @@ function SEC.buildGameUI()
 	UI.upg10Face = upg10Face
 
 	-- 2 nhanh tien hoa khi nang tu Cap 2 len Cap 3
-	local evoABtn, evoALbl = makeArcadeBtn(
+	local evoABtn, evoALbl, evoAFace = makeArcadeBtn(
 		upgradePopup, "HỦY DIỆT",
 		UDim2.fromOffset(122, 28), UDim2.fromOffset(8, 52),
 		Color3.fromRGB(214, 96, 48), Color3.fromRGB(154, 42, 32), 8,
@@ -3819,8 +3838,9 @@ function SEC.buildGameUI()
 	evoABtn.Visible = false
 	UI.evoABtn = evoABtn
 	UI.evoALbl = evoALbl
+	UI.evoAFace = evoAFace
 
-	local evoBBtn, evoBLbl = makeArcadeBtn(
+	local evoBBtn, evoBLbl, evoBFace = makeArcadeBtn(
 		upgradePopup, "SIÊU TỐC",
 		UDim2.fromOffset(122, 28), UDim2.fromOffset(136, 52),
 		Color3.fromRGB(54, 152, 218), Color3.fromRGB(30, 88, 174), 8,
@@ -3829,6 +3849,7 @@ function SEC.buildGameUI()
 	evoBBtn.Visible = false
 	UI.evoBBtn = evoBBtn
 	UI.evoBLbl = evoBLbl
+	UI.evoBFace = evoBFace
 
 	local targetBtn, targetLbl = makeArcadeBtn(
 		upgradePopup, "Mục tiêu: Xa nhất",
@@ -4838,6 +4859,9 @@ local function updateHUD()
 			if UI.upg10Btn then UI.upg10Btn.Visible = false end
 			UI.evoABtn.Visible = true
 			UI.evoBBtn.Visible = true
+			local canEvo = (TD.gold >= upCost)
+			FN.setBtnAfford(UI.evoABtn, UI.evoAFace, canEvo)
+			FN.setBtnAfford(UI.evoBBtn, UI.evoBFace, canEvo)
 			if t.Def.Kind == "Barracks" then
 				UI.evoALbl.Text = "CHIẾN BINH (" .. formatNum(upCost) .. "V)"
 				UI.evoBLbl.Text = "BẢO VỆ (" .. formatNum(upCost) .. "V)"
@@ -4849,30 +4873,22 @@ local function updateHUD()
 			UI.upgBtn.Visible = true
 			UI.evoABtn.Visible = false
 			UI.evoBBtn.Visible = false
-			local showMulti = (t.Level >= 4)
-			FN.setBtnAfford(UI.upgBtn, UI.upgFace, TD.gold >= upCost)
+			local cost5 = FN.getMultiUpgradeCost(t, 5)
+			local cost10 = FN.getMultiUpgradeCost(t, 10)
 			if UI.upg5Btn and UI.upg10Btn then
-				UI.upg5Btn.Visible = showMulti
-				UI.upg10Btn.Visible = showMulti
-				if showMulti then
-					local cost5, cost10 = 0, 0
-					for k = 0, 9 do
-						local cStep = 260 + ((t.Level + k) - 2) * 210
-						if k < 5 then cost5 += cStep end
-						cost10 += cStep
-					end
-					UI.upgBtn.Size = UDim2.fromOffset(80, 28)
-					UI.upgLbl.Text = "x1 (" .. formatNum(upCost) .. ")"
-					UI.upg5Lbl.Text = "x5 (" .. formatNum(cost5) .. ")"
-					UI.upg10Lbl.Text = "x10 (" .. formatNum(cost10) .. ")"
-					FN.setBtnAfford(UI.upg5Btn, UI.upg5Face, TD.gold >= cost5)
-					FN.setBtnAfford(UI.upg10Btn, UI.upg10Face, TD.gold >= cost10)
-				else
-					UI.upgBtn.Size = UDim2.fromOffset(250, 28)
-					UI.upgLbl.Text = (t.Level < 3) and ("NÂNG CẤP C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)") or ("CƯỜNG HÓA C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)")
-				end
+				UI.upg5Btn.Visible = true
+				UI.upg10Btn.Visible = true
+				UI.upgBtn.Size = UDim2.fromOffset(80, 28)
+				UI.upgLbl.Text = "x1 (" .. formatNum(upCost) .. "V)"
+				UI.upg5Lbl.Text = "x5 (" .. formatNum(cost5) .. "V)"
+				UI.upg10Lbl.Text = "x10 (" .. formatNum(cost10) .. "V)"
+				FN.setBtnAfford(UI.upgBtn, UI.upgFace, TD.gold >= upCost)
+				FN.setBtnAfford(UI.upg5Btn, UI.upg5Face, TD.gold >= cost5)
+				FN.setBtnAfford(UI.upg10Btn, UI.upg10Face, TD.gold >= cost10)
 			else
-				UI.upgLbl.Text = (t.Level < 3) and ("NÂNG CẤP C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)") or ("CƯỜNG HÓA C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)")
+				UI.upgBtn.Size = UDim2.fromOffset(250, 28)
+				UI.upgLbl.Text = "NÂNG C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)"
+				FN.setBtnAfford(UI.upgBtn, UI.upgFace, TD.gold >= upCost)
 			end
 		end
 		if t.Def.Kind == "Buff" then
@@ -6366,6 +6382,7 @@ function FN.startNewMatch(keepSaved)
 	TD.leaks = 0
 	TD.healCd = 0
 	TD.wave = 0
+	TD.waveCleared = 0
 	TD.kills = 0
 	TD.waveSpawning = false
 	TD.spawnQueue = {}
@@ -6689,9 +6706,8 @@ end
 function FN.applyTowerUpgradeMulti(count)
 	local n = count or 5
 	local t = TD.selectedTower
-	if not t or t.Level < 4 then return end
-	local totalCost = 0
-	for k = 0, n - 1 do totalCost += (260 + ((t.Level + k) - 2) * 210) end
+	if not t then return end
+	local totalCost = FN.getMultiUpgradeCost(t, n)
 	if TD.gold < totalCost then
 		showToast("Cần " .. formatNum(totalCost) .. " Vàng để nâng nhanh x" .. tostring(n) .. "!", THEME.TextRed, 2.0)
 		return
@@ -6699,14 +6715,40 @@ function FN.applyTowerUpgradeMulti(count)
 	TD.gold -= totalCost
 	t.Invested += totalCost
 	for _ = 1, n do
+		local wasEvo = (t.Level == 3 and not t.Branch)
 		t.Level += 1
-		t.Damage = t.Damage * 1.18
-		t.Range = math.min(math.max(230, (t.Def.Range or 150) + 80), t.Range + 3)
-		if t.Def.Kind == "Buff" then
-			t.BuffDmg = math.min(0.65, (t.BuffDmg or 0.20) + 0.04)
-			t.BuffRange = math.min(0.60, (t.BuffRange or 0.18) + 0.04)
+		if wasEvo then
+			t.Branch = (t.Def.Kind == "Barracks") and "Chiến Binh" or "Hủy Diệt"
+			t.Damage = t.Damage * ((t.Def.Kind == "Barracks") and 1.65 or 1.50)
+			t.Range = t.Range * 1.08
+			if t.Def.Kind == "Laser" then t.FireRate = math.min(t.FireRate, 0.28) end
+			if t.Def.Kind == "Barracks" then t.FireRate = math.max(0.45, t.FireRate * 0.78) end
+			if t.Def.Kind == "Buff" then
+				t.BuffDmg = math.min(0.65, (t.BuffDmg or 0.20) + 0.10)
+				t.BuffRange = math.min(0.60, (t.BuffRange or 0.18) + 0.10)
+			end
+		elseif t.Level <= 3 then
+			t.Damage = t.Damage * 1.35
+			t.Range = t.Range * 1.08
+			t.FireRate = math.max((t.Def.FireRate <= 0.15) and 0.08 or 0.16, t.FireRate * 0.92)
+			if t.Def.Kind == "Buff" then
+				t.BuffDmg = (t.BuffDmg or 0.20) + 0.06
+				t.BuffRange = (t.BuffRange or 0.18) + 0.06
+				t.BuffRate = (t.BuffRate or 0.14) + 0.04
+			end
+		else
+			t.Damage = t.Damage * 1.18
+			t.Range = math.min(math.max(230, (t.Def.Range or 150) + 80), t.Range + 3)
+			if t.Def.Kind == "Buff" then
+				t.BuffDmg = math.min(0.65, (t.BuffDmg or 0.20) + 0.04)
+				t.BuffRange = math.min(0.60, (t.BuffRange or 0.18) + 0.04)
+			end
+		end
+		if t.Level >= 4 and t.Def.Kind == "Barracks" and t.Soldiers and #t.Soldiers < 3 and t.AddSoldierFn then
+			t.AddSoldierFn(0, 10)
 		end
 	end
+	if t.Level >= 3 then addQuestProg("tier3", 1) end
 	t.LvTag.Text = "C" .. tostring(t.Level)
 	if t.BuffAura then t.BuffAura.Size = UDim2.fromOffset(t.Range * 2, t.Range * 2) end
 	if t.Soldiers then
@@ -9598,7 +9640,9 @@ track(RunService.Heartbeat:Connect(function(rawDt)
 	if not TD.waveSpawning and #TD.enemies == 0 and TD.wave > 0 then
 		if (not TD.map.Endless) and TD.wave >= TD.map.Waves then
 			finishMatch(true)
-		elseif UI.waveBtnLbl.Text == "ĐANG CHIẾN..." then
+		elseif UI.waveBtnLbl.Text == "ĐANG CHIẾN..." and TD.waveCleared ~= TD.wave then
+			TD.waveCleared = TD.wave
+			UI.waveBtnLbl.Text = "GỌI ĐỢT " .. tostring(TD.wave + 1)
 			addQuestProg("wave", 1)
 			local bonus = 35 + TD.wave * 10
 			local interest = math.min(350, math.floor((TD.gold or 0) * 0.05))
@@ -9642,7 +9686,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v11.3 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v11.5 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
