@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v11.2 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v11.3 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -63,6 +63,16 @@ function FN.getStageStar(mapId, stageIdx, diffId)
 		return tonumber(saveState.StageStars[baseKey]) or 0
 	end
 	return 0
+end
+function FN.setBtnAfford(btn, face, afford)
+	if not (btn and face) then return end
+	local c1 = afford and Color3.fromRGB(58, 198, 94) or Color3.fromRGB(204, 58, 64)
+	local c2 = afford and Color3.fromRGB(24, 134, 56) or Color3.fromRGB(136, 26, 34)
+	btn.BackgroundColor3 = darkenCol(c2, 0.56)
+	local g = face:FindFirstChildOfClass("UIGradient")
+	if g then
+		g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, lightenCol(c1, 0.12)), ColorSequenceKeypoint.new(1, c2) })
+	end
 end
 local function track(conn)
 	table.insert(connections, conn)
@@ -3767,7 +3777,7 @@ function SEC.buildGameUI()
 	UI.rallyBtn = rallyBtn
 	UI.rallyLbl = rallyLbl
 
-	local upgBtn, upgLbl = makeArcadeBtn(
+	local upgBtn, upgLbl, upgFace = makeArcadeBtn(
 		upgradePopup, "NÂNG CẤP",
 		UDim2.fromOffset(250, 28), UDim2.fromOffset(8, 52),
 		Color3.fromRGB(64, 188, 96), Color3.fromRGB(28, 132, 58), 8,
@@ -3775,16 +3785,29 @@ function SEC.buildGameUI()
 	)
 	UI.upgBtn = upgBtn
 	UI.upgLbl = upgLbl
+	UI.upgFace = upgFace
 
-	local upg5Btn, upg5Lbl = makeArcadeBtn(
-		upgradePopup, "+5 CẤP",
-		UDim2.fromOffset(102, 28), UDim2.fromOffset(156, 52),
-		Color3.fromRGB(236, 152, 38), Color3.fromRGB(178, 86, 18), 8,
+	local upg5Btn, upg5Lbl, upg5Face = makeArcadeBtn(
+		upgradePopup, "x5",
+		UDim2.fromOffset(80, 28), UDim2.fromOffset(93, 52),
+		Color3.fromRGB(58, 198, 94), Color3.fromRGB(24, 134, 56), 8,
 		{ TextSize = 9, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.5 }
 	)
 	upg5Btn.Visible = false
 	UI.upg5Btn = upg5Btn
 	UI.upg5Lbl = upg5Lbl
+	UI.upg5Face = upg5Face
+
+	local upg10Btn, upg10Lbl, upg10Face = makeArcadeBtn(
+		upgradePopup, "x10",
+		UDim2.fromOffset(80, 28), UDim2.fromOffset(178, 52),
+		Color3.fromRGB(58, 198, 94), Color3.fromRGB(24, 134, 56), 8,
+		{ TextSize = 9, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.5 }
+	)
+	upg10Btn.Visible = false
+	UI.upg10Btn = upg10Btn
+	UI.upg10Lbl = upg10Lbl
+	UI.upg10Face = upg10Face
 
 	-- 2 nhanh tien hoa khi nang tu Cap 2 len Cap 3
 	local evoABtn, evoALbl = makeArcadeBtn(
@@ -4812,6 +4835,7 @@ local function updateHUD()
 		if isEvoChoice then
 			UI.upgBtn.Visible = false
 			if UI.upg5Btn then UI.upg5Btn.Visible = false end
+			if UI.upg10Btn then UI.upg10Btn.Visible = false end
 			UI.evoABtn.Visible = true
 			UI.evoBBtn.Visible = true
 			if t.Def.Kind == "Barracks" then
@@ -4825,15 +4849,24 @@ local function updateHUD()
 			UI.upgBtn.Visible = true
 			UI.evoABtn.Visible = false
 			UI.evoBBtn.Visible = false
-			local show5 = (TD.map and TD.map.Endless and t.Level >= 4)
-			if UI.upg5Btn then
-				UI.upg5Btn.Visible = show5
-				if show5 then
-					local cost5 = 0
-					for k = 0, 4 do cost5 += (260 + ((t.Level + k) - 2) * 210) end
-					UI.upgBtn.Size = UDim2.fromOffset(142, 28)
-					UI.upgLbl.Text = "C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)"
-					UI.upg5Lbl.Text = "+5 (" .. formatNum(cost5) .. "V)"
+			local showMulti = (t.Level >= 4)
+			FN.setBtnAfford(UI.upgBtn, UI.upgFace, TD.gold >= upCost)
+			if UI.upg5Btn and UI.upg10Btn then
+				UI.upg5Btn.Visible = showMulti
+				UI.upg10Btn.Visible = showMulti
+				if showMulti then
+					local cost5, cost10 = 0, 0
+					for k = 0, 9 do
+						local cStep = 260 + ((t.Level + k) - 2) * 210
+						if k < 5 then cost5 += cStep end
+						cost10 += cStep
+					end
+					UI.upgBtn.Size = UDim2.fromOffset(80, 28)
+					UI.upgLbl.Text = "x1 (" .. formatNum(upCost) .. ")"
+					UI.upg5Lbl.Text = "x5 (" .. formatNum(cost5) .. ")"
+					UI.upg10Lbl.Text = "x10 (" .. formatNum(cost10) .. ")"
+					FN.setBtnAfford(UI.upg5Btn, UI.upg5Face, TD.gold >= cost5)
+					FN.setBtnAfford(UI.upg10Btn, UI.upg10Face, TD.gold >= cost10)
 				else
 					UI.upgBtn.Size = UDim2.fromOffset(250, 28)
 					UI.upgLbl.Text = (t.Level < 3) and ("NÂNG CẤP C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)") or ("CƯỜNG HÓA C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)")
@@ -6653,18 +6686,19 @@ function FN.applyTowerUpgrade(branchName)
 	updateHUD()
 end
 
-function FN.applyTowerUpgrade5()
+function FN.applyTowerUpgradeMulti(count)
+	local n = count or 5
 	local t = TD.selectedTower
 	if not t or t.Level < 4 then return end
-	local cost5 = 0
-	for k = 0, 4 do cost5 += (260 + ((t.Level + k) - 2) * 210) end
-	if TD.gold < cost5 then
-		showToast("Cần " .. formatNum(cost5) .. " Vàng để nâng nhanh +5 Cấp!", THEME.TextRed, 2.0)
+	local totalCost = 0
+	for k = 0, n - 1 do totalCost += (260 + ((t.Level + k) - 2) * 210) end
+	if TD.gold < totalCost then
+		showToast("Cần " .. formatNum(totalCost) .. " Vàng để nâng nhanh x" .. tostring(n) .. "!", THEME.TextRed, 2.0)
 		return
 	end
-	TD.gold -= cost5
-	t.Invested += cost5
-	for _ = 1, 5 do
+	TD.gold -= totalCost
+	t.Invested += totalCost
+	for _ = 1, n do
 		t.Level += 1
 		t.Damage = t.Damage * 1.18
 		t.Range = math.min(math.max(230, (t.Def.Range or 150) + 80), t.Range + 3)
@@ -6683,12 +6717,12 @@ function FN.applyTowerUpgrade5()
 		end
 	end
 	updateTowerVisual(t)
-	playSfx("upgrade", 1.15)
-	FN.spawnExplosionRing(t.X, t.Y, 36, THEME.TextGold)
-	FN.spawnHitSparks(t.X, t.Y, THEME.TextGold, 6)
+	playSfx("upgrade", (n >= 10) and 1.25 or 1.15)
+	FN.spawnExplosionRing(t.X, t.Y, (n >= 10) and 42 or 36, THEME.TextGold)
+	FN.spawnHitSparks(t.X, t.Y, THEME.TextGold, (n >= 10) and 8 or 6)
 	FN.refreshAllBuffHalos()
 	FN.saveActiveMatch()
-	showToast("Nâng nhanh " .. t.Def.Name .. " +5 Cấp → C" .. tostring(t.Level) .. "!", THEME.TextGold, 2.0)
+	showToast("Nâng nhanh " .. t.Def.Name .. " x" .. tostring(n) .. " → C" .. tostring(t.Level) .. "!", THEME.TextGold, 2.0)
 	updateHUD()
 end
 
@@ -6736,7 +6770,8 @@ function FN.spawnLootDrop(x, y, isBoss)
 end
 
 UI.upgBtn.MouseButton1Click:Connect(function() FN.applyTowerUpgrade(nil) end)
-if UI.upg5Btn then UI.upg5Btn.MouseButton1Click:Connect(FN.applyTowerUpgrade5) end
+if UI.upg5Btn then UI.upg5Btn.MouseButton1Click:Connect(function() FN.applyTowerUpgradeMulti(5) end) end
+if UI.upg10Btn then UI.upg10Btn.MouseButton1Click:Connect(function() FN.applyTowerUpgradeMulti(10) end) end
 UI.evoABtn.MouseButton1Click:Connect(function()
 	local t = TD.selectedTower
 	FN.applyTowerUpgrade((t and t.Def.Kind == "Barracks") and "Chiến Binh" or "Hủy Diệt")
@@ -9607,7 +9642,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v11.2 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v11.3 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
