@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v12.1 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v12.2 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -4575,6 +4575,7 @@ local function positionPopupNear(popup, cx, cy, pw, ph)
 end
 
 local function closeBoardPopups()
+	if TD.selectedTower then TD.selectedTower.PendingMulti = nil end
 	TD.pendingCell = nil
 	TD.selectedTower = nil
 	TD.previewTowerIdx = nil
@@ -4754,15 +4755,18 @@ local function updateHUD()
 			if UI.upg10Btn then UI.upg10Btn.Visible = false end
 			UI.evoABtn.Visible = true
 			UI.evoBBtn.Visible = true
-			local canEvo = (TD.gold >= upCost)
+			local pSteps = (t.PendingMulti and t.PendingMulti > 1) and t.PendingMulti or 1
+			local showEvoCost = (pSteps > 1) and FN.getMultiUpgradeCost(t, pSteps) or upCost
+			local canEvo = (TD.gold >= showEvoCost)
 			FN.setBtnAfford(UI.evoABtn, UI.evoAFace, canEvo)
 			FN.setBtnAfford(UI.evoBBtn, UI.evoBFace, canEvo)
+			local stepTag = (pSteps > 1) and (" +" .. tostring(pSteps)) or ""
 			if t.Def.Kind == "Barracks" then
-				UI.evoALbl.Text = "CHIẾN BINH (" .. formatNum(upCost) .. "V)"
-				UI.evoBLbl.Text = "BẢO VỆ (" .. formatNum(upCost) .. "V)"
+				UI.evoALbl.Text = "CHIẾN BINH" .. stepTag .. " (" .. formatNum(showEvoCost) .. "V)"
+				UI.evoBLbl.Text = "BẢO VỆ" .. stepTag .. " (" .. formatNum(showEvoCost) .. "V)"
 			else
-				UI.evoALbl.Text = "HỦY DIỆT (" .. formatNum(upCost) .. "V)"
-				UI.evoBLbl.Text = "SIÊU TỐC (" .. formatNum(upCost) .. "V)"
+				UI.evoALbl.Text = "HỦY DIỆT" .. stepTag .. " (" .. formatNum(showEvoCost) .. "V)"
+				UI.evoBLbl.Text = "SIÊU TỐC" .. stepTag .. " (" .. formatNum(showEvoCost) .. "V)"
 			end
 		else
 			UI.upgBtn.Visible = true
@@ -6593,6 +6597,12 @@ function FN.applyTowerUpgrade(branchName)
 	FN.spawnExplosionRing(t.X, t.Y, 30, THEME.TextGold)
 	FN.spawnHitSparks(t.X, t.Y, THEME.TextGold, 5)
 	FN.refreshAllBuffHalos()
+	local rem = (t.PendingMulti and t.PendingMulti > 1) and (t.PendingMulti - 1) or 0
+	t.PendingMulti = nil
+	if rem > 0 then
+		FN.applyTowerUpgradeMulti(rem)
+		return
+	end
 	FN.saveActiveMatch()
 	showToast("Đã nâng " .. t.Def.Name .. " lên Cấp " .. t.Level .. (branchName and (" (" .. branchName .. ")") or "") .. "!", THEME.TextGreen, 2.0)
 	updateHUD()
@@ -6605,6 +6615,35 @@ function FN.applyTowerUpgradeMulti(count)
 	local totalCost = FN.getMultiUpgradeCost(t, n)
 	if TD.gold < totalCost then
 		showToast("Cần " .. formatNum(totalCost) .. " Vàng để nâng nhanh x" .. tostring(n) .. "!", THEME.TextRed, 2.0)
+		return
+	end
+	-- Neu chua chon nhanh tien hoa (Cap 1..3) ma nang vuot qua Cap 3 -> dung o Cap 3 de hien nut HUY DIET / SIEU TOC truoc
+	if (t.Level or 1) <= 3 and not t.Branch and ((t.Level or 1) + n) >= 4 then
+		local preSteps = 3 - (t.Level or 1)
+		if preSteps > 0 then
+			local preCost = FN.getMultiUpgradeCost(t, preSteps)
+			TD.gold -= preCost
+			t.Invested += preCost
+			for _ = 1, preSteps do
+				t.Level += 1
+				t.Damage = t.Damage * 1.35
+				t.Range = t.Range * 1.08
+				t.FireRate = math.max((t.Def.FireRate <= 0.15) and 0.08 or 0.16, t.FireRate * 0.92)
+				if t.Def.Kind == "Buff" then
+					t.BuffDmg = (t.BuffDmg or 0.20) + 0.06
+					t.BuffRange = (t.BuffRange or 0.18) + 0.06
+					t.BuffRate = (t.BuffRate or 0.14) + 0.04
+				end
+			end
+			t.LvTag.Text = "C3"
+			if t.BuffAura then t.BuffAura.Size = UDim2.fromOffset(t.Range * 2, t.Range * 2) end
+			updateTowerVisual(t)
+			FN.refreshAllBuffHalos()
+		end
+		t.PendingMulti = n - preSteps
+		FN.spawnExplosionRing(t.X, t.Y, 28, THEME.TextGold)
+		showToast("Hãy chọn nhánh tiến hóa để hoàn tất x" .. tostring(n) .. "!", THEME.TextGold, 2.2)
+		updateHUD()
 		return
 	end
 	TD.gold -= totalCost
@@ -9721,7 +9760,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v12.1 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v12.2 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
