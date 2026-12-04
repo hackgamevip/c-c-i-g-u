@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA v2.1 - SUA LOI HET GIO GIAI THE CO + 20 THE CO CHIEN THUAT + BANG LICH SU DEP HON
+-- CO VUA v2.2 - NUT ? GIAI THICH LICH SU NUOC DI + 20 THE CO + DO HOA 3D HOAN CHINH
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -2269,7 +2269,7 @@ addStroke(histBox, Color3.fromRGB(58, 68, 112), 1.4)
 
 do
 	local histTitle = Instance.new("TextLabel")
-	histTitle.Size = UDim2.fromOffset(126, 20)
+	histTitle.Size = UDim2.fromOffset(112, 20)
 	histTitle.Position = UDim2.fromOffset(8, 4)
 	histTitle.BackgroundTransparency = 1
 	histTitle.Text = "LỊCH SỬ NƯỚC ĐI"
@@ -2280,9 +2280,24 @@ do
 	histTitle.ZIndex = 7
 	histTitle.Parent = histBox
 
+	local histHelpBtn = Instance.new("TextButton")
+	histHelpBtn.Size = UDim2.fromOffset(18, 18)
+	histHelpBtn.Position = UDim2.new(1, -86, 0, 5)
+	histHelpBtn.BackgroundColor3 = Color3.fromRGB(36, 46, 86)
+	histHelpBtn.BorderSizePixel = 0
+	histHelpBtn.Text = "?"
+	histHelpBtn.TextColor3 = THEME.TextGold
+	histHelpBtn.Font = THEME.FontBold
+	histHelpBtn.TextSize = 11
+	histHelpBtn.AutoButtonColor = false
+	histHelpBtn.ZIndex = 9
+	histHelpBtn.Parent = histBox
+	addCorner(histHelpBtn, 99)
+	addStroke(histHelpBtn, THEME.TextGold, 1.3)
+
 	local histCount = Instance.new("TextLabel")
-	histCount.Size = UDim2.fromOffset(62, 17)
-	histCount.Position = UDim2.new(1, -68, 0, 5)
+	histCount.Size = UDim2.fromOffset(58, 17)
+	histCount.Position = UDim2.new(1, -64, 0, 5)
 	histCount.BackgroundColor3 = Color3.fromRGB(24, 30, 56)
 	histCount.BorderSizePixel = 0
 	histCount.Text = "0 nước"
@@ -2293,6 +2308,93 @@ do
 	histCount.Parent = histBox
 	addCorner(histCount, 5)
 	UI.histCount = histCount
+
+	-- Bang giai thich ky hieu lich su nuoc di khi bam ?
+	local helpOv = Instance.new("TextButton")
+	helpOv.Size = UDim2.fromScale(1, 1)
+	helpOv.BackgroundColor3 = Color3.fromRGB(6, 8, 18)
+	helpOv.BackgroundTransparency = 0.44
+	helpOv.Text = ""
+	helpOv.AutoButtonColor = false
+	helpOv.Active = true
+	helpOv.Modal = true
+	helpOv.Visible = false
+	helpOv.ZIndex = 64
+	helpOv.Parent = mainFrame
+
+	local helpBox = Instance.new("Frame")
+	helpBox.Size = UDim2.fromOffset(420, 272)
+	helpBox.Position = UDim2.fromScale(0.5, 0.5)
+	helpBox.AnchorPoint = Vector2.new(0.5, 0.5)
+	helpBox.BackgroundColor3 = Color3.fromRGB(20, 24, 50)
+	helpBox.BorderSizePixel = 0
+	helpBox.ZIndex = 65
+	helpBox.Parent = helpOv
+	addCorner(helpBox, 14)
+	addStroke(helpBox, THEME.TextGold, 2.2)
+	addGradient(helpBox, Color3.fromRGB(28, 34, 68), Color3.fromRGB(15, 18, 38), 90)
+
+	local helpTtl = Instance.new("TextLabel")
+	helpTtl.Size = UDim2.new(1, -24, 0, 28)
+	helpTtl.Position = UDim2.fromOffset(12, 10)
+	helpTtl.BackgroundTransparency = 1
+	helpTtl.Text = "GIẢI THÍCH KÝ HIỆU LỊCH SỬ NƯỚC ĐI"
+	helpTtl.TextColor3 = THEME.TextGold
+	helpTtl.Font = THEME.FontBold
+	helpTtl.TextSize = 14
+	helpTtl.ZIndex = 66
+	helpTtl.Parent = helpBox
+
+	local helpBody = Instance.new("Frame")
+	helpBody.Size = UDim2.new(1, -28, 0, 174)
+	helpBody.Position = UDim2.fromOffset(14, 42)
+	helpBody.BackgroundColor3 = Color3.fromRGB(13, 17, 34)
+	helpBody.BorderSizePixel = 0
+	helpBody.ZIndex = 66
+	helpBody.Parent = helpBox
+	addCorner(helpBody, 10)
+	addStroke(helpBody, Color3.fromRGB(64, 74, 124), 1.3)
+
+	local helpRows = {
+		{ K = "V / H / X / T / M", V = "Vua / Hậu / Xe / Tượng / Mã",       Col = THEME.TextGold },
+		{ K = "d4, e4",            V = "Quân Tốt đi đến ô đó (không ghi chữ đầu)", Col = Color3.fromRGB(252, 246, 224) },
+		{ K = "x  (vd: Mxb4)",     V = "Ăn quân đối thủ tại ô b4",          Col = THEME.TextRed },
+		{ K = "+  và  #",          V = "+ là Chiếu tướng, # là Chiếu hết",  Col = THEME.TextCyan },
+		{ K = "O-O / O-O-O",       V = "Nhập thành gần / Nhập thành xa",    Col = THEME.TextGreen },
+		{ K = "=H, =X, =T, =M",    V = "Tốt lên hàng cuối phong cấp quân",  Col = THEME.TextPurple },
+	}
+	for ri, hr in ipairs(helpRows) do
+		local ry = 8 + (ri - 1) * 27
+		local kLbl = Instance.new("TextLabel")
+		kLbl.Size = UDim2.fromOffset(122, 22)
+		kLbl.Position = UDim2.fromOffset(10, ry)
+		kLbl.BackgroundColor3 = Color3.fromRGB(24, 30, 56)
+		kLbl.BorderSizePixel = 0
+		kLbl.Text = hr.K
+		kLbl.TextColor3 = hr.Col
+		kLbl.Font = Enum.Font.GothamBold
+		kLbl.TextSize = 10
+		kLbl.ZIndex = 67
+		kLbl.Parent = helpBody
+		addCorner(kLbl, 5)
+
+		local vLbl = Instance.new("TextLabel")
+		vLbl.Size = UDim2.new(1, -144, 0, 22)
+		vLbl.Position = UDim2.fromOffset(138, ry)
+		vLbl.BackgroundTransparency = 1
+		vLbl.Text = hr.V
+		vLbl.TextColor3 = THEME.TextMain
+		vLbl.Font = THEME.FontHead
+		vLbl.TextSize = 11
+		vLbl.TextXAlignment = Enum.TextXAlignment.Left
+		vLbl.ZIndex = 67
+		vLbl.Parent = helpBody
+	end
+
+	local helpOk = makeArcadeBtn(helpBox, "ĐÃ HIỂU", UDim2.fromOffset(148, 36), UDim2.new(0.5, -74, 1, -46), Color3.fromRGB(54, 172, 232), Color3.fromRGB(24, 92, 174), 9, { TextSize = 12, ZIndex = 66 })
+	histHelpBtn.MouseButton1Click:Connect(function() helpOv.Visible = true end)
+	helpOk.MouseButton1Click:Connect(function() helpOv.Visible = false end)
+	helpOv.MouseButton1Click:Connect(function() helpOv.Visible = false end)
 
 	-- Thanh tieu de 3 cot: # | TRANG | DEN
 	local colHdr = Instance.new("Frame")
@@ -3619,7 +3721,7 @@ FN.refreshLobbyStats()
 end)
 
 if not _ok then
-	local errMsg = "[CoVua v2.1 ERROR]: " .. tostring(_err)
+	local errMsg = "[CoVua v2.2 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
