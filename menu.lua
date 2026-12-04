@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA 2D PRO (CHESS) v1.3 - AI SIEU KHO (QUIESCENCE + TT + KHAI CUOC) + UI CHUYEN NGHIEP
+-- CO VUA v1.4 - UI GON DEP + BANG LICH SU NUOC DI & QUAN DA MAT + AI SIEU KHO
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1320,7 +1320,7 @@ local titleLbl = Instance.new("TextLabel")
 titleLbl.Size = UDim2.fromOffset(180, 42)
 titleLbl.Position = UDim2.fromOffset(44, 0)
 titleLbl.BackgroundTransparency = 1
-titleLbl.Text = "CỜ VUA 2D PRO"
+titleLbl.Text = "CỜ VUA"
 titleLbl.TextColor3 = THEME.TextGold
 titleLbl.Font = THEME.FontBold
 titleLbl.TextSize = 15
@@ -1537,9 +1537,10 @@ do
 	sumTxt.Position = UDim2.fromOffset(10, 24)
 	sumTxt.BackgroundTransparency = 1
 	sumTxt.Text = ""
-	sumTxt.TextColor3 = THEME.TextMain
-	sumTxt.Font = THEME.FontBody
-	sumTxt.TextSize = 11
+	sumTxt.TextColor3 = Color3.fromRGB(238, 242, 250)
+	sumTxt.Font = THEME.FontHead
+	sumTxt.TextSize = 12
+	sumTxt.LineHeight = 1.28
 	sumTxt.TextWrapped = true
 	sumTxt.TextXAlignment = Enum.TextXAlignment.Left
 	sumTxt.TextYAlignment = Enum.TextYAlignment.Top
@@ -1576,10 +1577,11 @@ function FN.refreshLobbyPreview()
 		end
 	end
 	if UI.lobbySummary then
-		local modeStr = (saveState.Mode == "pvp") and "2 Người Chơi (Chung Máy)" or ("Đấu AI • " .. ((saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ"))))
-		local sideStr = (saveState.Mode == "pvp") and "Trắng đi trước" or ((saveState.PlayerSide == "w") and "Cầm Quân Trắng" or "Cầm Quân Đen")
-		local timeStr = (saveState.TimeLimit <= 0) and "Không hẹn giờ" or (tostring(math.floor(saveState.TimeLimit / 60)) .. " Phút / bên")
-		UI.lobbySummary.Text = string.format("• %s\n• %s  |  %s\n• Bàn cờ: %s", modeStr, sideStr, timeStr, th.Name)
+		local diffName = (saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ"))
+		local modeStr = (saveState.Mode == "pvp") and "2 Người Chơi" or ("Đấu Máy • " .. diffName)
+		local sideStr = (saveState.Mode == "pvp") and "Trắng đi trước" or ((saveState.PlayerSide == "w") and "Quân Trắng" or "Quân Đen")
+		local timeStr = (saveState.TimeLimit <= 0) and "Không hẹn giờ" or (tostring(math.floor(saveState.TimeLimit / 60)) .. " Phút")
+		UI.lobbySummary.Text = string.format("Chế độ: %s\nPhe: %s • %s\nBàn cờ: %s", modeStr, sideStr, timeStr, th.Name)
 	end
 end
 
@@ -1638,20 +1640,20 @@ local function makeOptRow(yPos, labelTxt, options, getCur, onPick)
 end
 
 makeOptRow(12, "CHẾ ĐỘ CHƠI", {
-	{ Val = "ai",  Label = "Đấu Với Máy (AI)",       C1 = Color3.fromRGB(54, 168, 224), C2 = Color3.fromRGB(26, 94, 174) },
-	{ Val = "pvp", Label = "2 Người Chơi (Chung Máy)", C1 = Color3.fromRGB(148, 76, 218), C2 = Color3.fromRGB(92, 38, 162) },
+	{ Val = "ai",  Label = "Đấu Với Máy",       C1 = Color3.fromRGB(54, 168, 224), C2 = Color3.fromRGB(26, 94, 174) },
+	{ Val = "pvp", Label = "2 Người Chơi", C1 = Color3.fromRGB(148, 76, 218), C2 = Color3.fromRGB(92, 38, 162) },
 }, function() return saveState.Mode end, function(v) saveState.Mode = v end)
 
-makeOptRow(86, "ĐỘ KHÓ MÁY (AI)", {
+makeOptRow(86, "ĐỘ KHÓ MÁY", {
 	{ Val = "easy",   Label = "Dễ",          C1 = Color3.fromRGB(58, 194, 92),  C2 = Color3.fromRGB(26, 132, 54) },
 	{ Val = "normal", Label = "Bình Thường", C1 = Color3.fromRGB(54, 152, 224), C2 = Color3.fromRGB(28, 88, 168) },
 	{ Val = "hard",   Label = "Khó",         C1 = Color3.fromRGB(228, 112, 46), C2 = Color3.fromRGB(164, 52, 24) },
 	{ Val = "master", Label = "Siêu Khó",    C1 = Color3.fromRGB(214, 46, 78),  C2 = Color3.fromRGB(128, 18, 44) },
 }, function() return saveState.Diff end, function(v) saveState.Diff = v end)
 
-makeOptRow(160, "CHỌN PHE QUÂN (ĐẤU AI)", {
-	{ Val = "w", Label = "Quân Trắng (Đi trước)", C1 = Color3.fromRGB(196, 172, 128), C2 = Color3.fromRGB(128, 106, 72) },
-	{ Val = "b", Label = "Quân Đen (Đi sau)",     C1 = Color3.fromRGB(72, 92, 132),   C2 = Color3.fromRGB(36, 46, 76) },
+makeOptRow(160, "CHỌN PHE QUÂN", {
+	{ Val = "w", Label = "Quân Trắng", C1 = Color3.fromRGB(196, 172, 128), C2 = Color3.fromRGB(128, 106, 72) },
+	{ Val = "b", Label = "Quân Đen",     C1 = Color3.fromRGB(72, 92, 132),   C2 = Color3.fromRGB(36, 46, 76) },
 }, function() return saveState.PlayerSide end, function(v) saveState.PlayerSide = v end)
 
 makeOptRow(234, "ĐỒNG HỒ THỜI GIAN", {
@@ -1862,11 +1864,11 @@ local function makePlayerCard(yPos, nameTxt)
 end
 
 -- The doi thu o TREN, Lich su o GIUA, The cua ban o DUOI (dong bo truc tiep voi ban co!)
-UI.topCard = makePlayerCard(8, "Đen (Máy)")
+UI.topCard = makePlayerCard(8, "Đen • Máy")
 
--- Lich su nuoc di o giua
+-- Khu vuc giua chia 2 khung: Trai = LICH SU NUOC DI dang bang | Phai = QUAN DA MAT cua 2 doi
 local histBox = Instance.new("Frame")
-histBox.Size = UDim2.new(1, -16, 0, 146)
+histBox.Size = UDim2.fromOffset(208, 146)
 histBox.Position = UDim2.fromOffset(8, 78)
 histBox.BackgroundColor3 = Color3.fromRGB(13, 16, 32)
 histBox.BorderSizePixel = 0
@@ -1875,35 +1877,64 @@ histBox.Parent = sidePanel
 addCorner(histBox, 10)
 addStroke(histBox, Color3.fromRGB(58, 68, 112), 1.4)
 
-local histTitle = Instance.new("TextLabel")
-histTitle.Size = UDim2.fromOffset(200, 22)
-histTitle.Position = UDim2.fromOffset(10, 4)
-histTitle.BackgroundTransparency = 1
-histTitle.Text = "LỊCH SỬ NƯỚC ĐI"
-histTitle.TextColor3 = THEME.TextGold
-histTitle.Font = THEME.FontHead
-histTitle.TextSize = 10
-histTitle.TextXAlignment = Enum.TextXAlignment.Left
-histTitle.ZIndex = 7
-histTitle.Parent = histBox
+do
+	local histTitle = Instance.new("TextLabel")
+	histTitle.Size = UDim2.fromOffset(126, 20)
+	histTitle.Position = UDim2.fromOffset(8, 4)
+	histTitle.BackgroundTransparency = 1
+	histTitle.Text = "LỊCH SỬ NƯỚC ĐI"
+	histTitle.TextColor3 = THEME.TextGold
+	histTitle.Font = THEME.FontHead
+	histTitle.TextSize = 10
+	histTitle.TextXAlignment = Enum.TextXAlignment.Left
+	histTitle.ZIndex = 7
+	histTitle.Parent = histBox
 
-local histCount = Instance.new("TextLabel")
-histCount.Size = UDim2.fromOffset(90, 18)
-histCount.Position = UDim2.new(1, -98, 0, 6)
-histCount.BackgroundColor3 = Color3.fromRGB(24, 30, 56)
-histCount.BorderSizePixel = 0
-histCount.Text = "0 nước"
-histCount.TextColor3 = THEME.TextCyan
-histCount.Font = THEME.FontHead
-histCount.TextSize = 10
-histCount.ZIndex = 7
-histCount.Parent = histBox
-addCorner(histCount, 6)
-UI.histCount = histCount
+	local histCount = Instance.new("TextLabel")
+	histCount.Size = UDim2.fromOffset(62, 17)
+	histCount.Position = UDim2.new(1, -68, 0, 5)
+	histCount.BackgroundColor3 = Color3.fromRGB(24, 30, 56)
+	histCount.BorderSizePixel = 0
+	histCount.Text = "0 nước"
+	histCount.TextColor3 = THEME.TextCyan
+	histCount.Font = THEME.FontHead
+	histCount.TextSize = 9
+	histCount.ZIndex = 7
+	histCount.Parent = histBox
+	addCorner(histCount, 5)
+	UI.histCount = histCount
+
+	-- Thanh tieu de 3 cot: # | TRANG | DEN
+	local colHdr = Instance.new("Frame")
+	colHdr.Size = UDim2.new(1, -12, 0, 16)
+	colHdr.Position = UDim2.fromOffset(6, 25)
+	colHdr.BackgroundColor3 = Color3.fromRGB(22, 28, 54)
+	colHdr.BorderSizePixel = 0
+	colHdr.ZIndex = 7
+	colHdr.Parent = histBox
+	addCorner(colHdr, 4)
+
+	local function makeHdrCol(txt, x, w, col, align)
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromOffset(w, 16)
+		l.Position = UDim2.fromOffset(x, 0)
+		l.BackgroundTransparency = 1
+		l.Text = txt
+		l.TextColor3 = col
+		l.Font = THEME.FontHead
+		l.TextSize = 9
+		l.TextXAlignment = align or Enum.TextXAlignment.Left
+		l.ZIndex = 8
+		l.Parent = colHdr
+	end
+	makeHdrCol("#", 4, 24, THEME.TextMuted, Enum.TextXAlignment.Center)
+	makeHdrCol("TRẮNG", 32, 74, Color3.fromRGB(250, 242, 214), Enum.TextXAlignment.Left)
+	makeHdrCol("ĐEN", 110, 74, THEME.TextCyan, Enum.TextXAlignment.Left)
+end
 
 local histScroll = Instance.new("ScrollingFrame")
-histScroll.Size = UDim2.new(1, -14, 1, -30)
-histScroll.Position = UDim2.fromOffset(8, 26)
+histScroll.Size = UDim2.new(1, -12, 1, -46)
+histScroll.Position = UDim2.fromOffset(6, 43)
 histScroll.BackgroundTransparency = 1
 histScroll.BorderSizePixel = 0
 histScroll.ScrollBarThickness = 4
@@ -1912,24 +1943,99 @@ histScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 histScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 histScroll.ZIndex = 7
 histScroll.Parent = histBox
-
-local histLbl = Instance.new("TextLabel")
-histLbl.Size = UDim2.new(1, -8, 0, 0)
-histLbl.AutomaticSize = Enum.AutomaticSize.Y
-histLbl.BackgroundTransparency = 1
-histLbl.Text = "Chưa có nước đi nào."
-histLbl.TextColor3 = THEME.TextMain
-histLbl.Font = THEME.FontBody
-histLbl.TextSize = 11
-histLbl.TextWrapped = true
-histLbl.TextXAlignment = Enum.TextXAlignment.Left
-histLbl.TextYAlignment = Enum.TextYAlignment.Top
-histLbl.ZIndex = 8
-histLbl.Parent = histScroll
-UI.histLbl = histLbl
 UI.histScroll = histScroll
 
-UI.botCard = makePlayerCard(232, "Trắng (Bạn)")
+do
+	local histList = Instance.new("UIListLayout")
+	histList.SortOrder = Enum.SortOrder.LayoutOrder
+	histList.Padding = UDim.new(0, 2)
+	histList.Parent = histScroll
+end
+
+-- Khung ben phai: QUAN DA MAT cua hai doi (hien icon 3D mini truc quan)
+local lostBox = Instance.new("Frame")
+lostBox.Size = UDim2.fromOffset(176, 146)
+lostBox.Position = UDim2.fromOffset(224, 78)
+lostBox.BackgroundColor3 = Color3.fromRGB(13, 16, 32)
+lostBox.BorderSizePixel = 0
+lostBox.ZIndex = 6
+lostBox.Parent = sidePanel
+addCorner(lostBox, 10)
+addStroke(lostBox, Color3.fromRGB(58, 68, 112), 1.4)
+
+do
+	local lostTitle = Instance.new("TextLabel")
+	lostTitle.Size = UDim2.new(1, -14, 0, 20)
+	lostTitle.Position = UDim2.fromOffset(8, 4)
+	lostTitle.BackgroundTransparency = 1
+	lostTitle.Text = "QUÂN ĐÃ MẤT"
+	lostTitle.TextColor3 = THEME.TextGold
+	lostTitle.Font = THEME.FontHead
+	lostTitle.TextSize = 10
+	lostTitle.TextXAlignment = Enum.TextXAlignment.Left
+	lostTitle.ZIndex = 7
+	lostTitle.Parent = lostBox
+
+	local function makeLostGroup(yPos, titleTxt, titleCol)
+		local gBox = Instance.new("Frame")
+		gBox.Size = UDim2.new(1, -12, 0, 56)
+		gBox.Position = UDim2.fromOffset(6, yPos)
+		gBox.BackgroundColor3 = Color3.fromRGB(19, 24, 46)
+		gBox.BorderSizePixel = 0
+		gBox.ZIndex = 7
+		gBox.Parent = lostBox
+		addCorner(gBox, 7)
+		addStroke(gBox, Color3.fromRGB(50, 60, 102), 1.1)
+
+		local gLbl = Instance.new("TextLabel")
+		gLbl.Size = UDim2.fromOffset(110, 15)
+		gLbl.Position = UDim2.fromOffset(6, 2)
+		gLbl.BackgroundTransparency = 1
+		gLbl.Text = titleTxt
+		gLbl.TextColor3 = titleCol
+		gLbl.Font = THEME.FontHead
+		gLbl.TextSize = 9
+		gLbl.TextXAlignment = Enum.TextXAlignment.Left
+		gLbl.ZIndex = 8
+		gLbl.Parent = gBox
+
+		local gCnt = Instance.new("TextLabel")
+		gCnt.Size = UDim2.fromOffset(42, 15)
+		gCnt.Position = UDim2.new(1, -46, 0, 2)
+		gCnt.BackgroundTransparency = 1
+		gCnt.Text = "0"
+		gCnt.TextColor3 = THEME.TextMuted
+		gCnt.Font = THEME.FontHead
+		gCnt.TextSize = 9
+		gCnt.TextXAlignment = Enum.TextXAlignment.Right
+		gCnt.ZIndex = 8
+		gCnt.Parent = gBox
+
+		local icons = Instance.new("Frame")
+		icons.Size = UDim2.new(1, -8, 0, 38)
+		icons.Position = UDim2.fromOffset(4, 17)
+		icons.BackgroundTransparency = 1
+		icons.ZIndex = 8
+		icons.Parent = gBox
+
+		local emptyLbl = Instance.new("TextLabel")
+		emptyLbl.Size = UDim2.fromScale(1, 1)
+		emptyLbl.BackgroundTransparency = 1
+		emptyLbl.Text = "Chưa mất quân"
+		emptyLbl.TextColor3 = Color3.fromRGB(106, 116, 144)
+		emptyLbl.Font = THEME.FontBody
+		emptyLbl.TextSize = 9
+		emptyLbl.ZIndex = 8
+		emptyLbl.Parent = gBox
+
+		return { Box = gBox, Count = gCnt, Icons = icons, Empty = emptyLbl }
+	end
+
+	UI.lostBlack = makeLostGroup(26, "Đội Đen mất", THEME.TextCyan)
+	UI.lostWhite = makeLostGroup(86, "Đội Trắng mất", Color3.fromRGB(250, 240, 206))
+end
+
+UI.botCard = makePlayerCard(232, "Trắng • Bạn")
 
 -- 6 nut thao tac nhanh o duoi cot phai (2 hang x 3 nut deu nhau)
 local undoBtn   = makeArcadeBtn(sidePanel, "ĐI LẠI",   UDim2.fromOffset(126, 38), UDim2.fromOffset(8,   302), Color3.fromRGB(68, 134, 218), Color3.fromRGB(34, 78, 158), 9, { TextSize = 11, ZIndex = 7 })
@@ -2099,7 +2205,7 @@ local function formatCaptured(list, myAdv)
 	for _, k in ipairs({ "Q", "R", "B", "N", "P" }) do
 		if counts[k] then table.insert(parts, PIECE_NAME_VI[k] .. "x" .. tostring(counts[k])) end
 	end
-	local advStr = (myAdv > 0) and ("  (+" .. tostring(myAdv) .. ")") or ""
+	local advStr = (myAdv > 0) and ("  +" .. tostring(myAdv)) or ""
 	return table.concat(parts, " ") .. advStr
 end
 
@@ -2185,10 +2291,10 @@ function FN.renderBoard()
 
 	local function sideLabel(s)
 		local n = (s == "w") and "Trắng" or "Đen"
-		if saveState.Mode == "pvp" then return n .. " (Người chơi)" end
-		if s == saveState.PlayerSide then return n .. " (Bạn)" end
+		if saveState.Mode == "pvp" then return n .. " • Người chơi" end
+		if s == saveState.PlayerSide then return n .. " • Bạn" end
 		local dName = (saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ"))
-		return n .. " (Máy • " .. dName .. ")"
+		return n .. " • Máy " .. dName
 	end
 
 	UI.topCard.Name.Text = sideLabel(topSide)
@@ -2235,20 +2341,103 @@ function FN.renderBoard()
 		end
 	end
 
-	-- Cap nhat lich su nuoc di
+	-- Cap nhat bang lich su nuoc di de nhin (3 cot # | TRANG | DEN)
 	if UI.histCount then UI.histCount.Text = tostring(#G.notations) .. " nước" end
-	if #G.notations == 0 then
-		UI.histLbl.Text = "Chưa có nước đi nào."
-	else
-		local rows = {}
-		for i = 1, #G.notations, 2 do
-			local num = math.floor((i + 1) / 2)
-			local wMv = G.notations[i] or ""
-			local bMv = G.notations[i + 1] or ""
-			table.insert(rows, string.format("%d. %-8s %s", num, wMv, bMv))
+	if UI.histScroll then
+		for _, ch in ipairs(UI.histScroll:GetChildren()) do
+			if ch:IsA("Frame") or ch:IsA("TextLabel") then ch:Destroy() end
 		end
-		UI.histLbl.Text = table.concat(rows, "\n")
+		if #G.notations == 0 then
+			local emp = Instance.new("TextLabel")
+			emp.Size = UDim2.new(1, -4, 0, 28)
+			emp.BackgroundTransparency = 1
+			emp.Text = "Chưa có nước đi nào"
+			emp.TextColor3 = THEME.TextMuted
+			emp.Font = THEME.FontBody
+			emp.TextSize = 11
+			emp.ZIndex = 8
+			emp.Parent = UI.histScroll
+		else
+			local totalTurns = math.ceil(#G.notations / 2)
+			for tIdx = 1, totalTurns do
+				local wMv = G.notations[(tIdx - 1) * 2 + 1] or ""
+				local bMv = G.notations[(tIdx - 1) * 2 + 2] or ""
+				local isLast = (tIdx == totalTurns)
+				local row = Instance.new("Frame")
+				row.Size = UDim2.new(1, -6, 0, 20)
+				row.LayoutOrder = tIdx
+				row.BackgroundColor3 = isLast and Color3.fromRGB(32, 40, 76) or ((tIdx % 2 == 0) and Color3.fromRGB(18, 22, 44) or Color3.fromRGB(14, 18, 36))
+				row.BorderSizePixel = 0
+				row.ZIndex = 8
+				row.Parent = UI.histScroll
+				addCorner(row, 4)
+
+				local cNum = Instance.new("TextLabel")
+				cNum.Size = UDim2.fromOffset(24, 20)
+				cNum.Position = UDim2.fromOffset(2, 0)
+				cNum.BackgroundTransparency = 1
+				cNum.Text = tostring(tIdx) .. "."
+				cNum.TextColor3 = isLast and THEME.TextGold or THEME.TextMuted
+				cNum.Font = THEME.FontHead
+				cNum.TextSize = 10
+				cNum.ZIndex = 9
+				cNum.Parent = row
+
+				local cW = Instance.new("TextLabel")
+				cW.Size = UDim2.fromOffset(74, 20)
+				cW.Position = UDim2.fromOffset(30, 0)
+				cW.BackgroundTransparency = 1
+				cW.Text = wMv
+				cW.TextColor3 = Color3.fromRGB(252, 246, 224)
+				cW.Font = THEME.FontHead
+				cW.TextSize = 11
+				cW.TextXAlignment = Enum.TextXAlignment.Left
+				cW.ZIndex = 9
+				cW.Parent = row
+
+				local cB = Instance.new("TextLabel")
+				cB.Size = UDim2.fromOffset(74, 20)
+				cB.Position = UDim2.fromOffset(108, 0)
+				cB.BackgroundTransparency = 1
+				cB.Text = bMv
+				cB.TextColor3 = Color3.fromRGB(132, 214, 255)
+				cB.Font = THEME.FontHead
+				cB.TextSize = 11
+				cB.TextXAlignment = Enum.TextXAlignment.Left
+				cB.ZIndex = 9
+				cB.Parent = row
+			end
+			UI.histScroll.CanvasPosition = Vector2.new(0, math.max(0, totalTurns * 22 - 80))
+		end
 	end
+
+	-- Cap nhat khung QUAN DA MAT cua ca 2 doi (ve icon quan co 3D mini)
+	local function renderLostGroup(grp, list)
+		if not grp then return end
+		for _, ch in ipairs(grp.Icons:GetChildren()) do ch:Destroy() end
+		grp.Count.Text = tostring(#list) .. " quân"
+		grp.Empty.Visible = (#list == 0)
+		if #list == 0 then return end
+		local rankOrd = { Q = 1, R = 2, B = 3, N = 4, P = 5 }
+		local sorted = {}
+		for _, pc in ipairs(list) do table.insert(sorted, pc) end
+		table.sort(sorted, function(a, b2)
+			return (rankOrd[string.sub(a, 2, 2)] or 9) < (rankOrd[string.sub(b2, 2, 2)] or 9)
+		end)
+		for idx, pc in ipairs(sorted) do
+			local rowI = math.floor((idx - 1) / 8)
+			local colI = (idx - 1) % 8
+			local cell = Instance.new("Frame")
+			cell.Size = UDim2.fromOffset(18, 18)
+			cell.Position = UDim2.fromOffset(colI * 19, rowI * 19)
+			cell.BackgroundTransparency = 1
+			cell.ZIndex = 9
+			cell.Parent = grp.Icons
+			FN.buildPieceVisual(cell, pc, 18, 10)
+		end
+	end
+	renderLostGroup(UI.lostBlack, G.capturedW)
+	renderLostGroup(UI.lostWhite, G.capturedB)
 end
 
 function FN.buildNotation(piece, mv, captured, isCheck, isMate)
@@ -2570,7 +2759,7 @@ local exitMsg = Instance.new("TextLabel")
 exitMsg.Size = UDim2.new(1, -24, 0, 56)
 exitMsg.Position = UDim2.fromOffset(12, 14)
 exitMsg.BackgroundTransparency = 1
-exitMsg.Text = "Bạn có chắc muốn đóng Cờ Vua 2D?"
+exitMsg.Text = "Bạn có chắc muốn đóng Cờ Vua?"
 exitMsg.TextColor3 = THEME.TextMain
 exitMsg.Font = THEME.FontHead
 exitMsg.TextSize = 14
@@ -2638,7 +2827,7 @@ FN.refreshLobbyStats()
 end)
 
 if not _ok then
-	local errMsg = "[CoVuaPro v1.0 ERROR]: " .. tostring(_err)
+	local errMsg = "[CoVua v1.4 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
