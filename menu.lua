@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA 2D PRO (CHESS) v1.2 - BO CUC UI CHUYEN NGHIEP + QUAN CO 3D STAUNTON + AI ALPHA-BETA
+-- CO VUA 2D PRO (CHESS) v1.3 - AI SIEU KHO (QUIESCENCE + TT + KHAI CUOC) + UI CHUYEN NGHIEP
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -115,7 +115,7 @@ local saveState = {
 	Draws = 0,
 	ThemeIdx = 1,
 	Mode = "ai",       -- "ai" | "pvp"
-	Diff = "normal",   -- "easy" | "normal" | "hard"
+	Diff = "hard",     -- "easy" | "normal" | "hard" | "master"
 	PlayerSide = "w",  -- "w" | "b"
 	TimeLimit = 0,     -- 0 = Khong gioi han, 300 = 5 phut, 600 = 10 phut
 }
@@ -149,7 +149,7 @@ function FN.loadData()
 			if type(tbl.Draws) == "number" then saveState.Draws = math.max(0, math.floor(tbl.Draws)) end
 			if type(tbl.ThemeIdx) == "number" then saveState.ThemeIdx = math.clamp(math.floor(tbl.ThemeIdx), 1, #BOARD_THEMES) end
 			if tbl.Mode == "ai" or tbl.Mode == "pvp" then saveState.Mode = tbl.Mode end
-			if tbl.Diff == "easy" or tbl.Diff == "normal" or tbl.Diff == "hard" then saveState.Diff = tbl.Diff end
+			if tbl.Diff == "easy" or tbl.Diff == "normal" or tbl.Diff == "hard" or tbl.Diff == "master" then saveState.Diff = tbl.Diff end
 			if tbl.PlayerSide == "w" or tbl.PlayerSide == "b" then saveState.PlayerSide = tbl.PlayerSide end
 			if type(tbl.TimeLimit) == "number" then saveState.TimeLimit = tbl.TimeLimit end
 		end
@@ -815,89 +815,400 @@ function FN.isInsufficientMaterial(b)
 end
 
 -- ============================================================
--- AI MINIMAX + ALPHA-BETA PRUNING (3 CAP DO)
+-- AI CHUYEN NGHIEP v1.3: NEGAMAX ALPHA-BETA + QUIESCENCE + TRANSPOSITION TABLE + KHAI CUOC
 -- ============================================================
+local PST_KING_END = {
+	{-50,-40,-30,-20,-20,-30,-40,-50},
+	{-30,-20,-10,  0,  0,-10,-20,-30},
+	{-30,-10, 20, 30, 30, 20,-10,-30},
+	{-30,-10, 30, 40, 40, 30,-10,-30},
+	{-30,-10, 30, 40, 40, 30,-10,-30},
+	{-30,-10, 20, 30, 30, 20,-10,-30},
+	{-30,-30,  0,  0,  0,  0,-30,-30},
+	{-50,-30,-30,-30,-30,-30,-30,-50},
+}
+
+-- Sach khai cuoc chuan Dai Kien Tuong (theo chuoi lich su ky hieu dai so)
+local OPENING_BOOK = {
+	[""] = { {7,5,5,5}, {7,4,5,4}, {8,7,6,6}, {7,3,5,3} },
+	["e4"] = { {2,3,4,3}, {2,5,4,5}, {2,5,3,5}, {2,3,3,3} },
+	["d4"] = { {1,7,3,6}, {2,4,4,4}, {2,5,3,5} },
+	["Nf3"] = { {2,4,4,4}, {1,7,3,6}, {2,3,4,3} },
+	["c4"] = { {2,5,4,5}, {1,7,3,6}, {2,3,4,3} },
+	["e4 e5"] = { {8,7,6,6}, {8,6,5,3}, {7,4,5,4} },
+	["e4 e5 Nf3"] = { {1,2,3,3}, {1,7,3,6} },
+	["e4 e5 Nf3 Nc6"] = { {8,6,4,2}, {8,6,5,3}, {7,4,5,4} },
+	["e4 e5 Nf3 Nc6 Bb5"] = { {2,1,3,1}, {1,7,3,6} },
+	["e4 e5 Nf3 Nc6 Bc4"] = { {1,6,4,3}, {1,7,3,6} },
+	["e4 c5"] = { {8,7,6,6}, {8,2,6,3}, {7,3,6,3} },
+	["e4 c5 Nf3"] = { {2,4,3,4}, {1,2,3,3}, {2,5,3,5} },
+	["e4 e6"] = { {7,4,5,4} },
+	["e4 e6 d4"] = { {2,4,4,4} },
+	["e4 c6"] = { {7,4,5,4} },
+	["e4 c6 d4"] = { {2,4,4,4} },
+	["d4 d5"] = { {7,3,5,3}, {8,7,6,6}, {8,3,5,6} },
+	["d4 d5 c4"] = { {2,5,3,5}, {2,3,3,3} },
+	["d4 Nf6"] = { {7,3,5,3}, {8,7,6,6}, {8,3,5,6} },
+	["d4 Nf6 c4"] = { {2,5,3,5}, {2,7,3,7} },
+}
+
+local aiSearch = {
+	nodes = 0,
+	deadline = 0,
+	aborted = false,
+	tt = {},
+	ttCount = 0,
+	killers = {},
+}
+
+function FN.boardKey(b, side, castling)
+	local t = { side, castling.wK and "1" or "0", castling.wQ and "1" or "0", castling.bK and "1" or "0", castling.bQ and "1" or "0" }
+	local idx = 6
+	for r = 1, 8 do
+		for c = 1, 8 do
+			t[idx] = b[r][c] or "."
+			idx += 1
+		end
+	end
+	return table.concat(t)
+end
+
+function FN.moveKey(mv)
+	return mv.fr * 1000 + mv.fc * 100 + mv.tr * 10 + mv.tc
+end
+
 function FN.evaluateBoard(b)
 	local score = 0
+	local nonPawnMat = 0
+	local wBishops, bBishops = 0, 0
+	local wPawnFiles = { 0, 0, 0, 0, 0, 0, 0, 0 }
+	local bPawnFiles = { 0, 0, 0, 0, 0, 0, 0, 0 }
+	local wPawns, bPawns = {}, {}
+	local wKingR, wKingC, bKingR, bKingC = 8, 5, 1, 5
+
 	for r = 1, 8 do
 		for c = 1, 8 do
 			local p = b[r][c]
 			if p then
 				local side = string.sub(p, 1, 1)
 				local kind = string.sub(p, 2, 2)
-				local pstR = (side == "w") and r or (9 - r)
-				local val = (PIECE_VAL[kind] or 0) + (PST[kind] and PST[kind][pstR][c] or 0)
-				if side == "w" then score += val else score -= val end
+				local val = PIECE_VAL[kind] or 0
+				if kind ~= "P" and kind ~= "K" then nonPawnMat += val end
+				if kind == "B" then
+					if side == "w" then wBishops += 1 else bBishops += 1 end
+				elseif kind == "P" then
+					if side == "w" then
+						wPawnFiles[c] += 1
+						table.insert(wPawns, { r, c })
+					else
+						bPawnFiles[c] += 1
+						table.insert(bPawns, { r, c })
+					end
+				elseif kind == "K" then
+					if side == "w" then wKingR, wKingC = r, c else bKingR, bKingC = r, c end
+				end
+				if kind ~= "K" then
+					local pstR = (side == "w") and r or (9 - r)
+					local pv = val + (PST[kind] and PST[kind][pstR][c] or 0)
+					if side == "w" then score += pv else score -= pv end
+				end
 			end
 		end
 	end
+
+	-- Vua: trung cuoc an toan (che chan tot) vs tan cuoc tien trung tam
+	local isEndgame = (nonPawnMat <= 2600)
+	local kTbl = isEndgame and PST_KING_END or PST.K
+	score += kTbl[wKingR][wKingC]
+	score -= kTbl[9 - bKingR][bKingC]
+
+	-- Cap Tuong (+35)
+	if wBishops >= 2 then score += 35 end
+	if bBishops >= 2 then score -= 35 end
+
+	-- Cau truc Tot: tot chong, tot co lap, tot thong
+	local passedBonus = { 0, 110, 72, 46, 26, 14, 6, 0 }
+	for _, wp in ipairs(wPawns) do
+		local r, c = wp[1], wp[2]
+		if wPawnFiles[c] > 1 then score -= 14 end
+		local leftOk = (c > 1 and wPawnFiles[c - 1] > 0)
+		local rightOk = (c < 8 and wPawnFiles[c + 1] > 0)
+		if not leftOk and not rightOk then score -= 12 end
+		local blocked = false
+		for _, bp in ipairs(bPawns) do
+			if bp[1] < r and math.abs(bp[2] - c) <= 1 then blocked = true; break end
+		end
+		if not blocked then score += passedBonus[r] end
+	end
+	for _, bp in ipairs(bPawns) do
+		local r, c = bp[1], bp[2]
+		if bPawnFiles[c] > 1 then score += 14 end
+		local leftOk = (c > 1 and bPawnFiles[c - 1] > 0)
+		local rightOk = (c < 8 and bPawnFiles[c + 1] > 0)
+		if not leftOk and not rightOk then score += 12 end
+		local blocked = false
+		for _, wp in ipairs(wPawns) do
+			if wp[1] > r and math.abs(wp[2] - c) <= 1 then blocked = true; break end
+		end
+		if not blocked then score -= passedBonus[9 - r] end
+	end
+
+	-- Xe tren cot mo / nua mo & hang 7; la chan tot bao ve Vua
+	for r = 1, 8 do
+		for c = 1, 8 do
+			local p = b[r][c]
+			if p then
+				local side = string.sub(p, 1, 1)
+				local kind = string.sub(p, 2, 2)
+				if kind == "R" then
+					if side == "w" then
+						if wPawnFiles[c] == 0 then score += (bPawnFiles[c] == 0) and 24 or 12 end
+						if r == 2 then score += 26 end
+					else
+						if bPawnFiles[c] == 0 then score -= (wPawnFiles[c] == 0) and 24 or 12 end
+						if r == 7 then score -= 26 end
+					end
+				end
+			end
+		end
+	end
+
+	if not isEndgame then
+		-- La chan tot truoc Vua da nhap thanh
+		if wKingR == 8 and (wKingC >= 6 or wKingC <= 3) then
+			for dc = -1, 1 do
+				local sc = wKingC + dc
+				if sc >= 1 and sc <= 8 then
+					if b[7][sc] == "wP" then score += 14 elseif b[6][sc] == "wP" then score += 7 end
+				end
+			end
+		end
+		if bKingR == 1 and (bKingC >= 6 or bKingC <= 3) then
+			for dc = -1, 1 do
+				local sc = bKingC + dc
+				if sc >= 1 and sc <= 8 then
+					if b[2][sc] == "bP" then score -= 14 elseif b[3][sc] == "bP" then score -= 7 end
+				end
+			end
+		end
+	end
+
 	return score
 end
 
-function FN.orderMoves(b, moves)
+function FN.scoreMove(b, mv, pvKey, killerKey)
+	local mk = FN.moveKey(mv)
+	if pvKey and mk == pvKey then return 100000 end
+	local s = 0
+	local target = b[mv.tr][mv.tc]
+	local attacker = b[mv.fr][mv.fc]
+	if target then
+		local tv = PIECE_VAL[string.sub(target, 2, 2)] or 100
+		local av = attacker and (PIECE_VAL[string.sub(attacker, 2, 2)] or 100) or 100
+		-- MVV-LVA: uu tien lay quan nho an quan lon
+		s += 10000 + tv * 10 - av
+	elseif mv.isEp then
+		s += 10900
+	end
+	if mv.promo then s += 9500 end
+	if mv.castle then s += 650 end
+	if killerKey and mk == killerKey then s += 5000 end
+	if (mv.tr == 4 or mv.tr == 5) and (mv.tc == 4 or mv.tc == 5) then s += 45 end
+	return s
+end
+
+function FN.orderMoves(b, moves, pvKey, killerKey)
+	local scores = {}
+	for i, mv in ipairs(moves) do
+		scores[mv] = FN.scoreMove(b, mv, pvKey, killerKey)
+	end
 	table.sort(moves, function(a, cMv)
-		local va = b[a.tr][a.tc] and (PIECE_VAL[string.sub(b[a.tr][a.tc], 2, 2)] or 0) or 0
-		local vb = b[cMv.tr][cMv.tc] and (PIECE_VAL[string.sub(b[cMv.tr][cMv.tc], 2, 2)] or 0) or 0
-		if a.promo then va += 800 end
-		if cMv.promo then vb += 800 end
-		return va > vb
+		return (scores[a] or 0) > (scores[cMv] or 0)
 	end)
 end
 
-function FN.minimax(b, castling, ep, depth, alpha, beta, maximizing)
-	local side = maximizing and "w" or "b"
+-- Quiescence Search: tinh tiep cac nuoc an quan & phong cap de tranh mat quan oan (Horizon Effect)
+function FN.quiesce(b, castling, ep, side, alpha, beta, qDepth)
+	aiSearch.nodes += 1
+	if aiSearch.nodes % 350 == 0 then
+		if os.clock() >= aiSearch.deadline then
+			aiSearch.aborted = true
+			return alpha
+		end
+		task.wait()
+	end
+
+	local rawEval = FN.evaluateBoard(b)
+	local standPat = (side == "w") and rawEval or -rawEval
+	if standPat >= beta then return beta end
+	if standPat > alpha then alpha = standPat end
+	if qDepth <= 0 then return alpha end
+
+	local allMoves = FN.genAllLegalMoves(b, castling, ep, side)
+	local tactical = {}
+	for _, mv in ipairs(allMoves) do
+		if b[mv.tr][mv.tc] or mv.isEp or mv.promo then
+			table.insert(tactical, mv)
+		end
+	end
+	if #tactical == 0 then return alpha end
+
+	FN.orderMoves(b, tactical, nil, nil)
+	local nextSide = opp(side)
+	for _, mv in ipairs(tactical) do
+		local target = b[mv.tr][mv.tc]
+		local gain = target and (PIECE_VAL[string.sub(target, 2, 2)] or 100) or 100
+		if mv.promo then gain += 800 end
+		-- Delta pruning: bo qua nuoc an khong du keo diem len alpha
+		if standPat + gain + 180 >= alpha then
+			local nb, nc, nep = FN.applyMoveOnCopy(b, castling, ep, mv)
+			local score = -FN.quiesce(nb, nc, nep, nextSide, -beta, -alpha, qDepth - 1)
+			if aiSearch.aborted then return alpha end
+			if score >= beta then return beta end
+			if score > alpha then alpha = score end
+		end
+	end
+	return alpha
+end
+
+function FN.negamax(b, castling, ep, side, depth, alpha, beta, qDepth, ply)
+	aiSearch.nodes += 1
+	if aiSearch.nodes % 350 == 0 then
+		if os.clock() >= aiSearch.deadline then
+			aiSearch.aborted = true
+			return 0, nil
+		end
+		task.wait()
+	end
+
+	local origAlpha = alpha
+	local bKey = FN.boardKey(b, side, castling)
+	local ttEntry = aiSearch.tt[bKey]
+	local pvKey = nil
+	if ttEntry then
+		pvKey = ttEntry.bestKey
+		if ttEntry.depth >= depth and ply > 0 then
+			if ttEntry.flag == "EXACT" then return ttEntry.score, nil
+			elseif ttEntry.flag == "LOWER" then
+				if ttEntry.score > alpha then alpha = ttEntry.score end
+			elseif ttEntry.flag == "UPPER" then
+				if ttEntry.score < beta then beta = ttEntry.score end
+			end
+			if alpha >= beta then return ttEntry.score, nil end
+		end
+	end
+
 	local moves = FN.genAllLegalMoves(b, castling, ep, side)
 	if #moves == 0 then
 		if FN.isInCheck(b, side) then
-			return maximizing and (-100000 - depth) or (100000 + depth), nil
+			return -100000 + ply, nil
 		end
 		return 0, nil
 	end
-	if depth == 0 then
-		return FN.evaluateBoard(b), nil
+
+	if depth <= 0 then
+		if qDepth > 0 then
+			return FN.quiesce(b, castling, ep, side, alpha, beta, qDepth), nil
+		end
+		local ev = FN.evaluateBoard(b)
+		return (side == "w") and ev or -ev, nil
 	end
-	FN.orderMoves(b, moves)
+
+	FN.orderMoves(b, moves, pvKey, aiSearch.killers[ply])
 	local bestMove = moves[1]
-	if maximizing then
-		local bestVal = -999999
-		for _, mv in ipairs(moves) do
-			local nb, nc, nep = FN.applyMoveOnCopy(b, castling, ep, mv)
-			local v = FN.minimax(nb, nc, nep, depth - 1, alpha, beta, false)
-			if v > bestVal then bestVal = v; bestMove = mv end
-			if v > alpha then alpha = v end
-			if beta <= alpha then break end
+	local bestVal = -999999
+	local nextSide = opp(side)
+
+	for _, mv in ipairs(moves) do
+		local nb, nc, nep = FN.applyMoveOnCopy(b, castling, ep, mv)
+		local score = -FN.negamax(nb, nc, nep, nextSide, depth - 1, -beta, -alpha, qDepth, ply + 1)
+		if aiSearch.aborted then return bestVal, bestMove end
+		if score > bestVal then
+			bestVal = score
+			bestMove = mv
 		end
-		return bestVal, bestMove
-	else
-		local bestVal = 999999
-		for _, mv in ipairs(moves) do
-			local nb, nc, nep = FN.applyMoveOnCopy(b, castling, ep, mv)
-			local v = FN.minimax(nb, nc, nep, depth - 1, alpha, beta, true)
-			if v < bestVal then bestVal = v; bestMove = mv end
-			if v < beta then beta = v end
-			if beta <= alpha then break end
+		if score > alpha then alpha = score end
+		if alpha >= beta then
+			if not b[mv.tr][mv.tc] and not mv.isEp then
+				aiSearch.killers[ply] = FN.moveKey(mv)
+			end
+			break
 		end
-		return bestVal, bestMove
 	end
+
+	-- Luu Transposition Table
+	if aiSearch.ttCount > 14000 then
+		aiSearch.tt = {}
+		aiSearch.ttCount = 0
+	end
+	local flag = "EXACT"
+	if bestVal <= origAlpha then flag = "UPPER"
+	elseif bestVal >= beta then flag = "LOWER" end
+	if not aiSearch.tt[bKey] then aiSearch.ttCount += 1 end
+	aiSearch.tt[bKey] = { depth = depth, score = bestVal, flag = flag, bestKey = bestMove and FN.moveKey(bestMove) or nil }
+
+	return bestVal, bestMove
 end
 
-function FN.chooseBestMove(b, castling, ep, side, diff)
+function FN.chooseBestMove(b, castling, ep, side, diff, notations)
 	local moves = FN.genAllLegalMoves(b, castling, ep, side)
 	if #moves == 0 then return nil end
-	if diff == "easy" then
-		-- 45% uu tien an quan, con lai di ngau nhien nhe nhang
-		local caps = {}
-		for _, mv in ipairs(moves) do
-			if b[mv.tr][mv.tc] or mv.isEp or mv.promo then table.insert(caps, mv) end
+	if #moves == 1 then return moves[1] end
+
+	-- 1. Sach khai cuoc chuan cho muc Binh Thuong tro len
+	if diff ~= "easy" and notations and #notations <= 6 then
+		local histKey = table.concat(notations, " ")
+		local bookList = OPENING_BOOK[histKey]
+		if bookList and #bookList > 0 then
+			local pick = bookList[math.random(1, #bookList)]
+			for _, mv in ipairs(moves) do
+				if mv.fr == pick[1] and mv.fc == pick[2] and mv.tr == pick[3] and mv.tc == pick[4] then
+					return mv
+				end
+			end
 		end
-		if #caps > 0 and math.random(1, 100) <= 55 then
-			return caps[math.random(1, #caps)]
-		end
-		return moves[math.random(1, #moves)]
 	end
-	local depth = (diff == "hard") and 3 or 2
-	local _, best = FN.minimax(b, castling, ep, depth, -999999, 999999, side == "w")
-	return best or moves[1]
+
+	-- 2. Cau hinh do sau + Quiescence + ngan sach thoi gian theo cap do
+	local maxDepth, qDepth, budget = 3, 3, 0.55
+	if diff == "easy" then
+		maxDepth, qDepth, budget = 2, 1, 0.25
+	elseif diff == "normal" then
+		maxDepth, qDepth, budget = 3, 3, 0.65
+	elseif diff == "hard" then
+		maxDepth, qDepth, budget = 4, 5, 1.45
+	elseif diff == "master" then
+		maxDepth, qDepth, budget = 5, 6, 2.65
+	end
+
+	aiSearch.nodes = 0
+	aiSearch.deadline = os.clock() + budget
+	aiSearch.aborted = false
+	aiSearch.killers = {}
+
+	-- Iterative Deepening: tang dan do sau 1 -> maxDepth, luon giu nuoc di tot nhat
+	local bestMove = moves[1]
+	local lastVal = 0
+	for d = 1, maxDepth do
+		aiSearch.aborted = false
+		local val, mv = FN.negamax(b, castling, ep, side, d, -999999, 999999, qDepth, 0)
+		if not aiSearch.aborted and mv then
+			bestMove = mv
+			lastVal = val
+			-- Neu da thay chieu bi bat buoc thi di ngay
+			if math.abs(val) > 90000 then break end
+		else
+			break
+		end
+	end
+
+	-- Cap do De: 18% co hoi chon nuoc dung thu 2 de nguoi moi van co cua thang
+	if diff == "easy" and #moves >= 2 and math.abs(lastVal) < 90000 and math.random(1, 100) <= 18 then
+		FN.orderMoves(b, moves, FN.moveKey(bestMove), nil)
+		return moves[2]
+	end
+
+	return bestMove
 end
 
 -- ============================================================
@@ -1265,7 +1576,7 @@ function FN.refreshLobbyPreview()
 		end
 	end
 	if UI.lobbySummary then
-		local modeStr = (saveState.Mode == "pvp") and "2 Người Chơi (Chung Máy)" or ("Đấu AI • " .. ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ")))
+		local modeStr = (saveState.Mode == "pvp") and "2 Người Chơi (Chung Máy)" or ("Đấu AI • " .. ((saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ"))))
 		local sideStr = (saveState.Mode == "pvp") and "Trắng đi trước" or ((saveState.PlayerSide == "w") and "Cầm Quân Trắng" or "Cầm Quân Đen")
 		local timeStr = (saveState.TimeLimit <= 0) and "Không hẹn giờ" or (tostring(math.floor(saveState.TimeLimit / 60)) .. " Phút / bên")
 		UI.lobbySummary.Text = string.format("• %s\n• %s  |  %s\n• Bàn cờ: %s", modeStr, sideStr, timeStr, th.Name)
@@ -1332,9 +1643,10 @@ makeOptRow(12, "CHẾ ĐỘ CHƠI", {
 }, function() return saveState.Mode end, function(v) saveState.Mode = v end)
 
 makeOptRow(86, "ĐỘ KHÓ MÁY (AI)", {
-	{ Val = "easy",   Label = "Dễ",            C1 = Color3.fromRGB(58, 194, 92),  C2 = Color3.fromRGB(26, 132, 54) },
-	{ Val = "normal", Label = "Bình Thường",   C1 = Color3.fromRGB(54, 152, 224), C2 = Color3.fromRGB(28, 88, 168) },
-	{ Val = "hard",   Label = "Khó (Cao Thủ)", C1 = Color3.fromRGB(224, 92, 52),  C2 = Color3.fromRGB(154, 38, 28) },
+	{ Val = "easy",   Label = "Dễ",          C1 = Color3.fromRGB(58, 194, 92),  C2 = Color3.fromRGB(26, 132, 54) },
+	{ Val = "normal", Label = "Bình Thường", C1 = Color3.fromRGB(54, 152, 224), C2 = Color3.fromRGB(28, 88, 168) },
+	{ Val = "hard",   Label = "Khó",         C1 = Color3.fromRGB(228, 112, 46), C2 = Color3.fromRGB(164, 52, 24) },
+	{ Val = "master", Label = "Siêu Khó",    C1 = Color3.fromRGB(214, 46, 78),  C2 = Color3.fromRGB(128, 18, 44) },
 }, function() return saveState.Diff end, function(v) saveState.Diff = v end)
 
 makeOptRow(160, "CHỌN PHE QUÂN (ĐẤU AI)", {
@@ -1875,7 +2187,7 @@ function FN.renderBoard()
 		local n = (s == "w") and "Trắng" or "Đen"
 		if saveState.Mode == "pvp" then return n .. " (Người chơi)" end
 		if s == saveState.PlayerSide then return n .. " (Bạn)" end
-		local dName = (saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ")
+		local dName = (saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ"))
 		return n .. " (Máy • " .. dName .. ")"
 	end
 
@@ -1977,10 +2289,12 @@ function FN.triggerAiTurn()
 	local snapEp = G.ep and { r = G.ep.r, c = G.ep.c } or nil
 	local aiSide = G.turn
 	local diff = saveState.Diff
+	local snapNot = {}
+	for _, nt in ipairs(G.notations) do table.insert(snapNot, nt) end
 	task.spawn(function()
-		task.wait(0.28)
+		task.wait(0.18)
 		if G.over or not G.active or G.turn ~= aiSide then G.aiThinking = false return end
-		local best = FN.chooseBestMove(snapBoard, snapCast, snapEp, aiSide, diff)
+		local best = FN.chooseBestMove(snapBoard, snapCast, snapEp, aiSide, diff, snapNot)
 		G.aiThinking = false
 		if best and G.active and not G.over and G.turn == aiSide then
 			best.needsChoice = false
@@ -2182,13 +2496,25 @@ undoBtn.MouseButton1Click:Connect(FN.undoMove)
 
 hintBtn.MouseButton1Click:Connect(function()
 	if G.over or G.aiThinking then return end
-	local best = FN.chooseBestMove(G.board, G.castling, G.ep, G.turn, "normal")
-	if best then
-		G.hintMove = best
-		local pName = PIECE_NAME_VI[string.sub(G.board[best.fr][best.fc], 2, 2)] or "Quân"
-		FN.showToast("Gợi ý: Đi " .. pName .. " từ " .. FILES[best.fc] .. tostring(9 - best.fr) .. " → " .. FILES[best.tc] .. tostring(9 - best.tr), THEME.TextCyan, 2.5)
-		FN.renderBoard()
-	end
+	G.aiThinking = true
+	FN.showToast("Đang phân tích nước đi tối ưu...", THEME.TextPurple, 1.4)
+	local sb = FN.cloneBoard(G.board)
+	local sc = { wK = G.castling.wK, wQ = G.castling.wQ, bK = G.castling.bK, bQ = G.castling.bQ }
+	local sep = G.ep and { r = G.ep.r, c = G.ep.c } or nil
+	local turnSide = G.turn
+	local snot = {}
+	for _, nt in ipairs(G.notations) do table.insert(snot, nt) end
+	task.spawn(function()
+		local best = FN.chooseBestMove(sb, sc, sep, turnSide, "normal", snot)
+		G.aiThinking = false
+		if best and G.active and not G.over and G.turn == turnSide then
+			G.hintMove = best
+			local pCode = G.board[best.fr][best.fc]
+			local pName = pCode and PIECE_NAME_VI[string.sub(pCode, 2, 2)] or "Quân"
+			FN.showToast("Gợi ý: Đi " .. pName .. " từ " .. FILES[best.fc] .. tostring(9 - best.fr) .. " → " .. FILES[best.tc] .. tostring(9 - best.tr), THEME.TextCyan, 2.6)
+			FN.renderBoard()
+		end
+	end)
 end)
 
 flipBtn.MouseButton1Click:Connect(function()
