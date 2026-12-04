@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA v1.6 - 5 CAP DO KHO (DE / BINH THUONG / KHO 5-10% / SIEU KHO 0.1-0.5% / DIA NGUC 0%)
+-- CO VUA v1.7 - DO HOA BAN CO 3D SANG TRONG + NUT BAM ICON 3D + 5 CAP DO KHO
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -33,10 +33,10 @@ local THEME = {
 }
 
 local BOARD_THEMES = {
-	{ Id = "wood",   Name = "Gỗ Cổ Điển",   Light = Color3.fromRGB(236, 212, 174), Dark = Color3.fromRGB(168, 114, 72),  Border = Color3.fromRGB(92, 56, 32),  LastL = Color3.fromRGB(238, 224, 118), LastD = Color3.fromRGB(194, 166, 66) },
-	{ Id = "green",  Name = "Giải Đấu",     Light = Color3.fromRGB(234, 236, 208), Dark = Color3.fromRGB(114, 152, 86),  Border = Color3.fromRGB(58, 86, 46),  LastL = Color3.fromRGB(242, 234, 118), LastD = Color3.fromRGB(184, 198, 72) },
-	{ Id = "marble", Name = "Cẩm Thạch",    Light = Color3.fromRGB(224, 230, 238), Dark = Color3.fromRGB(118, 136, 164), Border = Color3.fromRGB(56, 68, 94),  LastL = Color3.fromRGB(186, 224, 246), LastD = Color3.fromRGB(116, 174, 212) },
-	{ Id = "royal",  Name = "Hoàng Gia",    Light = Color3.fromRGB(218, 208, 236), Dark = Color3.fromRGB(112, 82, 158),  Border = Color3.fromRGB(64, 42, 108), LastL = Color3.fromRGB(228, 198, 138), LastD = Color3.fromRGB(168, 132, 96) },
+	{ Id = "wood",   Name = "Gỗ Cổ Điển", Light = Color3.fromRGB(242, 218, 180), Dark = Color3.fromRGB(172, 116, 72),  Border = Color3.fromRGB(88, 52, 28),  BorderTop = Color3.fromRGB(122, 74, 40),  BorderBot = Color3.fromRGB(54, 30, 16),  LastL = Color3.fromRGB(246, 230, 122), LastD = Color3.fromRGB(204, 174, 68) },
+	{ Id = "green",  Name = "Giải Đấu",   Light = Color3.fromRGB(238, 240, 212), Dark = Color3.fromRGB(112, 154, 86),  Border = Color3.fromRGB(52, 82, 42),  BorderTop = Color3.fromRGB(76, 112, 58),  BorderBot = Color3.fromRGB(32, 52, 26),  LastL = Color3.fromRGB(246, 236, 122), LastD = Color3.fromRGB(186, 202, 74) },
+	{ Id = "marble", Name = "Cẩm Thạch",  Light = Color3.fromRGB(232, 238, 246), Dark = Color3.fromRGB(116, 138, 168), Border = Color3.fromRGB(52, 66, 94),  BorderTop = Color3.fromRGB(78, 96, 132),  BorderBot = Color3.fromRGB(32, 42, 64),  LastL = Color3.fromRGB(190, 228, 250), LastD = Color3.fromRGB(118, 178, 218) },
+	{ Id = "royal",  Name = "Hoàng Gia",  Light = Color3.fromRGB(228, 218, 246), Dark = Color3.fromRGB(114, 82, 164),  Border = Color3.fromRGB(62, 40, 106), BorderTop = Color3.fromRGB(92, 60, 146),  BorderBot = Color3.fromRGB(38, 22, 70),  LastL = Color3.fromRGB(236, 206, 142), LastD = Color3.fromRGB(174, 136, 98) },
 }
 
 local PIECE_VAL = { P = 100, N = 320, B = 330, R = 500, Q = 900, K = 20000 }
@@ -213,59 +213,145 @@ local function lightenCol(col, amt)
 	return Color3.new(math.clamp(col.R + (1 - col.R) * amt, 0, 1), math.clamp(col.G + (1 - col.G) * amt, 0, 1), math.clamp(col.B + (1 - col.B) * amt, 0, 1))
 end
 
+local BTN_IMG_B64 = {
+	undo = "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",
+	hint = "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",
+	flip = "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",
+	theme = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEr0lEQVR42u1YvW8cRRT/vZk9X+Lj7ESIKCFtsERFcalSxaGlD11Ekw7yFziOJco0RMpHA0gUlAgQSDTo6OICSxAESCgQjFGwUOL4bF+8t7PzfhS7R84ot58XGYSfNJrR7c2895v3PcABHdAB/adJ8v5A0uyrgCL6/9UAyUMA5vZZxp9EJBz3MRhnNqnq5pT4NvkNFMk3uUnQKC8jeAXAnRGZ8gEMabPfN+3DrSEoQQX5vfcUESb7c+2dySR/89p83M/0wUwAWw+3bOtki0MAAmEJ06QIZKphBcWRCwBEscJAQIBbD7dsZQB7/URQVBCSCKxIOIiiW++9+2l/e2cAI0aIsRcg1hqqDjqnOy+dO3v2TBQrjTG5/IIC9rhnLgZAKAKJYx9fevOt26rxdsor6xQDYHthcUlfnT97hgRJiKsNYMw6b48CmGo2o6tXr338/kcfPjrUbBrb7489on3iVLDx2/rg/PnXZwG8IcYoE1BVokCSvFZX73fCiAwjcnegHK7zxu6AGisZRtwgOZM6aCZPGyR3+WCjd4Ekw4gujMi7q/c7WQk1E6FLb7POWFvrBQDk8uXLJvWhp44by8sNABIOBhYj+/PIFPEBpqexwpiZmSUAXrlyJRPr3HYnXRvu4esm6AMo4QOsuLcs38JRqMypoxqokY0nBGB0Ic9eAzpRDbiRm2C525uUBlxdJx69SpJQBfMGOZwVACStg4Tk2NFuJ9+9H9EzJ2BCOixsAFgrMFKkCYI0GoDSmMjBpUVanjgOAH5ZexATgE7CB9yIOkWAcDeKCDoSki2PsBEAzktfA31+c5MBZoFeL0MQAxsrvOz22lrC9ApFIVXVmZYxN6/f+uLmjWvL1tqWc25sq2cMBAp/7Pjxw598/uWybWPK9YF2I9NUBRZE0G7uhAQpwQTDqCEEsI1gbfXez98BmAbgcypYVZG2NeaItWiqJlrM52fgfXEVSFZH9uPd+51jx098DSButxA8eLh74eQLrQ+sDeB9nNWYpA6v7Y0+frUWR+O4eCAWedI8/bn+x+mXT724Mq4jK1xKEEBveycgKdev325kRZSFhQVDUr5f6zUSf4EM5yJjNAzXCqP/3GytSeqWuU5mXTOse9pJHfRMKT+Mcm+GLJ1Z+WRUehGoVcw5wGtiul4B78ty78HrLEQBr5rbEzyt6HJ184D3yd3H3sKVRdAD4ucUIgbelwUghSBkA3AOLg1pzgO+gh3FXgExcJ4oLP+oBur2A16T8OEV0JIIegCmlRBlck4FALV8wDnA+wRA7AGnMN1uNwC+Crrd7th9Kysr0u12ORUY65WAZ3JOFQ3UMiEAsRLCRAOx8zvz8/MxgLjg48DGD78PCGFyTiUAtaKQg/cESROGiuah6XPf3HssoDZEjB+fSSExwTurYUvIJukra6CeCQFwid2b7Z0Q0+0jF4NALhYJ6M00iz/u74IuTsuWMnmNk9AAoMo0qAn6/b6W680EEFiBgGClRObqaiBOwmhaDaHMQ+0QK2u8T1R7G007KLy9eGm9YeUd7CM5z/VRmYoiHHaRRwG8hv2lzwA8GpGplIpkcXHR7qf0S0tLvuYb2QEd0AH9m+kvj4RO70nyJzMAAAAASUVORK5CYII=",
+	new = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEgklEQVR42u1YT2gcVRj/fW8mWydNNq3USzysGPAQjGhp7MGDCvYgeAulFlF7qOBRyM1L48XiIRe9FGywGgpNS1paCrlIbY61pVjRHKSKHgxVScj+yc5m5r338zCzdZtkdzbJjN3A/uBjl3nvfe/7/773gC666KKLxwnJijFJ55GNRMyusQpJaedbGnAzEFxExGrymFgcBQAqXBKRGZIKAEWEnWp5BwBCwwmuQ2g4sVlodZLwCgCqVRZCw9AY6kAzCDQDY6hDw7BaZaFxbhpQaRcE6cGQq+BqCwHQA6BHW4ir4EoPhtIuHm4GScXIyI3eiX7isc5N4kZvsEFYZliy3eySosn/lKHSZqgbZG6kxrFd4YFNcgC7KoT+pwhqX4G4drdKRIckajoKyyYeUPFB5rC1WygiNjUFSKo2GBoAWA1YaeYBS1Tips6ktGeyAiRFROzyMgteP57Vuqn0jgMYrfFS6ADkf94iIaEFtMYrZZ+99bmbCuQCfhm/icgf8d7cdjtdt0LR5yd7XIw7LvYmFXMLwPcBkQbTSxRGnpdc9gjAaKyuaUwOeHIqyRPSqjETEbNS5bEBDxfKNcBaGCYoHbWjUNzkOwmblNACUCk4/U8ARR9v7+uVmbos2zsHLI5bwGpjNQSOAKoVARuFb8gDlbhe4BiL0AIWFsd3nsQq2pvcQj3nzuqvtTayhUrmlOiBq1cu31OAUo5ytDY0xrYma1lXdj0ZaxPXa22oHOUoQF29cvnejtoMpRQAHJmavjhf9APft2SNrWlVk0tlcqmyjsrRWNJ635JFP/Cnpi/OAzgSy6C2U4UEAD3PG/R9/+ih0cODBw+9PEAb323XsXSUK6Kw9vwLB595/8S7b/k+KBLxJ0HPg3x9bvr6Tz/e/Z0We4zV3FC+AIgS3r3zffHO7VuLnudd8n1/sS7Ldl4lBADz+fxQqVQ6DKA3IRyr77x38sWz574cL5UtHaUEiEIn36/k5IkPJs9/c/aHmE+rQ6qaz+dvlUqlX1sJ326PLgColMLY2JjXbNLw8LCzsLBgPp088+rg00/OVSqwIg/bCtvXB7X45/KbH49/OF+f24zX7Oysb61FkvBbuWQkMqqfmv/4fC3n4rvVirUiEitAu7dPqUDj9ac8udnOCdvOnltp5tiGwgqAqdUgjgcYYyEideVgjEKt9nC9SgghtluM3a1X6YQLjQZCA4SGiOUHSYQmGku7y07/PqA1jHFh7KMKGIMNGnSkAjUAjgFMY9dEQptorOMV0BrQBtDrPKBNJg7I4kqpoY0LbSxUVIRgaaFNNtf61F4lJiaipJy7NrNULFVAKAlCbYJQG0JJsVTB3LWZpca5nQaJ+5YDpz+fvnF/mfx5MaL7y+TpL6ZvADgQz0ntkSvVl2KSKBQKdvbCV87aGld7+/fpv/968OD81Jmbn5366HqhULi9srKSahyl/dwnAJjL5Z4LguANAPXWw8/lct8GQfBLuyfsYw0lABgZGdnv5fOjXj4/OjIysj8jg2WrRMbeztwi0sCfnR42XXSxW/Ev27wPmtA/XzMAAAAASUVORK5CYII=",
+	home = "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",
+	play = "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",
+}
+local btnIconCache = {}
+function FN.getBtnIconAsset(iconKey)
+	if btnIconCache[iconKey] ~= nil then return btnIconCache[iconKey] end
+	local getAsset = (type(getcustomasset) == "function" and getcustomasset) or (type(getsynasset) == "function" and getsynasset) or nil
+	if not getAsset or type(writefile) ~= "function" or not FN.b64Decode then
+		btnIconCache[iconKey] = false
+		return false
+	end
+	local b64 = BTN_IMG_B64[iconKey]
+	if not b64 then btnIconCache[iconKey] = false; return false end
+	local fileName = "CoVuaPro_Icon_v17_" .. iconKey .. ".png"
+	local okW = pcall(function()
+		if type(isfile) ~= "function" or not isfile(fileName) then
+			writefile(fileName, FN.b64Decode(b64))
+		end
+	end)
+	if not okW then btnIconCache[iconKey] = false; return false end
+	local okA, assetId = pcall(getAsset, fileName)
+	if okA and type(assetId) == "string" and #assetId > 0 then
+		btnIconCache[iconKey] = assetId
+		return assetId
+	end
+	btnIconCache[iconKey] = false
+	return false
+end
+
 local function makeArcadeBtn(parent, text, size, pos, c1, c2, radius, opts)
 	opts = opts or {}
-	local depth = opts.Depth or 3
+	local depth = opts.Depth or 4
 	local z = opts.ZIndex or 5
+	local rad = radius or 9
 
 	local btn = Instance.new("TextButton")
 	btn.Size = size
 	if pos then btn.Position = pos end
-	btn.BackgroundColor3 = darkenCol(c2, 0.56)
+	btn.BackgroundColor3 = darkenCol(c2, 0.48)
 	btn.BorderSizePixel = 0
 	btn.Text = ""
 	btn.AutoButtonColor = false
 	btn.ZIndex = z
 	btn.Parent = parent
-	addCorner(btn, radius or 9)
-	local st = addStroke(btn, opts.StrokeCol or THEME.Outline, opts.Stroke or 1.8)
+	addCorner(btn, rad)
+	local st = addStroke(btn, opts.StrokeCol or Color3.fromRGB(14, 16, 28), opts.Stroke or 1.8)
 
 	local face = Instance.new("Frame")
 	face.Size = UDim2.new(1, 0, 1, -depth)
 	face.Position = UDim2.fromOffset(0, 0)
 	face.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	face.BorderSizePixel = 0
+	face.ClipsDescendants = true
 	face.ZIndex = z + 1
 	face.Parent = btn
-	addCorner(face, radius or 9)
-	addGradient(face, lightenCol(c1, 0.12), c2, 90)
+	addCorner(face, rad)
 
+	local grad = Instance.new("UIGradient")
+	grad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, lightenCol(c1, 0.22)),
+		ColorSequenceKeypoint.new(0.45, c1),
+		ColorSequenceKeypoint.new(1, darkenCol(c2, 0.88)),
+	})
+	grad.Rotation = 90
+	grad.Parent = face
+
+	-- Vien sang ben trong mat nut tao cam giac khoi 3D cao cap
+	local innerRim = Instance.new("UIStroke")
+	innerRim.Color = Color3.fromRGB(255, 255, 255)
+	innerRim.Transparency = 0.72
+	innerRim.Thickness = 1.2
+	innerRim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	innerRim.Parent = face
+
+	-- Lop bong guong mem mai nua tren mat nut
 	local shine = Instance.new("Frame")
-	shine.Size = UDim2.new(1, -8, 0.40, 0)
-	shine.Position = UDim2.fromOffset(4, 2)
+	shine.Size = UDim2.new(1, -6, 0.48, 0)
+	shine.Position = UDim2.fromOffset(3, 2)
 	shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	shine.BackgroundTransparency = 0.76
 	shine.BorderSizePixel = 0
 	shine.ZIndex = z + 2
 	shine.Parent = face
-	addCorner(shine, math.max(3, (radius or 9) - 2))
+	addCorner(shine, math.max(3, rad - 2))
+	local shGrad = Instance.new("UIGradient")
+	shGrad.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.62),
+		NumberSequenceKeypoint.new(1, 1.0),
+	})
+	shGrad.Rotation = 90
+	shGrad.Parent = shine
+
+	-- Lop bong chu + chu chinh (ho tro icon 3D ben trai)
+	local iconAsset = opts.Icon and FN.getBtnIconAsset(opts.Icon) or false
+	local iconSz = opts.IconSize or 16
+	local txtOffX = iconAsset and math.floor(iconSz * 0.62) or 0
+
+	if iconAsset then
+		local ic = Instance.new("ImageLabel")
+		ic.Size = UDim2.fromOffset(iconSz, iconSz)
+		ic.Position = UDim2.new(0, opts.IconPad or 12, 0.5, -math.floor(iconSz / 2))
+		ic.BackgroundTransparency = 1
+		ic.Image = iconAsset
+		ic.ScaleType = Enum.ScaleType.Fit
+		ic.ZIndex = z + 4
+		ic.Parent = face
+	end
+
+	local shadLbl = Instance.new("TextLabel")
+	shadLbl.Size = UDim2.new(1, -txtOffX, 1, 0)
+	shadLbl.Position = UDim2.fromOffset(txtOffX, 1)
+	shadLbl.BackgroundTransparency = 1
+	shadLbl.Text = text
+	shadLbl.TextColor3 = Color3.fromRGB(6, 8, 16)
+	shadLbl.TextTransparency = 0.25
+	shadLbl.Font = opts.Font or THEME.FontHead
+	shadLbl.TextSize = opts.TextSize or 12
+	shadLbl.ZIndex = z + 3
+	shadLbl.Parent = face
 
 	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.fromScale(1, 1)
+	lbl.Size = UDim2.new(1, -txtOffX, 1, 0)
+	lbl.Position = UDim2.fromOffset(txtOffX, 0)
 	lbl.BackgroundTransparency = 1
 	lbl.Text = text
 	lbl.TextColor3 = opts.TextColor or Color3.fromRGB(255, 255, 255)
 	lbl.Font = opts.Font or THEME.FontHead
 	lbl.TextSize = opts.TextSize or 12
-	lbl.ZIndex = z + 3
+	lbl.ZIndex = z + 4
 	lbl.Parent = face
-	local ts = Instance.new("UIStroke")
-	ts.Color = THEME.Outline
-	ts.Thickness = 1.4
-	ts.Parent = lbl
 
+	btn.MouseEnter:Connect(function() shine.BackgroundTransparency = 0; innerRim.Transparency = 0.52 end)
 	btn.MouseButton1Down:Connect(function() face.Position = UDim2.fromOffset(0, math.max(1, depth - 1)) end)
-	local function resetP() face.Position = UDim2.fromOffset(0, 0) end
+	local function resetP() face.Position = UDim2.fromOffset(0, 0); innerRim.Transparency = 0.72 end
 	btn.MouseButton1Up:Connect(resetP)
 	btn.MouseLeave:Connect(resetP)
 
@@ -1607,8 +1693,8 @@ end
 local playBtn = makeArcadeBtn(
 	heroCard, "BẮT ĐẦU VÁN CỜ",
 	UDim2.fromOffset(250, 58), UDim2.fromOffset(12, 320),
-	Color3.fromRGB(54, 214, 92), Color3.fromRGB(22, 144, 52), 12,
-	{ TextSize = 16, Font = THEME.FontBold, ZIndex = 8, Depth = 4, Stroke = 2.2 }
+	Color3.fromRGB(54, 214, 98), Color3.fromRGB(20, 140, 52), 13,
+	{ TextSize = 16, Font = THEME.FontBold, ZIndex = 8, Depth = 5, Stroke = 2.0, Icon = "play", IconSize = 20, IconPad = 24 }
 )
 
 -- Cot phai: 5 hang cai dat rong rai, tach rieng phe quan va thoi gian
@@ -1746,21 +1832,35 @@ local BOARD_PX = CELL * 8 -- 368x368
 local boardFrame = Instance.new("Frame")
 boardFrame.Size = UDim2.fromOffset(BOARD_PX + 28, BOARD_PX + 28) -- 396x396
 boardFrame.Position = UDim2.fromOffset(6, 3)
-boardFrame.BackgroundColor3 = Color3.fromRGB(48, 34, 24)
+boardFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 boardFrame.BorderSizePixel = 0
 boardFrame.ZIndex = 5
 boardFrame.Parent = gamePage
-addCorner(boardFrame, 11)
-addStroke(boardFrame, THEME.TextGold, 2.0)
+addCorner(boardFrame, 12)
+addStroke(boardFrame, Color3.fromRGB(242, 202, 82), 2.2)
+local boardGrad = addGradient(boardFrame, Color3.fromRGB(112, 68, 38), Color3.fromRGB(52, 28, 16), 135)
 UI.boardFrame = boardFrame
+UI.boardGrad = boardGrad
+
+-- Vien vang noi ben trong khung ban co tao do sau 3D
+local boardBezel = Instance.new("Frame")
+boardBezel.Size = UDim2.fromOffset(BOARD_PX + 4, BOARD_PX + 4)
+boardBezel.Position = UDim2.fromOffset(18, 6)
+boardBezel.BackgroundColor3 = Color3.fromRGB(12, 14, 22)
+boardBezel.BorderSizePixel = 0
+boardBezel.ZIndex = 6
+boardBezel.Parent = boardFrame
+addCorner(boardBezel, 4)
+addStroke(boardBezel, Color3.fromRGB(224, 186, 78), 1.5)
 
 local boardGrid = Instance.new("Frame")
 boardGrid.Size = UDim2.fromOffset(BOARD_PX, BOARD_PX)
 boardGrid.Position = UDim2.fromOffset(20, 8)
 boardGrid.BackgroundTransparency = 1
-boardGrid.ZIndex = 6
+boardGrid.ClipsDescendants = true
+boardGrid.ZIndex = 7
 boardGrid.Parent = boardFrame
-addStroke(boardGrid, Color3.fromRGB(16, 18, 30), 1.4)
+addCorner(boardGrid, 3)
 
 -- Toa do 1-8 (mep trai) & a-h (mep duoi) khong bi quan co che khuat
 UI.rankLbls = {}
@@ -1812,17 +1912,26 @@ for r = 1, 8 do
 		hl.ZIndex = 8
 		hl.Parent = tBtn
 
+		local sqSheen = Instance.new("UIGradient")
+		sqSheen.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(234, 236, 242)),
+		})
+		sqSheen.Rotation = 135
+		sqSheen.Parent = tBtn
+
 		local dot = Instance.new("Frame")
-		dot.Size = UDim2.fromOffset(14, 14)
+		dot.Size = UDim2.fromOffset(15, 15)
 		dot.Position = UDim2.fromScale(0.5, 0.5)
 		dot.AnchorPoint = Vector2.new(0.5, 0.5)
-		dot.BackgroundColor3 = Color3.fromRGB(46, 208, 104)
-		dot.BackgroundTransparency = 0.25
+		dot.BackgroundColor3 = Color3.fromRGB(46, 224, 114)
+		dot.BackgroundTransparency = 0.16
 		dot.BorderSizePixel = 0
 		dot.Visible = false
 		dot.ZIndex = 12
 		dot.Parent = tBtn
 		addCorner(dot, 99)
+		addStroke(dot, Color3.fromRGB(220, 255, 232), 1.6)
 
 		local capRing = Instance.new("Frame")
 		capRing.Size = UDim2.fromOffset(CELL - 6, CELL - 6)
@@ -1983,7 +2092,6 @@ do
 		l.ZIndex = 8
 		l.Parent = colHdr
 	end
-	makeHdrCol("#", 4, 24, THEME.TextMuted, Enum.TextXAlignment.Center)
 	makeHdrCol("TRẮNG", 32, 74, Color3.fromRGB(250, 242, 214), Enum.TextXAlignment.Left)
 	makeHdrCol("ĐEN", 110, 74, THEME.TextCyan, Enum.TextXAlignment.Left)
 end
@@ -1997,6 +2105,7 @@ histScroll.ScrollBarThickness = 4
 histScroll.ScrollBarImageColor3 = THEME.TextGold
 histScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 histScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+histScroll.ClipsDescendants = true
 histScroll.ZIndex = 7
 histScroll.Parent = histBox
 UI.histScroll = histScroll
@@ -2104,13 +2213,13 @@ end
 UI.botCard = makePlayerCard(232, "Trắng • Bạn")
 
 -- 6 nut thao tac nhanh o duoi cot phai (2 hang x 3 nut deu nhau)
-local undoBtn   = makeArcadeBtn(sidePanel, "ĐI LẠI",   UDim2.fromOffset(126, 38), UDim2.fromOffset(8,   302), Color3.fromRGB(68, 134, 218), Color3.fromRGB(34, 78, 158), 9, { TextSize = 11, ZIndex = 7 })
-local hintBtn   = makeArcadeBtn(sidePanel, "GỢI Ý",    UDim2.fromOffset(126, 38), UDim2.fromOffset(141, 302), Color3.fromRGB(228, 168, 42), Color3.fromRGB(168, 104, 18), 9, { TextSize = 11, ZIndex = 7 })
-local flipBtn   = makeArcadeBtn(sidePanel, "XOAY BÀN", UDim2.fromOffset(126, 38), UDim2.fromOffset(274, 302), Color3.fromRGB(132, 74, 208), Color3.fromRGB(82, 38, 148), 9, { TextSize = 11, ZIndex = 7 })
+local undoBtn   = makeArcadeBtn(sidePanel, "ĐI LẠI",   UDim2.fromOffset(126, 38), UDim2.fromOffset(8,   302), Color3.fromRGB(64, 146, 232), Color3.fromRGB(28, 76, 162),  10, { TextSize = 11, ZIndex = 7, Icon = "undo",  IconSize = 15, IconPad = 14 })
+local hintBtn   = makeArcadeBtn(sidePanel, "GỢI Ý",    UDim2.fromOffset(126, 38), UDim2.fromOffset(141, 302), Color3.fromRGB(238, 174, 42), Color3.fromRGB(168, 98, 16),  10, { TextSize = 11, ZIndex = 7, Icon = "hint",  IconSize = 16, IconPad = 14 })
+local flipBtn   = makeArcadeBtn(sidePanel, "XOAY BÀN", UDim2.fromOffset(126, 38), UDim2.fromOffset(274, 302), Color3.fromRGB(142, 82, 224), Color3.fromRGB(82, 36, 152),  10, { TextSize = 11, ZIndex = 7, Icon = "flip",  IconSize = 15, IconPad = 10 })
 
-local themeBtn  = makeArcadeBtn(sidePanel, "ĐỔI MÀU",  UDim2.fromOffset(126, 38), UDim2.fromOffset(8,   348), Color3.fromRGB(58, 168, 148), Color3.fromRGB(28, 108, 92), 9, { TextSize = 11, ZIndex = 7 })
-local newBtn    = makeArcadeBtn(sidePanel, "VÁN MỚI",  UDim2.fromOffset(126, 38), UDim2.fromOffset(141, 348), Color3.fromRGB(54, 198, 92),  Color3.fromRGB(24, 132, 54), 9, { TextSize = 11, ZIndex = 7 })
-local lobbyBtn  = makeArcadeBtn(sidePanel, "VỀ SẢNH",  UDim2.fromOffset(126, 38), UDim2.fromOffset(274, 348), Color3.fromRGB(218, 62, 68),  Color3.fromRGB(148, 28, 36), 9, { TextSize = 11, ZIndex = 7 })
+local themeBtn  = makeArcadeBtn(sidePanel, "ĐỔI MÀU",  UDim2.fromOffset(126, 38), UDim2.fromOffset(8,   348), Color3.fromRGB(48, 176, 154), Color3.fromRGB(22, 108, 96),  10, { TextSize = 11, ZIndex = 7, Icon = "theme", IconSize = 14, IconPad = 12 })
+local newBtn    = makeArcadeBtn(sidePanel, "VÁN MỚI",  UDim2.fromOffset(126, 38), UDim2.fromOffset(141, 348), Color3.fromRGB(52, 206, 98),  Color3.fromRGB(22, 132, 54),  10, { TextSize = 11, ZIndex = 7, Icon = "new",   IconSize = 14, IconPad = 12 })
+local lobbyBtn  = makeArcadeBtn(sidePanel, "VỀ SẢNH",  UDim2.fromOffset(126, 38), UDim2.fromOffset(274, 348), Color3.fromRGB(226, 66, 74),  Color3.fromRGB(146, 26, 36),  10, { TextSize = 11, ZIndex = 7, Icon = "home",  IconSize = 15, IconPad = 12 })
 
 -- Popup chon quan Phong Cap Tot (Hau / Xe / Tuong / Ma)
 local promoOv = Instance.new("TextButton")
@@ -2277,7 +2386,10 @@ end
 
 function FN.renderBoard()
 	local th = BOARD_THEMES[saveState.ThemeIdx] or BOARD_THEMES[1]
-	UI.boardFrame.BackgroundColor3 = th.Border
+	UI.boardFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	if UI.boardGrad then
+		UI.boardGrad.Color = ColorSequence.new(th.BorderTop or th.Border, th.BorderBot or darkenCol(th.Border, 0.55))
+	end
 	for i = 1, 8 do
 		local rIdx = G.flipped and i or (9 - i)
 		local fIdx = G.flipped and (9 - i) or i
@@ -2373,6 +2485,8 @@ function FN.renderBoard()
 	local botActive = (not G.over and G.turn == botSide)
 	UI.topCard.Stroke.Color = topActive and THEME.TextGold or Color3.fromRGB(64, 74, 118)
 	UI.botCard.Stroke.Color = botActive and THEME.TextGold or Color3.fromRGB(64, 74, 118)
+	UI.topCard.Card.BackgroundColor3 = topActive and Color3.fromRGB(24, 28, 56) or Color3.fromRGB(14, 18, 36)
+	UI.botCard.Card.BackgroundColor3 = botActive and Color3.fromRGB(24, 28, 56) or Color3.fromRGB(14, 18, 36)
 	UI.topCard.ClockStroke.Color = topActive and THEME.TextGold or Color3.fromRGB(68, 78, 126)
 	UI.botCard.ClockStroke.Color = botActive and THEME.TextGold or Color3.fromRGB(68, 78, 126)
 	if UI.topCard.AvatarSide ~= topSide then
@@ -2473,7 +2587,7 @@ function FN.renderBoard()
 				cB.ZIndex = 9
 				cB.Parent = row
 			end
-			UI.histScroll.CanvasPosition = Vector2.new(0, math.max(0, totalTurns * 22 - 80))
+			UI.histScroll.CanvasPosition = Vector2.new(0, math.max(0, totalTurns * 22 - 96))
 		end
 	end
 
@@ -2893,7 +3007,7 @@ FN.refreshLobbyStats()
 end)
 
 if not _ok then
-	local errMsg = "[CoVua v1.6 ERROR]: " .. tostring(_err)
+	local errMsg = "[CoVua v1.7 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
