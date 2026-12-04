@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA v1.4 - UI GON DEP + BANG LICH SU NUOC DI & QUAN DA MAT + AI SIEU KHO
+-- CO VUA v1.6 - 5 CAP DO KHO (DE / BINH THUONG / KHO 5-10% / SIEU KHO 0.1-0.5% / DIA NGUC 0%)
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -115,7 +115,7 @@ local saveState = {
 	Draws = 0,
 	ThemeIdx = 1,
 	Mode = "ai",       -- "ai" | "pvp"
-	Diff = "hard",     -- "easy" | "normal" | "hard" | "master"
+	Diff = "hard",     -- "easy" | "normal" | "hard" | "master" | "hell"
 	PlayerSide = "w",  -- "w" | "b"
 	TimeLimit = 0,     -- 0 = Khong gioi han, 300 = 5 phut, 600 = 10 phut
 }
@@ -149,7 +149,7 @@ function FN.loadData()
 			if type(tbl.Draws) == "number" then saveState.Draws = math.max(0, math.floor(tbl.Draws)) end
 			if type(tbl.ThemeIdx) == "number" then saveState.ThemeIdx = math.clamp(math.floor(tbl.ThemeIdx), 1, #BOARD_THEMES) end
 			if tbl.Mode == "ai" or tbl.Mode == "pvp" then saveState.Mode = tbl.Mode end
-			if tbl.Diff == "easy" or tbl.Diff == "normal" or tbl.Diff == "hard" or tbl.Diff == "master" then saveState.Diff = tbl.Diff end
+			if tbl.Diff == "easy" or tbl.Diff == "normal" or tbl.Diff == "hard" or tbl.Diff == "master" or tbl.Diff == "hell" then saveState.Diff = tbl.Diff end
 			if tbl.PlayerSide == "w" or tbl.PlayerSide == "b" then saveState.PlayerSide = tbl.PlayerSide end
 			if type(tbl.TimeLimit) == "number" then saveState.TimeLimit = tbl.TimeLimit end
 		end
@@ -1155,8 +1155,54 @@ function FN.chooseBestMove(b, castling, ep, side, diff, notations)
 	if #moves == 0 then return nil end
 	if #moves == 1 then return moves[1] end
 
-	-- 1. Sach khai cuoc chuan cho muc Binh Thuong tro len
-	if diff ~= "easy" and notations and #notations <= 6 then
+	-- Cap do DE & BINH THUONG: cham diem tung nuoc va co chu dich di sai vai nuoc nhu nguoi choi that
+	if diff == "easy" or diff == "normal" then
+		aiSearch.nodes = 0
+		aiSearch.deadline = os.clock() + ((diff == "easy") and 0.25 or 0.45)
+		aiSearch.aborted = false
+		aiSearch.killers = {}
+
+		local searchD = (diff == "easy") and 0 or 1 -- 0 = 1-ply, 1 = 2-ply
+		local qD = (diff == "easy") and 0 or 1
+		local nextSide = opp(side)
+		local scored = {}
+		for _, mv in ipairs(moves) do
+			local nb, nc, nep = FN.applyMoveOnCopy(b, castling, ep, mv)
+			local sc
+			if searchD == 0 then
+				local ev = FN.evaluateBoard(nb)
+				sc = (side == "w") and ev or -ev
+			else
+				sc = -FN.negamax(nb, nc, nep, nextSide, searchD, -999999, 999999, qD, 1)
+			end
+			-- Them nhieu nhe de loi choi da dang
+			local noise = (diff == "easy") and math.random(-55, 55) or math.random(-22, 22)
+			table.insert(scored, { mv = mv, sc = sc + noise, raw = sc })
+			if aiSearch.aborted then break end
+		end
+		table.sort(scored, function(a, b2) return a.sc > b2.sc end)
+
+		if diff == "easy" then
+			-- Muc De: 45% di nuoc sai/thieu chinh xac (top 2..7), 55% di nuoc kha (top 1..2)
+			if #scored >= 3 and math.random(1, 100) <= 45 then
+				local maxIdx = math.min(#scored, 7)
+				return scored[math.random(2, maxIdx)].mv
+			elseif #scored >= 2 and math.random(1, 100) <= 35 then
+				return scored[2].mv
+			end
+			return scored[1].mv
+		else
+			-- Muc Binh Thuong: 30% di sai chien thuat nhe (top 2..4) de nguoi choi khai thac, 70% di chuan
+			if #scored >= 3 and math.abs(scored[1].raw) < 90000 and math.random(1, 100) <= 30 then
+				local maxIdx = math.min(#scored, 4)
+				return scored[math.random(2, maxIdx)].mv
+			end
+			return scored[1].mv
+		end
+	end
+
+	-- Muc KHO & SIEU KHO: dung sach khai cuoc + Negamax Alpha-Beta + Quiescence + Transposition Table
+	if notations and #notations <= 6 then
 		local histKey = table.concat(notations, " ")
 		local bookList = OPENING_BOOK[histKey]
 		if bookList and #bookList > 0 then
@@ -1169,16 +1215,11 @@ function FN.chooseBestMove(b, castling, ep, side, diff, notations)
 		end
 	end
 
-	-- 2. Cau hinh do sau + Quiescence + ngan sach thoi gian theo cap do
-	local maxDepth, qDepth, budget = 3, 3, 0.55
-	if diff == "easy" then
-		maxDepth, qDepth, budget = 2, 1, 0.25
-	elseif diff == "normal" then
-		maxDepth, qDepth, budget = 3, 3, 0.65
-	elseif diff == "hard" then
-		maxDepth, qDepth, budget = 4, 5, 1.45
-	elseif diff == "master" then
-		maxDepth, qDepth, budget = 5, 6, 2.65
+	local maxDepth, qDepth, budget = 4, 4, 1.35
+	if diff == "master" then
+		maxDepth, qDepth, budget = 5, 6, 2.35
+	elseif diff == "hell" then
+		maxDepth, qDepth, budget = 6, 7, 3.20
 	end
 
 	aiSearch.nodes = 0
@@ -1186,26 +1227,40 @@ function FN.chooseBestMove(b, castling, ep, side, diff, notations)
 	aiSearch.aborted = false
 	aiSearch.killers = {}
 
-	-- Iterative Deepening: tang dan do sau 1 -> maxDepth, luon giu nuoc di tot nhat
 	local bestMove = moves[1]
+	local secondMove = moves[2] or moves[1]
 	local lastVal = 0
 	for d = 1, maxDepth do
 		aiSearch.aborted = false
 		local val, mv = FN.negamax(b, castling, ep, side, d, -999999, 999999, qDepth, 0)
 		if not aiSearch.aborted and mv then
+			if mv ~= bestMove then secondMove = bestMove end
 			bestMove = mv
 			lastVal = val
-			-- Neu da thay chieu bi bat buoc thi di ngay
 			if math.abs(val) > 90000 then break end
 		else
 			break
 		end
 	end
 
-	-- Cap do De: 18% co hoi chon nuoc dung thu 2 de nguoi moi van co cua thang
-	if diff == "easy" and #moves >= 2 and math.abs(lastVal) < 90000 and math.random(1, 100) <= 18 then
-		FN.orderMoves(b, moves, FN.moveKey(bestMove), nil)
-		return moves[2]
+	-- Ty le di sai theo cap do (Dia Nguc = 0% tuyet doi)
+	if #moves >= 2 and math.abs(lastVal) < 90000 then
+		if diff == "hard" then
+			-- Kho: 5% den 10% di sai nhe (chon nuoc thu 2/3)
+			local slipChance = math.random(5, 10)
+			if math.random(1, 100) <= slipChance then
+				FN.orderMoves(b, moves, FN.moveKey(bestMove), nil)
+				local altIdx = (#moves >= 3 and math.random(1, 2) == 2) and 3 or 2
+				return moves[altIdx]
+			end
+		elseif diff == "master" then
+			-- Sieu Kho: 0.1% den 0.5% di sai cuc hiem (1..5 tren 1000)
+			local slipPer1000 = math.random(1, 5)
+			if math.random(1, 1000) <= slipPer1000 then
+				FN.orderMoves(b, moves, FN.moveKey(bestMove), nil)
+				return (secondMove ~= bestMove) and secondMove or moves[2]
+			end
+		end
 	end
 
 	return bestMove
@@ -1577,7 +1632,7 @@ function FN.refreshLobbyPreview()
 		end
 	end
 	if UI.lobbySummary then
-		local diffName = (saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ"))
+		local diffName = (saveState.Diff == "hell") and "Địa Ngục" or ((saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ")))
 		local modeStr = (saveState.Mode == "pvp") and "2 Người Chơi" or ("Đấu Máy • " .. diffName)
 		local sideStr = (saveState.Mode == "pvp") and "Trắng đi trước" or ((saveState.PlayerSide == "w") and "Quân Trắng" or "Quân Đen")
 		local timeStr = (saveState.TimeLimit <= 0) and "Không hẹn giờ" or (tostring(math.floor(saveState.TimeLimit / 60)) .. " Phút")
@@ -1618,7 +1673,7 @@ local function makeOptRow(yPos, labelTxt, options, getCur, onPick)
 			row, opt.Label,
 			UDim2.fromOffset(bw, 32), UDim2.fromOffset(10 + (i - 1) * (bw + gap), 26),
 			opt.C1 or Color3.fromRGB(54, 118, 198), opt.C2 or Color3.fromRGB(30, 68, 142),
-			8, { TextSize = 11, ZIndex = 7, Depth = 3 }
+			8, { TextSize = (n >= 5) and 10 or 11, ZIndex = 7, Depth = 3 }
 		)
 		local ring = Instance.new("Frame")
 		ring.Size = UDim2.new(1, 4, 1, 4)
@@ -1647,8 +1702,9 @@ makeOptRow(12, "CHẾ ĐỘ CHƠI", {
 makeOptRow(86, "ĐỘ KHÓ MÁY", {
 	{ Val = "easy",   Label = "Dễ",          C1 = Color3.fromRGB(58, 194, 92),  C2 = Color3.fromRGB(26, 132, 54) },
 	{ Val = "normal", Label = "Bình Thường", C1 = Color3.fromRGB(54, 152, 224), C2 = Color3.fromRGB(28, 88, 168) },
-	{ Val = "hard",   Label = "Khó",         C1 = Color3.fromRGB(228, 112, 46), C2 = Color3.fromRGB(164, 52, 24) },
-	{ Val = "master", Label = "Siêu Khó",    C1 = Color3.fromRGB(214, 46, 78),  C2 = Color3.fromRGB(128, 18, 44) },
+	{ Val = "hard",   Label = "Khó",         C1 = Color3.fromRGB(228, 128, 42), C2 = Color3.fromRGB(164, 68, 18) },
+	{ Val = "master", Label = "Siêu Khó",    C1 = Color3.fromRGB(214, 52, 72),  C2 = Color3.fromRGB(134, 20, 38) },
+	{ Val = "hell",   Label = "Địa Ngục",    C1 = Color3.fromRGB(148, 26, 118), C2 = Color3.fromRGB(68, 10, 56) },
 }, function() return saveState.Diff end, function(v) saveState.Diff = v end)
 
 makeOptRow(160, "CHỌN PHE QUÂN", {
@@ -1976,7 +2032,7 @@ do
 	lostTitle.ZIndex = 7
 	lostTitle.Parent = lostBox
 
-	local function makeLostGroup(yPos, titleTxt, titleCol)
+	local function makeLostGroup(yPos, titleTxt, titleCol, lightTray)
 		local gBox = Instance.new("Frame")
 		gBox.Size = UDim2.new(1, -12, 0, 56)
 		gBox.Position = UDim2.fromOffset(6, yPos)
@@ -1985,10 +2041,10 @@ do
 		gBox.ZIndex = 7
 		gBox.Parent = lostBox
 		addCorner(gBox, 7)
-		addStroke(gBox, Color3.fromRGB(50, 60, 102), 1.1)
+		addStroke(gBox, lightTray and Color3.fromRGB(110, 146, 202) or Color3.fromRGB(58, 68, 112), 1.2)
 
 		local gLbl = Instance.new("TextLabel")
-		gLbl.Size = UDim2.fromOffset(110, 15)
+		gLbl.Size = UDim2.fromOffset(108, 15)
 		gLbl.Position = UDim2.fromOffset(6, 2)
 		gLbl.BackgroundTransparency = 1
 		gLbl.Text = titleTxt
@@ -2000,8 +2056,8 @@ do
 		gLbl.Parent = gBox
 
 		local gCnt = Instance.new("TextLabel")
-		gCnt.Size = UDim2.fromOffset(42, 15)
-		gCnt.Position = UDim2.new(1, -46, 0, 2)
+		gCnt.Size = UDim2.fromOffset(44, 15)
+		gCnt.Position = UDim2.new(1, -48, 0, 2)
 		gCnt.BackgroundTransparency = 1
 		gCnt.Text = "0"
 		gCnt.TextColor3 = THEME.TextMuted
@@ -2011,28 +2067,38 @@ do
 		gCnt.ZIndex = 8
 		gCnt.Parent = gBox
 
+		local tray = Instance.new("Frame")
+		tray.Size = UDim2.new(1, -8, 0, 36)
+		tray.Position = UDim2.fromOffset(4, 17)
+		tray.BackgroundColor3 = lightTray and Color3.fromRGB(186, 198, 218) or Color3.fromRGB(14, 18, 34)
+		tray.BackgroundTransparency = lightTray and 0.12 or 0.25
+		tray.BorderSizePixel = 0
+		tray.ZIndex = 8
+		tray.Parent = gBox
+		addCorner(tray, 5)
+
 		local icons = Instance.new("Frame")
-		icons.Size = UDim2.new(1, -8, 0, 38)
-		icons.Position = UDim2.fromOffset(4, 17)
+		icons.Size = UDim2.new(1, -4, 1, -2)
+		icons.Position = UDim2.fromOffset(2, 1)
 		icons.BackgroundTransparency = 1
-		icons.ZIndex = 8
-		icons.Parent = gBox
+		icons.ZIndex = 9
+		icons.Parent = tray
 
 		local emptyLbl = Instance.new("TextLabel")
 		emptyLbl.Size = UDim2.fromScale(1, 1)
 		emptyLbl.BackgroundTransparency = 1
 		emptyLbl.Text = "Chưa mất quân"
-		emptyLbl.TextColor3 = Color3.fromRGB(106, 116, 144)
+		emptyLbl.TextColor3 = lightTray and Color3.fromRGB(48, 58, 78) or Color3.fromRGB(106, 116, 144)
 		emptyLbl.Font = THEME.FontBody
 		emptyLbl.TextSize = 9
-		emptyLbl.ZIndex = 8
-		emptyLbl.Parent = gBox
+		emptyLbl.ZIndex = 9
+		emptyLbl.Parent = tray
 
 		return { Box = gBox, Count = gCnt, Icons = icons, Empty = emptyLbl }
 	end
 
-	UI.lostBlack = makeLostGroup(26, "Đội Đen mất", THEME.TextCyan)
-	UI.lostWhite = makeLostGroup(86, "Đội Trắng mất", Color3.fromRGB(250, 240, 206))
+	UI.lostBlack = makeLostGroup(26, "Đội Đen mất", THEME.TextCyan, true)
+	UI.lostWhite = makeLostGroup(86, "Đội Trắng mất", Color3.fromRGB(250, 240, 206), false)
 end
 
 UI.botCard = makePlayerCard(232, "Trắng • Bạn")
@@ -2293,7 +2359,7 @@ function FN.renderBoard()
 		local n = (s == "w") and "Trắng" or "Đen"
 		if saveState.Mode == "pvp" then return n .. " • Người chơi" end
 		if s == saveState.PlayerSide then return n .. " • Bạn" end
-		local dName = (saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ"))
+		local dName = (saveState.Diff == "hell") and "Địa Ngục" or ((saveState.Diff == "master") and "Siêu Khó" or ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ")))
 		return n .. " • Máy " .. dName
 	end
 
@@ -2429,7 +2495,7 @@ function FN.renderBoard()
 			local colI = (idx - 1) % 8
 			local cell = Instance.new("Frame")
 			cell.Size = UDim2.fromOffset(18, 18)
-			cell.Position = UDim2.fromOffset(colI * 19, rowI * 19)
+			cell.Position = UDim2.fromOffset(colI * 18, rowI * 17)
 			cell.BackgroundTransparency = 1
 			cell.ZIndex = 9
 			cell.Parent = grp.Icons
@@ -2694,7 +2760,7 @@ hintBtn.MouseButton1Click:Connect(function()
 	local snot = {}
 	for _, nt in ipairs(G.notations) do table.insert(snot, nt) end
 	task.spawn(function()
-		local best = FN.chooseBestMove(sb, sc, sep, turnSide, "normal", snot)
+		local best = FN.chooseBestMove(sb, sc, sep, turnSide, "hell", snot)
 		G.aiThinking = false
 		if best and G.active and not G.over and G.turn == turnSide then
 			G.hintMove = best
@@ -2827,7 +2893,7 @@ FN.refreshLobbyStats()
 end)
 
 if not _ok then
-	local errMsg = "[CoVua v1.4 ERROR]: " .. tostring(_err)
+	local errMsg = "[CoVua v1.6 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
