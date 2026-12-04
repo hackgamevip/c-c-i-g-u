@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA v1.7 - DO HOA BAN CO 3D SANG TRONG + NUT BAM ICON 3D + 5 CAP DO KHO
+-- CO VUA v1.8 - CHU NUT BAM SAC NET DE DOC + XAC NHAN VAN MOI & VE SANH
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -278,9 +278,9 @@ local function makeArcadeBtn(parent, text, size, pos, c1, c2, radius, opts)
 
 	local grad = Instance.new("UIGradient")
 	grad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, lightenCol(c1, 0.22)),
-		ColorSequenceKeypoint.new(0.45, c1),
-		ColorSequenceKeypoint.new(1, darkenCol(c2, 0.88)),
+		ColorSequenceKeypoint.new(0, lightenCol(c1, 0.08)),
+		ColorSequenceKeypoint.new(0.45, darkenCol(c1, 0.90)),
+		ColorSequenceKeypoint.new(1, darkenCol(c2, 0.80)),
 	})
 	grad.Rotation = 90
 	grad.Parent = face
@@ -288,14 +288,14 @@ local function makeArcadeBtn(parent, text, size, pos, c1, c2, radius, opts)
 	-- Vien sang ben trong mat nut tao cam giac khoi 3D cao cap
 	local innerRim = Instance.new("UIStroke")
 	innerRim.Color = Color3.fromRGB(255, 255, 255)
-	innerRim.Transparency = 0.72
+	innerRim.Transparency = 0.76
 	innerRim.Thickness = 1.2
 	innerRim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	innerRim.Parent = face
 
-	-- Lop bong guong mem mai nua tren mat nut
+	-- Lop bong guong nhe phia tren de khong lam loa chu
 	local shine = Instance.new("Frame")
-	shine.Size = UDim2.new(1, -6, 0.48, 0)
+	shine.Size = UDim2.new(1, -6, 0.36, 0)
 	shine.Position = UDim2.fromOffset(3, 2)
 	shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	shine.BorderSizePixel = 0
@@ -304,16 +304,18 @@ local function makeArcadeBtn(parent, text, size, pos, c1, c2, radius, opts)
 	addCorner(shine, math.max(3, rad - 2))
 	local shGrad = Instance.new("UIGradient")
 	shGrad.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.62),
+		NumberSequenceKeypoint.new(0, 0.80),
 		NumberSequenceKeypoint.new(1, 1.0),
 	})
 	shGrad.Rotation = 90
 	shGrad.Parent = shine
 
-	-- Lop bong chu + chu chinh (ho tro icon 3D ben trai)
+	-- Icon 3D + Chu sac net co vien toi ro rang de doc tren moi nen
 	local iconAsset = opts.Icon and FN.getBtnIconAsset(opts.Icon) or false
 	local iconSz = opts.IconSize or 16
 	local txtOffX = iconAsset and math.floor(iconSz * 0.62) or 0
+	local useFont = opts.Font or Enum.Font.GothamBold
+	local useSize = (opts.TextSize or 12) + 1
 
 	if iconAsset then
 		local ic = Instance.new("ImageLabel")
@@ -326,28 +328,21 @@ local function makeArcadeBtn(parent, text, size, pos, c1, c2, radius, opts)
 		ic.Parent = face
 	end
 
-	local shadLbl = Instance.new("TextLabel")
-	shadLbl.Size = UDim2.new(1, -txtOffX, 1, 0)
-	shadLbl.Position = UDim2.fromOffset(txtOffX, 1)
-	shadLbl.BackgroundTransparency = 1
-	shadLbl.Text = text
-	shadLbl.TextColor3 = Color3.fromRGB(6, 8, 16)
-	shadLbl.TextTransparency = 0.25
-	shadLbl.Font = opts.Font or THEME.FontHead
-	shadLbl.TextSize = opts.TextSize or 12
-	shadLbl.ZIndex = z + 3
-	shadLbl.Parent = face
-
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -txtOffX, 1, 0)
 	lbl.Position = UDim2.fromOffset(txtOffX, 0)
 	lbl.BackgroundTransparency = 1
 	lbl.Text = text
 	lbl.TextColor3 = opts.TextColor or Color3.fromRGB(255, 255, 255)
-	lbl.Font = opts.Font or THEME.FontHead
-	lbl.TextSize = opts.TextSize or 12
+	lbl.Font = useFont
+	lbl.TextSize = useSize
 	lbl.ZIndex = z + 4
 	lbl.Parent = face
+	local lblStroke = Instance.new("UIStroke")
+	lblStroke.Color = Color3.fromRGB(8, 10, 18)
+	lblStroke.Thickness = 1.6
+	lblStroke.Transparency = 0.06
+	lblStroke.Parent = lbl
 
 	btn.MouseEnter:Connect(function() shine.BackgroundTransparency = 0; innerRim.Transparency = 0.52 end)
 	btn.MouseButton1Down:Connect(function() face.Position = UDim2.fromOffset(0, math.max(1, depth - 1)) end)
@@ -2855,11 +2850,87 @@ function FN.undoMove()
 	FN.showToast("Đã đi lại nước trước!", THEME.TextCyan, 1.5)
 end
 
+-- Hop thoai xac nhan khi bam VAN MOI hoac VE SANH (tranh bam nham mat van dang choi)
+local confirmActionFn = nil
+local confOv = Instance.new("TextButton")
+confOv.Size = UDim2.fromScale(1, 1)
+confOv.BackgroundColor3 = Color3.fromRGB(6, 8, 18)
+confOv.BackgroundTransparency = 0.44
+confOv.Text = ""
+confOv.AutoButtonColor = false
+confOv.Active = true
+confOv.Modal = true
+confOv.Visible = false
+confOv.ZIndex = 62
+confOv.Parent = mainFrame
+
+local confBox = Instance.new("Frame")
+confBox.Size = UDim2.fromOffset(366, 152)
+confBox.Position = UDim2.fromScale(0.5, 0.5)
+confBox.AnchorPoint = Vector2.new(0.5, 0.5)
+confBox.BackgroundColor3 = Color3.fromRGB(22, 26, 52)
+confBox.BorderSizePixel = 0
+confBox.ZIndex = 63
+confBox.Parent = confOv
+addCorner(confBox, 14)
+addStroke(confBox, THEME.TextGold, 2.2)
+
+local confTtl = Instance.new("TextLabel")
+confTtl.Size = UDim2.new(1, -24, 0, 28)
+confTtl.Position = UDim2.fromOffset(12, 12)
+confTtl.BackgroundTransparency = 1
+confTtl.Text = "XÁC NHẬN"
+confTtl.TextColor3 = THEME.TextGold
+confTtl.Font = THEME.FontBold
+confTtl.TextSize = 15
+confTtl.ZIndex = 64
+confTtl.Parent = confBox
+
+local confMsg = Instance.new("TextLabel")
+confMsg.Size = UDim2.new(1, -28, 0, 44)
+confMsg.Position = UDim2.fromOffset(14, 42)
+confMsg.BackgroundTransparency = 1
+confMsg.Text = ""
+confMsg.TextColor3 = THEME.TextMain
+confMsg.Font = THEME.FontHead
+confMsg.TextSize = 12
+confMsg.TextWrapped = true
+confMsg.ZIndex = 64
+confMsg.Parent = confBox
+
+local confCancelBtn = makeArcadeBtn(confBox, "HỦY BỎ", UDim2.fromOffset(154, 38), UDim2.fromOffset(20, 98), Color3.fromRGB(78, 92, 134), Color3.fromRGB(48, 56, 86), 9, { TextSize = 12, ZIndex = 64 })
+local confOkBtn, confOkLbl = makeArcadeBtn(confBox, "ĐỒNG Ý", UDim2.fromOffset(154, 38), UDim2.fromOffset(192, 98), Color3.fromRGB(226, 66, 74), Color3.fromRGB(146, 26, 36), 9, { TextSize = 12, ZIndex = 64 })
+
+confCancelBtn.MouseButton1Click:Connect(function() confOv.Visible = false; confirmActionFn = nil end)
+confOv.MouseButton1Click:Connect(function() confOv.Visible = false; confirmActionFn = nil end)
+confOkBtn.MouseButton1Click:Connect(function()
+	local act = confirmActionFn
+	confOv.Visible = false
+	confirmActionFn = nil
+	if act then act() end
+end)
+
+function FN.askConfirm(titleTxt, msgTxt, okTxt, onConfirm)
+	if G.over then
+		onConfirm()
+		return
+	end
+	confTtl.Text = titleTxt
+	confMsg.Text = msgTxt
+	confOkLbl.Text = okTxt or "ĐỒNG Ý"
+	confirmActionFn = onConfirm
+	confOv.Visible = true
+end
+
 -- Ket noi nut bam
 playBtn.MouseButton1Click:Connect(FN.startNewGame)
-newBtn.MouseButton1Click:Connect(FN.startNewGame)
+newBtn.MouseButton1Click:Connect(function()
+	FN.askConfirm("TẠO VÁN MỚI", "Bạn có chắc muốn tạo ván cờ mới? Ván đấu hiện tại sẽ bị hủy.", "VÁN MỚI", FN.startNewGame)
+end)
 endReplayBtn.MouseButton1Click:Connect(FN.startNewGame)
-lobbyBtn.MouseButton1Click:Connect(FN.goLobby)
+lobbyBtn.MouseButton1Click:Connect(function()
+	FN.askConfirm("QUAY VỀ SẢNH", "Bạn có chắc muốn quay về sảnh? Ván đấu hiện tại sẽ bị hủy.", "VỀ SẢNH", FN.goLobby)
+end)
 endLobbyBtn.MouseButton1Click:Connect(FN.goLobby)
 undoBtn.MouseButton1Click:Connect(FN.undoMove)
 
@@ -3007,7 +3078,7 @@ FN.refreshLobbyStats()
 end)
 
 if not _ok then
-	local errMsg = "[CoVua v1.7 ERROR]: " .. tostring(_err)
+	local errMsg = "[CoVua v1.8 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
