@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA v2.0 - NUT MENU 3D + TWEEN TRUOT QUAN + AUTO-SAVE + THANH UU THE + GIAI THE CO + LUAT FIDE
+-- CO VUA v2.1 - SUA LOI HET GIO GIAI THE CO + 20 THE CO CHIEN THUAT + BANG LICH SU DEP HON
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -632,67 +632,121 @@ local PUZZLES = {
 		Title = "Chiếu bí hàng ngang cuối (1 nước)",
 		Side = "w",
 		Pieces = { {8,7,"wK"}, {8,1,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {7,8,"wP"}, {1,7,"bK"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
-		Steps = { { fr=8, fc=1, tr=1, tc=1 } }, -- Ra8#
+		Steps = { { fr=8, fc=1, tr=1, tc=1 } },
 	},
 	{
 		Title = "Pháo đài Hậu + Tượng (1 nước)",
 		Side = "w",
 		Pieces = { {8,7,"wK"}, {4,7,"wQ"}, {7,2,"wB"}, {7,6,"wP"}, {7,7,"wP"}, {7,8,"wP"}, {1,7,"bK"}, {1,6,"bR"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
-		Steps = { { fr=4, fc=7, tr=2, tc=7 } }, -- Qxg7#
+		Steps = { { fr=4, fc=7, tr=2, tc=7 } },
 	},
 	{
 		Title = "Chiếu bí nghẹt bằng Mã (1 nước)",
 		Side = "w",
 		Pieces = { {8,7,"wK"}, {4,7,"wN"}, {7,6,"wP"}, {7,7,"wP"}, {1,8,"bK"}, {1,7,"bR"}, {2,7,"bP"}, {2,8,"bP"} },
-		Steps = { { fr=4, fc=7, tr=2, tc=6 } }, -- Nf7#
+		Steps = { { fr=4, fc=7, tr=2, tc=6 } },
 	},
 	{
 		Title = "Chiếu bí Ả Rập: Xe + Mã (1 nước)",
 		Side = "w",
 		Pieces = { {8,7,"wK"}, {2,3,"wR"}, {3,6,"wN"}, {1,8,"bK"}, {3,7,"bP"} },
-		Steps = { { fr=2, fc=3, tr=2, tc=8 } }, -- Rh7#
+		Steps = { { fr=2, fc=3, tr=2, tc=8 } },
 	},
 	{
 		Title = "Song Xe khóa cổ Vua (1 nước)",
 		Side = "w",
 		Pieces = { {8,5,"wK"}, {2,1,"wR"}, {8,2,"wR"}, {1,8,"bK"} },
-		Steps = { { fr=8, fc=2, tr=1, tc=2 } }, -- Rb8#
+		Steps = { { fr=8, fc=2, tr=1, tc=2 } },
 	},
 	{
 		Title = "Nụ hôn tử thần của Hậu (1 nước)",
 		Side = "w",
 		Pieces = { {3,6,"wK"}, {2,4,"wQ"}, {1,8,"bK"} },
-		Steps = { { fr=2, fc=4, tr=2, tc=7 } }, -- Qg7#
+		Steps = { { fr=2, fc=4, tr=2, tc=7 } },
 	},
 	{
 		Title = "Đòn phối hợp Hậu + Mã (1 nước)",
 		Side = "w",
 		Pieces = { {8,7,"wK"}, {3,6,"wQ"}, {4,8,"wN"}, {1,7,"bK"}, {1,6,"bR"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
-		Steps = { { fr=3, fc=6, tr=2, tc=7 } }, -- Qxg7#
+		Steps = { { fr=3, fc=6, tr=2, tc=7 } },
 	},
 	{
 		Title = "Tượng mở đường Hậu sát cục (1 nước)",
 		Side = "w",
 		Pieces = { {8,7,"wK"}, {3,6,"wQ"}, {6,3,"wB"}, {7,6,"wP"}, {7,7,"wP"}, {1,7,"bK"}, {1,6,"bR"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
-		Steps = { { fr=3, fc=6, tr=2, tc=7 } }, -- Qxg7# (wB c3 defends g7!)
+		Steps = { { fr=3, fc=6, tr=2, tc=7 } },
+	},
+	{
+		Title = "Chiếu bí cột h mở (1 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {3,8,"wQ"}, {8,8,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {1,7,"bK"}, {1,6,"bR"}, {2,6,"bP"}, {2,7,"bP"} },
+		Steps = { { fr=3, fc=8, tr=1, tc=8 } },
+	},
+	{
+		Title = "Đôi Tượng chéo kiểu Boden (1 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {5,6,"wB"}, {7,5,"wB"}, {1,3,"bK"}, {1,4,"bR"}, {2,1,"bP"}, {2,4,"bP"} },
+		Steps = { { fr=7, fc=5, tr=3, tc=1 } },
+	},
+	{
+		Title = "Chiếu bí Damiano: Hậu + Tốt (1 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {4,8,"wQ"}, {3,7,"wP"}, {1,7,"bK"}, {1,6,"bR"}, {2,6,"bP"} },
+		Steps = { { fr=4, fc=8, tr=2, tc=8 } },
+	},
+	{
+		Title = "Chiếu bí Anastasia: Xe + Mã (1 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {2,5,"wN"}, {4,1,"wR"}, {2,8,"bK"}, {2,7,"bP"} },
+		Steps = { { fr=4, fc=1, tr=4, tc=8 } },
+	},
+	{
+		Title = "Chiếu bí Opera: Xe + Tượng (1 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {8,4,"wR"}, {4,7,"wB"}, {1,5,"bK"}, {2,6,"bP"} },
+		Steps = { { fr=8, fc=4, tr=1, tc=4 } },
 	},
 	{
 		Title = "Hy sinh Hậu phá hàng cuối (2 nước)",
 		Side = "w",
 		Pieces = { {8,7,"wK"}, {5,4,"wQ"}, {8,4,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {7,8,"wP"}, {1,7,"bK"}, {1,3,"bR"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
-		Steps = {
-			{ fr=5, fc=4, tr=1, tc=4, reply = { fr=1, fc=3, tr=1, tc=4 } }, -- Qd8+ Rxd8
-			{ fr=8, fc=4, tr=1, tc=4 }, -- Rxd8#
-		},
+		Steps = { { fr=5, fc=4, tr=1, tc=4, reply = { fr=1, fc=3, tr=1, tc=4 } }, { fr=8, fc=4, tr=1, tc=4 } },
 	},
 	{
 		Title = "Hy sinh Xe dẫn dụ Vua (2 nước)",
 		Side = "w",
-		Pieces = { {8,7,"wK"}, {3,8,"wQ"}, {8,5,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {1,8,"bK"}, {1,7,"bR"}, {2,7,"bP"}, {2,8,"bP"} },
-		Steps = {
-			{ fr=8, fc=5, tr=1, tc=5, reply = { fr=1, fc=7, tr=1, tc=5 } }, -- Re8+ Rxe8
-			{ fr=3, fc=8, tr=2, tc=7 }, -- Qxg7#
-		},
+		Pieces = { {8,7,"wK"}, {3,8,"wQ"}, {8,5,"wR"}, {7,2,"wB"}, {7,6,"wP"}, {7,7,"wP"}, {1,8,"bK"}, {1,7,"bR"}, {2,7,"bP"}, {2,8,"bP"} },
+		Steps = { { fr=8, fc=5, tr=1, tc=5, reply = { fr=1, fc=7, tr=1, tc=5 } }, { fr=3, fc=8, tr=2, tc=7 } },
+	},
+	{
+		Title = "Song Xe chồng cột đánh hàng 8 (2 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {7,5,"wR"}, {8,5,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {7,8,"wP"}, {1,7,"bK"}, {1,3,"bR"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
+		Steps = { { fr=7, fc=5, tr=1, tc=5, reply = { fr=1, fc=3, tr=1, tc=5 } }, { fr=8, fc=5, tr=1, tc=5 } },
+	},
+	{
+		Title = "Thí Xe phá thành mở đường Hậu (2 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {3,8,"wQ"}, {1,5,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {1,7,"bK"}, {1,6,"bR"}, {2,5,"bP"}, {2,6,"bP"}, {2,7,"bP"} },
+		Steps = { { fr=1, fc=5, tr=1, tc=6, reply = { fr=1, fc=7, tr=1, tc=6 } }, { fr=3, fc=8, tr=1, tc=8 } },
+	},
+	{
+		Title = "Thí Hậu dọn ổ cho Xe (2 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {1,2,"wQ"}, {8,4,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {1,7,"bK"}, {1,6,"bR"}, {2,5,"bP"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
+		Steps = { { fr=1, fc=2, tr=1, tc=6, reply = { fr=1, fc=7, tr=1, tc=6 } }, { fr=8, fc=4, tr=1, tc=4 } },
+	},
+	{
+		Title = "Song Xe ép góc tử thần (2 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {7,1,"wR"}, {8,1,"wR"}, {7,6,"wP"}, {7,7,"wP"}, {1,7,"bK"}, {1,6,"bR"}, {2,6,"bP"}, {2,7,"bP"}, {2,8,"bP"} },
+		Steps = { { fr=7, fc=1, tr=1, tc=1, reply = { fr=1, fc=6, tr=1, tc=1 } }, { fr=8, fc=1, tr=1, tc=1 } },
+	},
+	{
+		Title = "Kinh điển Anastasia: Thí Hậu (2 nước)",
+		Side = "w",
+		Pieces = { {8,7,"wK"}, {4,8,"wQ"}, {2,5,"wN"}, {5,1,"wR"}, {1,8,"bK"}, {2,7,"bP"}, {2,8,"bP"} },
+		Steps = { { fr=4, fc=8, tr=2, tc=8, reply = { fr=1, fc=8, tr=2, tc=8 } }, { fr=5, fc=1, tr=5, tc=8 } },
 	},
 }
 
@@ -2263,8 +2317,8 @@ do
 		l.ZIndex = 8
 		l.Parent = colHdr
 	end
-	makeHdrCol("TRẮNG", 32, 74, Color3.fromRGB(250, 242, 214), Enum.TextXAlignment.Left)
-	makeHdrCol("ĐEN", 110, 74, THEME.TextCyan, Enum.TextXAlignment.Left)
+	makeHdrCol("TRẮNG", 28, 74, Color3.fromRGB(250, 242, 214), Enum.TextXAlignment.Center)
+	makeHdrCol("ĐEN", 108, 74, THEME.TextCyan, Enum.TextXAlignment.Center)
 end
 
 local histScroll = Instance.new("ScrollingFrame")
@@ -2521,7 +2575,7 @@ endSub.ZIndex = 57
 endSub.Parent = endBox
 UI.endSub = endSub
 
-local endReplayBtn = makeArcadeBtn(endBox, "CHƠI LẠI", UDim2.fromOffset(156, 40), UDim2.fromOffset(20, 114), Color3.fromRGB(48, 176, 238), Color3.fromRGB(22, 96, 186), 10, { TextSize = 13, ZIndex = 57, Depth = 4 })
+local endReplayBtn, endReplayLbl = makeArcadeBtn(endBox, "CHƠI LẠI", UDim2.fromOffset(156, 40), UDim2.fromOffset(20, 114), Color3.fromRGB(48, 176, 238), Color3.fromRGB(22, 96, 186), 10, { TextSize = 13, ZIndex = 57, Depth = 4 })
 local endLobbyBtn  = makeArcadeBtn(endBox, "VỀ SẢNH",  UDim2.fromOffset(156, 40), UDim2.fromOffset(194, 114), Color3.fromRGB(218, 62, 68), Color3.fromRGB(148, 28, 36), 10, { TextSize = 13, ZIndex = 57, Depth = 4 })
 
 -- ============================================================
@@ -2535,7 +2589,7 @@ function FN.refreshLobbyStats()
 end
 
 local function fmtClock(sec)
-	if saveState.TimeLimit <= 0 then return "∞" end
+	if G.isPuzzle or saveState.TimeLimit <= 0 then return "∞" end
 	local s = math.max(0, math.floor(sec))
 	return string.format("%02d:%02d", math.floor(s / 60), s % 60)
 end
@@ -2716,50 +2770,55 @@ function FN.renderBoard()
 				local bMv = G.notations[(tIdx - 1) * 2 + 2] or ""
 				local isLast = (tIdx == totalTurns)
 				local row = Instance.new("Frame")
-				row.Size = UDim2.new(1, -6, 0, 20)
+				row.Size = UDim2.new(1, -6, 0, 24)
 				row.LayoutOrder = tIdx
-				row.BackgroundColor3 = isLast and Color3.fromRGB(32, 40, 76) or ((tIdx % 2 == 0) and Color3.fromRGB(18, 22, 44) or Color3.fromRGB(14, 18, 36))
+				row.BackgroundColor3 = isLast and Color3.fromRGB(30, 38, 72) or ((tIdx % 2 == 0) and Color3.fromRGB(18, 23, 44) or Color3.fromRGB(14, 18, 36))
 				row.BorderSizePixel = 0
 				row.ZIndex = 8
 				row.Parent = UI.histScroll
-				addCorner(row, 4)
+				addCorner(row, 5)
+				if isLast then addStroke(row, Color3.fromRGB(118, 134, 198), 1.0) end
 
 				local cNum = Instance.new("TextLabel")
-				cNum.Size = UDim2.fromOffset(24, 20)
+				cNum.Size = UDim2.fromOffset(24, 24)
 				cNum.Position = UDim2.fromOffset(2, 0)
 				cNum.BackgroundTransparency = 1
-				cNum.Text = tostring(tIdx) .. "."
-				cNum.TextColor3 = isLast and THEME.TextGold or THEME.TextMuted
-				cNum.Font = THEME.FontHead
+				cNum.Text = tostring(tIdx)
+				cNum.TextColor3 = isLast and THEME.TextGold or Color3.fromRGB(134, 144, 172)
+				cNum.Font = THEME.FontBold
 				cNum.TextSize = 10
 				cNum.ZIndex = 9
 				cNum.Parent = row
 
 				local cW = Instance.new("TextLabel")
-				cW.Size = UDim2.fromOffset(74, 20)
-				cW.Position = UDim2.fromOffset(30, 0)
-				cW.BackgroundTransparency = 1
+				cW.Size = UDim2.fromOffset(74, 18)
+				cW.Position = UDim2.fromOffset(28, 3)
+				cW.BackgroundColor3 = Color3.fromRGB(40, 38, 56)
+				cW.BackgroundTransparency = (wMv == "") and 1 or 0.45
+				cW.BorderSizePixel = 0
 				cW.Text = wMv
-				cW.TextColor3 = Color3.fromRGB(252, 246, 224)
-				cW.Font = THEME.FontHead
+				cW.TextColor3 = Color3.fromRGB(255, 248, 224)
+				cW.Font = Enum.Font.GothamBold
 				cW.TextSize = 11
-				cW.TextXAlignment = Enum.TextXAlignment.Left
 				cW.ZIndex = 9
 				cW.Parent = row
+				addCorner(cW, 4)
 
 				local cB = Instance.new("TextLabel")
-				cB.Size = UDim2.fromOffset(74, 20)
-				cB.Position = UDim2.fromOffset(108, 0)
-				cB.BackgroundTransparency = 1
+				cB.Size = UDim2.fromOffset(74, 18)
+				cB.Position = UDim2.fromOffset(108, 3)
+				cB.BackgroundColor3 = Color3.fromRGB(24, 42, 68)
+				cB.BackgroundTransparency = (bMv == "") and 1 or 0.45
+				cB.BorderSizePixel = 0
 				cB.Text = bMv
-				cB.TextColor3 = Color3.fromRGB(132, 214, 255)
-				cB.Font = THEME.FontHead
+				cB.TextColor3 = Color3.fromRGB(142, 222, 255)
+				cB.Font = Enum.Font.GothamBold
 				cB.TextSize = 11
-				cB.TextXAlignment = Enum.TextXAlignment.Left
 				cB.ZIndex = 9
 				cB.Parent = row
+				addCorner(cB, 4)
 			end
-			UI.histScroll.CanvasPosition = Vector2.new(0, math.max(0, totalTurns * 22 - 96))
+			UI.histScroll.CanvasPosition = Vector2.new(0, math.max(0, totalTurns * 26 - 96))
 		end
 	end
 
@@ -2800,14 +2859,15 @@ function FN.renderBoard()
 	end
 end
 
+local NOTATION_VI = { K = "V", Q = "H", R = "X", B = "T", N = "M" }
 function FN.buildNotation(piece, mv, captured, isCheck, isMate)
 	if mv.castle == "K" then return "O-O" .. (isMate and "#" or (isCheck and "+" or "")) end
 	if mv.castle == "Q" then return "O-O-O" .. (isMate and "#" or (isCheck and "+" or "")) end
 	local kind = string.sub(piece, 2, 2)
 	local dst = FILES[mv.tc] .. tostring(9 - mv.tr)
 	local capStr = (captured or mv.isEp) and "x" or ""
-	local pre = (kind == "P") and ((captured or mv.isEp) and FILES[mv.fc] or "") or kind
-	local pro = mv.promo and ("=" .. mv.promo) or ""
+	local pre = (kind == "P") and ((captured or mv.isEp) and FILES[mv.fc] or "") or (NOTATION_VI[kind] or kind)
+	local pro = mv.promo and ("=" .. (NOTATION_VI[mv.promo] or mv.promo)) or ""
 	local suf = isMate and "#" or (isCheck and "+" or "")
 	return pre .. capStr .. dst .. pro .. suf
 end
@@ -2944,6 +3004,7 @@ function FN.finishGame(title, sub, outcomeForPlayer)
 	end
 	UI.endTitle.Text = title
 	UI.endSub.Text = sub
+	if endReplayLbl then endReplayLbl.Text = G.isPuzzle and "THẾ CỜ TIẾP" or "CHƠI LẠI" end
 	endOv.Visible = true
 	FN.renderBoard()
 end
@@ -3521,7 +3582,7 @@ if cam then track(cam:GetPropertyChangedSignal("ViewportSize"):Connect(FN.applyS
 -- Dong ho dem nguoc (neu chon 5 phut / 10 phut)
 local clockAccum = 0
 track(RunService.Heartbeat:Connect(function(dt)
-	if not (G.active and not G.over and saveState.TimeLimit > 0 and mainFrame.Visible) then return end
+	if not (G.active and not G.over and not G.isPuzzle and saveState.TimeLimit > 0 and mainFrame.Visible) then return end
 	if G.turn == "w" then
 		G.timeW = math.max(0, G.timeW - dt)
 		if G.timeW <= 0 then
@@ -3558,7 +3619,7 @@ FN.refreshLobbyStats()
 end)
 
 if not _ok then
-	local errMsg = "[CoVua v2.0 ERROR]: " .. tostring(_err)
+	local errMsg = "[CoVua v2.1 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
