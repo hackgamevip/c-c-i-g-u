@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VUA 2D PRO (CHESS) v1.1 - DO HOA QUAN CO 3D STAUNTON SAC NET + LUAT QUOC TE + AI ALPHA-BETA
+-- CO VUA 2D PRO (CHESS) v1.2 - BO CUC UI CHUYEN NGHIEP + QUAN CO 3D STAUNTON + AI ALPHA-BETA
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -992,21 +992,35 @@ topBar.Parent = mainFrame
 addCorner(topBar, 11)
 addStroke(topBar, Color3.fromRGB(78, 88, 146), 1.6)
 
+do
+	local logoHolder = Instance.new("Frame")
+	logoHolder.Size = UDim2.fromOffset(30, 30)
+	logoHolder.Position = UDim2.fromOffset(8, 6)
+	logoHolder.BackgroundColor3 = Color3.fromRGB(34, 40, 76)
+	logoHolder.BorderSizePixel = 0
+	logoHolder.ZIndex = 11
+	logoHolder.Parent = topBar
+	addCorner(logoHolder, 8)
+	addStroke(logoHolder, THEME.TextGold, 1.3)
+	FN.buildPieceVisual(logoHolder, "wK", 26, 12)
+end
+
 local titleLbl = Instance.new("TextLabel")
-titleLbl.Size = UDim2.fromOffset(220, 42)
-titleLbl.Position = UDim2.fromOffset(14, 0)
+titleLbl.Size = UDim2.fromOffset(180, 42)
+titleLbl.Position = UDim2.fromOffset(44, 0)
 titleLbl.BackgroundTransparency = 1
 titleLbl.Text = "CỜ VUA 2D PRO"
 titleLbl.TextColor3 = THEME.TextGold
 titleLbl.Font = THEME.FontBold
-titleLbl.TextSize = 16
+titleLbl.TextSize = 15
 titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 titleLbl.ZIndex = 11
 titleLbl.Parent = topBar
 
 local statusPill = Instance.new("TextLabel")
-statusPill.Size = UDim2.fromOffset(330, 28)
-statusPill.Position = UDim2.new(0.5, -145, 0.5, -14)
+statusPill.Size = UDim2.fromOffset(340, 28)
+statusPill.Position = UDim2.fromScale(0.5, 0.5)
+statusPill.AnchorPoint = Vector2.new(0.5, 0.5)
 statusPill.BackgroundColor3 = Color3.fromRGB(14, 18, 36)
 statusPill.BorderSizePixel = 0
 statusPill.Text = "Sẵn sàng khai cuộc"
@@ -1025,7 +1039,8 @@ local closeBtn = makeArcadeBtn(topBar, "X", UDim2.fromOffset(32, 30), UDim2.new(
 -- Toast thong bao nhe
 local toastLbl = Instance.new("TextLabel")
 toastLbl.Size = UDim2.fromOffset(390, 30)
-toastLbl.Position = UDim2.new(0.5, -195, 0, 52)
+toastLbl.Position = UDim2.new(0.5, 0, 0, 52)
+toastLbl.AnchorPoint = Vector2.new(0.5, 0)
 toastLbl.BackgroundColor3 = Color3.fromRGB(16, 20, 40)
 toastLbl.BorderSizePixel = 0
 toastLbl.Text = ""
@@ -1051,7 +1066,7 @@ function FN.showToast(msg, col, dur)
 end
 
 -- ============================================================
--- TRANG SANH CHINH (CHON CHE DO, DO KHO, MAU QUAN, BAN CO)
+-- TRANG SANH CHINH (BO CUC 2 COT CAN DOI: PREVIEW + CAI DAT)
 -- ============================================================
 local lobbyPage = Instance.new("Frame")
 lobbyPage.Size = UDim2.new(1, -16, 1, -58)
@@ -1060,34 +1075,208 @@ lobbyPage.BackgroundTransparency = 1
 lobbyPage.ZIndex = 4
 lobbyPage.Parent = mainFrame
 
+-- Cot trai: Xem truoc ban co + Thong ke + Nut Bat Dau
+local heroCard = Instance.new("Frame")
+heroCard.Size = UDim2.fromOffset(274, 392)
+heroCard.Position = UDim2.fromOffset(4, 4)
+heroCard.BackgroundColor3 = Color3.fromRGB(22, 26, 52)
+heroCard.BorderSizePixel = 0
+heroCard.ZIndex = 5
+heroCard.Parent = lobbyPage
+addCorner(heroCard, 14)
+addStroke(heroCard, THEME.TextGold, 1.8)
+addGradient(heroCard, Color3.fromRGB(30, 36, 72), Color3.fromRGB(15, 18, 36), 110)
+
+do
+	-- Khung xem truoc ban co mini (4x2 o + 2 quan co 3D)
+	local prevWrap = Instance.new("Frame")
+	prevWrap.Size = UDim2.fromOffset(250, 128)
+	prevWrap.Position = UDim2.fromOffset(12, 12)
+	prevWrap.BackgroundColor3 = Color3.fromRGB(14, 18, 36)
+	prevWrap.BorderSizePixel = 0
+	prevWrap.ZIndex = 6
+	prevWrap.Parent = heroCard
+	addCorner(prevWrap, 11)
+	addStroke(prevWrap, Color3.fromRGB(76, 88, 146), 1.5)
+
+	local prevHdr = Instance.new("TextLabel")
+	prevHdr.Size = UDim2.new(1, -16, 0, 18)
+	prevHdr.Position = UDim2.fromOffset(8, 5)
+	prevHdr.BackgroundTransparency = 1
+	prevHdr.Text = "XEM TRƯỚC BÀN CỜ"
+	prevHdr.TextColor3 = THEME.TextCyan
+	prevHdr.Font = THEME.FontHead
+	prevHdr.TextSize = 10
+	prevHdr.ZIndex = 7
+	prevHdr.Parent = prevWrap
+
+	local miniBoard = Instance.new("Frame")
+	miniBoard.Size = UDim2.fromOffset(216, 92)
+	miniBoard.Position = UDim2.fromOffset(17, 26)
+	miniBoard.BackgroundColor3 = Color3.fromRGB(48, 34, 24)
+	miniBoard.BorderSizePixel = 0
+	miniBoard.ZIndex = 7
+	miniBoard.Parent = prevWrap
+	addCorner(miniBoard, 7)
+	addStroke(miniBoard, THEME.TextGold, 1.4)
+	UI.miniBoard = miniBoard
+
+	UI.miniSquares = {}
+	local sqW, sqH = 52, 42
+	for mr = 1, 2 do
+		for mc = 1, 4 do
+			local sq = Instance.new("Frame")
+			sq.Size = UDim2.fromOffset(sqW, sqH)
+			sq.Position = UDim2.fromOffset(4 + (mc - 1) * sqW, 4 + (mr - 1) * sqH)
+			sq.BorderSizePixel = 0
+			sq.ZIndex = 8
+			sq.Parent = miniBoard
+			table.insert(UI.miniSquares, { Frame = sq, IsLight = ((mr + mc) % 2 == 0) })
+		end
+	end
+
+	-- 4 quan co trung bay tren ban co xem truoc
+	local demoPieces = {
+		{ Code = "bR", X = 30,  Y = 25 },
+		{ Code = "bK", X = 82,  Y = 25 },
+		{ Code = "bQ", X = 134, Y = 25 },
+		{ Code = "bN", X = 186, Y = 25 },
+		{ Code = "wN", X = 30,  Y = 67 },
+		{ Code = "wQ", X = 82,  Y = 67 },
+		{ Code = "wK", X = 134, Y = 67 },
+		{ Code = "wR", X = 186, Y = 67 },
+	}
+	for _, dp in ipairs(demoPieces) do
+		local slot = Instance.new("Frame")
+		slot.Size = UDim2.fromOffset(40, 40)
+		slot.Position = UDim2.fromOffset(dp.X, dp.Y)
+		slot.AnchorPoint = Vector2.new(0.5, 0.5)
+		slot.BackgroundTransparency = 1
+		slot.ZIndex = 9
+		slot.Parent = miniBoard
+		FN.buildPieceVisual(slot, dp.Code, 38, 10)
+	end
+
+	-- 3 o thong ke Thang / Hoa / Thua
+	local statDefs = {
+		{ Key = "statWin",  Label = "THẮNG", Col = THEME.TextGreen },
+		{ Key = "statDraw", Label = "HÒA",   Col = THEME.TextGold  },
+		{ Key = "statLoss", Label = "THUA",  Col = THEME.TextRed   },
+	}
+	for i, sd in ipairs(statDefs) do
+		local box = Instance.new("Frame")
+		box.Size = UDim2.fromOffset(78, 58)
+		box.Position = UDim2.fromOffset(12 + (i - 1) * 86, 150)
+		box.BackgroundColor3 = Color3.fromRGB(15, 19, 38)
+		box.BorderSizePixel = 0
+		box.ZIndex = 6
+		box.Parent = heroCard
+		addCorner(box, 9)
+		addStroke(box, Color3.fromRGB(64, 74, 122), 1.4)
+
+		local num = Instance.new("TextLabel")
+		num.Size = UDim2.new(1, 0, 0, 28)
+		num.Position = UDim2.fromOffset(0, 8)
+		num.BackgroundTransparency = 1
+		num.Text = "0"
+		num.TextColor3 = sd.Col
+		num.Font = THEME.FontBold
+		num.TextSize = 20
+		num.ZIndex = 7
+		num.Parent = box
+		UI[sd.Key] = num
+
+		local cap = Instance.new("TextLabel")
+		cap.Size = UDim2.new(1, 0, 0, 16)
+		cap.Position = UDim2.fromOffset(0, 36)
+		cap.BackgroundTransparency = 1
+		cap.Text = sd.Label
+		cap.TextColor3 = THEME.TextMuted
+		cap.Font = THEME.FontHead
+		cap.TextSize = 10
+		cap.ZIndex = 7
+		cap.Parent = box
+	end
+
+	-- Tom tat cau hinh tran dau
+	local sumBox = Instance.new("Frame")
+	sumBox.Size = UDim2.fromOffset(250, 88)
+	sumBox.Position = UDim2.fromOffset(12, 218)
+	sumBox.BackgroundColor3 = Color3.fromRGB(15, 19, 38)
+	sumBox.BorderSizePixel = 0
+	sumBox.ZIndex = 6
+	sumBox.Parent = heroCard
+	addCorner(sumBox, 10)
+	addStroke(sumBox, Color3.fromRGB(64, 74, 122), 1.4)
+
+	local sumTtl = Instance.new("TextLabel")
+	sumTtl.Size = UDim2.new(1, -16, 0, 18)
+	sumTtl.Position = UDim2.fromOffset(10, 6)
+	sumTtl.BackgroundTransparency = 1
+	sumTtl.Text = "CẤU HÌNH ĐÃ CHỌN"
+	sumTtl.TextColor3 = THEME.TextGold
+	sumTtl.Font = THEME.FontHead
+	sumTtl.TextSize = 10
+	sumTtl.TextXAlignment = Enum.TextXAlignment.Left
+	sumTtl.ZIndex = 7
+	sumTtl.Parent = sumBox
+
+	local sumTxt = Instance.new("TextLabel")
+	sumTxt.Size = UDim2.new(1, -20, 0, 58)
+	sumTxt.Position = UDim2.fromOffset(10, 24)
+	sumTxt.BackgroundTransparency = 1
+	sumTxt.Text = ""
+	sumTxt.TextColor3 = THEME.TextMain
+	sumTxt.Font = THEME.FontBody
+	sumTxt.TextSize = 11
+	sumTxt.TextWrapped = true
+	sumTxt.TextXAlignment = Enum.TextXAlignment.Left
+	sumTxt.TextYAlignment = Enum.TextYAlignment.Top
+	sumTxt.ZIndex = 7
+	sumTxt.Parent = sumBox
+	UI.lobbySummary = sumTxt
+end
+
+local playBtn = makeArcadeBtn(
+	heroCard, "BẮT ĐẦU VÁN CỜ",
+	UDim2.fromOffset(250, 58), UDim2.fromOffset(12, 320),
+	Color3.fromRGB(54, 214, 92), Color3.fromRGB(22, 144, 52), 12,
+	{ TextSize = 16, Font = THEME.FontBold, ZIndex = 8, Depth = 4, Stroke = 2.2 }
+)
+
+-- Cot phai: 5 hang cai dat rong rai, tach rieng phe quan va thoi gian
 local lobbyCard = Instance.new("Frame")
-lobbyCard.Size = UDim2.fromOffset(560, 368)
-lobbyCard.Position = UDim2.fromScale(0.5, 0.5)
-lobbyCard.AnchorPoint = Vector2.new(0.5, 0.5)
+lobbyCard.Size = UDim2.fromOffset(534, 392)
+lobbyCard.Position = UDim2.fromOffset(286, 4)
 lobbyCard.BackgroundColor3 = Color3.fromRGB(22, 26, 52)
 lobbyCard.BorderSizePixel = 0
 lobbyCard.ZIndex = 5
 lobbyCard.Parent = lobbyPage
 addCorner(lobbyCard, 14)
-addStroke(lobbyCard, THEME.TextGold, 2.0)
-addGradient(lobbyCard, Color3.fromRGB(30, 36, 72), Color3.fromRGB(16, 18, 38), 90)
+addStroke(lobbyCard, Color3.fromRGB(88, 98, 162), 1.8)
+addGradient(lobbyCard, Color3.fromRGB(28, 34, 68), Color3.fromRGB(16, 18, 38), 90)
 
-local statLbl = Instance.new("TextLabel")
-statLbl.Size = UDim2.new(1, -24, 0, 26)
-statLbl.Position = UDim2.fromOffset(12, 12)
-statLbl.BackgroundTransparency = 1
-statLbl.TextColor3 = THEME.TextGold
-statLbl.Font = THEME.FontHead
-statLbl.TextSize = 13
-statLbl.ZIndex = 6
-statLbl.Parent = lobbyCard
-UI.statLbl = statLbl
+function FN.refreshLobbyPreview()
+	local th = BOARD_THEMES[saveState.ThemeIdx] or BOARD_THEMES[1]
+	if UI.miniBoard then UI.miniBoard.BackgroundColor3 = th.Border end
+	if UI.miniSquares then
+		for _, sq in ipairs(UI.miniSquares) do
+			sq.Frame.BackgroundColor3 = sq.IsLight and th.Light or th.Dark
+		end
+	end
+	if UI.lobbySummary then
+		local modeStr = (saveState.Mode == "pvp") and "2 Người Chơi (Chung Máy)" or ("Đấu AI • " .. ((saveState.Diff == "hard") and "Khó" or ((saveState.Diff == "normal") and "Bình Thường" or "Dễ")))
+		local sideStr = (saveState.Mode == "pvp") and "Trắng đi trước" or ((saveState.PlayerSide == "w") and "Cầm Quân Trắng" or "Cầm Quân Đen")
+		local timeStr = (saveState.TimeLimit <= 0) and "Không hẹn giờ" or (tostring(math.floor(saveState.TimeLimit / 60)) .. " Phút / bên")
+		UI.lobbySummary.Text = string.format("• %s\n• %s  |  %s\n• Bàn cờ: %s", modeStr, sideStr, timeStr, th.Name)
+	end
+end
 
 local function makeOptRow(yPos, labelTxt, options, getCur, onPick)
 	local row = Instance.new("Frame")
-	row.Size = UDim2.new(1, -28, 0, 56)
-	row.Position = UDim2.fromOffset(14, yPos)
-	row.BackgroundColor3 = Color3.fromRGB(16, 20, 42)
+	row.Size = UDim2.new(1, -24, 0, 66)
+	row.Position = UDim2.fromOffset(12, yPos)
+	row.BackgroundColor3 = Color3.fromRGB(15, 19, 40)
 	row.BorderSizePixel = 0
 	row.ZIndex = 6
 	row.Parent = lobbyCard
@@ -1095,8 +1284,8 @@ local function makeOptRow(yPos, labelTxt, options, getCur, onPick)
 	addStroke(row, Color3.fromRGB(64, 74, 124), 1.4)
 
 	local lb = Instance.new("TextLabel")
-	lb.Size = UDim2.new(1, -16, 0, 18)
-	lb.Position = UDim2.fromOffset(10, 3)
+	lb.Size = UDim2.new(1, -18, 0, 18)
+	lb.Position = UDim2.fromOffset(10, 5)
 	lb.BackgroundTransparency = 1
 	lb.Text = labelTxt
 	lb.TextColor3 = THEME.TextCyan
@@ -1108,13 +1297,13 @@ local function makeOptRow(yPos, labelTxt, options, getCur, onPick)
 
 	local btns = {}
 	local n = #options
-	local gap = 6
-	local availW = 512
+	local gap = 8
+	local availW = 490
 	local bw = math.floor((availW - gap * (n - 1)) / n)
 	for i, opt in ipairs(options) do
-		local b, _, _, st = makeArcadeBtn(
+		local b = makeArcadeBtn(
 			row, opt.Label,
-			UDim2.fromOffset(bw, 28), UDim2.fromOffset(10 + (i - 1) * (bw + gap), 23),
+			UDim2.fromOffset(bw, 32), UDim2.fromOffset(10 + (i - 1) * (bw + gap), 26),
 			opt.C1 or Color3.fromRGB(54, 118, 198), opt.C2 or Color3.fromRGB(30, 68, 142),
 			8, { TextSize = 11, ZIndex = 7, Depth = 3 }
 		)
@@ -1126,53 +1315,51 @@ local function makeOptRow(yPos, labelTxt, options, getCur, onPick)
 		ring.ZIndex = 12
 		ring.Parent = b
 		addCorner(ring, 10)
-		addStroke(ring, Color3.fromRGB(254, 214, 58), 2.6)
+		addStroke(ring, Color3.fromRGB(254, 214, 58), 2.5)
 		btns[opt.Val] = ring
 		b.MouseButton1Click:Connect(function()
 			onPick(opt.Val)
 			FN.saveData()
 			for k, rObj in pairs(btns) do rObj.Visible = (k == opt.Val) end
+			FN.refreshLobbyPreview()
 		end)
 	end
 end
 
-makeOptRow(44, "CHẾ ĐỘ CHƠI", {
-	{ Val = "ai",  Label = "Đấu Với Máy (AI)", C1 = Color3.fromRGB(54, 168, 224), C2 = Color3.fromRGB(26, 94, 174) },
+makeOptRow(12, "CHẾ ĐỘ CHƠI", {
+	{ Val = "ai",  Label = "Đấu Với Máy (AI)",       C1 = Color3.fromRGB(54, 168, 224), C2 = Color3.fromRGB(26, 94, 174) },
 	{ Val = "pvp", Label = "2 Người Chơi (Chung Máy)", C1 = Color3.fromRGB(148, 76, 218), C2 = Color3.fromRGB(92, 38, 162) },
 }, function() return saveState.Mode end, function(v) saveState.Mode = v end)
 
-makeOptRow(106, "ĐỘ KHÓ MÁY (AI)", {
-	{ Val = "easy",   Label = "Dễ",          C1 = Color3.fromRGB(58, 194, 92),  C2 = Color3.fromRGB(26, 132, 54) },
-	{ Val = "normal", Label = "Bình Thường", C1 = Color3.fromRGB(54, 152, 224), C2 = Color3.fromRGB(28, 88, 168) },
-	{ Val = "hard",   Label = "Khó (Cao Thủ)", C1 = Color3.fromRGB(224, 92, 52), C2 = Color3.fromRGB(154, 38, 28) },
+makeOptRow(86, "ĐỘ KHÓ MÁY (AI)", {
+	{ Val = "easy",   Label = "Dễ",            C1 = Color3.fromRGB(58, 194, 92),  C2 = Color3.fromRGB(26, 132, 54) },
+	{ Val = "normal", Label = "Bình Thường",   C1 = Color3.fromRGB(54, 152, 224), C2 = Color3.fromRGB(28, 88, 168) },
+	{ Val = "hard",   Label = "Khó (Cao Thủ)", C1 = Color3.fromRGB(224, 92, 52),  C2 = Color3.fromRGB(154, 38, 28) },
 }, function() return saveState.Diff end, function(v) saveState.Diff = v end)
 
-makeOptRow(168, "CHỌN QUÂN & THỜI GIAN", {
-	{ Val = "w_0",   Label = "Trắng (Không hẹn giờ)" },
-	{ Val = "b_0",   Label = "Đen (Không hẹn giờ)" },
-	{ Val = "w_300", Label = "Trắng (5 Phút)" },
-	{ Val = "w_600", Label = "Trắng (10 Phút)" },
-}, function() return saveState.PlayerSide .. "_" .. tostring(saveState.TimeLimit) end, function(v)
-	local s, t = string.match(v, "^(%a)_(%d+)$")
-	if s and t then saveState.PlayerSide = s; saveState.TimeLimit = tonumber(t) or 0 end
-end)
+makeOptRow(160, "CHỌN PHE QUÂN (ĐẤU AI)", {
+	{ Val = "w", Label = "Quân Trắng (Đi trước)", C1 = Color3.fromRGB(196, 172, 128), C2 = Color3.fromRGB(128, 106, 72) },
+	{ Val = "b", Label = "Quân Đen (Đi sau)",     C1 = Color3.fromRGB(72, 92, 132),   C2 = Color3.fromRGB(36, 46, 76) },
+}, function() return saveState.PlayerSide end, function(v) saveState.PlayerSide = v end)
 
-makeOptRow(230, "CHỦ ĐỀ BÀN CỜ", {
-	{ Val = 1, Label = "Gỗ Cổ Điển", C1 = Color3.fromRGB(196, 142, 86), C2 = Color3.fromRGB(128, 78, 42) },
-	{ Val = 2, Label = "Giải Đấu",   C1 = Color3.fromRGB(114, 168, 86), C2 = Color3.fromRGB(68, 112, 52) },
+makeOptRow(234, "ĐỒNG HỒ THỜI GIAN", {
+	{ Val = 0,   Label = "Không hẹn giờ" },
+	{ Val = 300, Label = "5 Phút" },
+	{ Val = 600, Label = "10 Phút" },
+	{ Val = 900, Label = "15 Phút" },
+}, function() return saveState.TimeLimit end, function(v) saveState.TimeLimit = v end)
+
+makeOptRow(308, "CHỦ ĐỀ BÀN CỜ", {
+	{ Val = 1, Label = "Gỗ Cổ Điển", C1 = Color3.fromRGB(196, 142, 86),  C2 = Color3.fromRGB(128, 78, 42) },
+	{ Val = 2, Label = "Giải Đấu",   C1 = Color3.fromRGB(114, 168, 86),  C2 = Color3.fromRGB(68, 112, 52) },
 	{ Val = 3, Label = "Cẩm Thạch",  C1 = Color3.fromRGB(128, 152, 184), C2 = Color3.fromRGB(76, 94, 124) },
-	{ Val = 4, Label = "Hoàng Gia",  C1 = Color3.fromRGB(134, 92, 186), C2 = Color3.fromRGB(78, 48, 128) },
+	{ Val = 4, Label = "Hoàng Gia",  C1 = Color3.fromRGB(134, 92, 186),  C2 = Color3.fromRGB(78, 48, 128) },
 }, function() return saveState.ThemeIdx end, function(v) saveState.ThemeIdx = v end)
 
-local playBtn = makeArcadeBtn(
-	lobbyCard, "BẮT ĐẦU VÁN CỜ",
-	UDim2.fromOffset(240, 46), UDim2.new(0.5, -120, 1, -60),
-	Color3.fromRGB(54, 214, 92), Color3.fromRGB(22, 144, 52), 12,
-	{ TextSize = 15, Font = THEME.FontBold, ZIndex = 8, Depth = 4, Stroke = 2.2 }
-)
+FN.refreshLobbyPreview()
 
 -- ============================================================
--- TRANG BAN CO 8x8 + COT THONG TIN & LICH SU NUOC DI
+-- TRANG BAN CO 8x8 + COT THONG TIN & DIEU KHIEN CAN DOI
 -- ============================================================
 local gamePage = Instance.new("Frame")
 gamePage.Size = UDim2.new(1, -16, 1, -58)
@@ -1185,24 +1372,54 @@ gamePage.Parent = mainFrame
 local CELL = 46
 local BOARD_PX = CELL * 8 -- 368x368
 
--- Khung vien ban co ben trai
+-- Khung vien ban co ben trai co ranh toa do ngoai 1-8 & a-h
 local boardFrame = Instance.new("Frame")
-boardFrame.Size = UDim2.fromOffset(BOARD_PX + 24, BOARD_PX + 24)
-boardFrame.Position = UDim2.fromOffset(18, 4)
+boardFrame.Size = UDim2.fromOffset(BOARD_PX + 28, BOARD_PX + 28) -- 396x396
+boardFrame.Position = UDim2.fromOffset(6, 3)
 boardFrame.BackgroundColor3 = Color3.fromRGB(48, 34, 24)
 boardFrame.BorderSizePixel = 0
 boardFrame.ZIndex = 5
 boardFrame.Parent = gamePage
-addCorner(boardFrame, 10)
+addCorner(boardFrame, 11)
 addStroke(boardFrame, THEME.TextGold, 2.0)
 UI.boardFrame = boardFrame
 
 local boardGrid = Instance.new("Frame")
 boardGrid.Size = UDim2.fromOffset(BOARD_PX, BOARD_PX)
-boardGrid.Position = UDim2.fromOffset(12, 12)
+boardGrid.Position = UDim2.fromOffset(20, 8)
 boardGrid.BackgroundTransparency = 1
 boardGrid.ZIndex = 6
 boardGrid.Parent = boardFrame
+addStroke(boardGrid, Color3.fromRGB(16, 18, 30), 1.4)
+
+-- Toa do 1-8 (mep trai) & a-h (mep duoi) khong bi quan co che khuat
+UI.rankLbls = {}
+UI.fileLbls = {}
+for i = 1, 8 do
+	local rl = Instance.new("TextLabel")
+	rl.Size = UDim2.fromOffset(16, CELL)
+	rl.Position = UDim2.fromOffset(2, 8 + (i - 1) * CELL)
+	rl.BackgroundTransparency = 1
+	rl.Text = tostring(9 - i)
+	rl.TextColor3 = Color3.fromRGB(238, 224, 188)
+	rl.Font = THEME.FontHead
+	rl.TextSize = 10
+	rl.ZIndex = 7
+	rl.Parent = boardFrame
+	UI.rankLbls[i] = rl
+
+	local fl = Instance.new("TextLabel")
+	fl.Size = UDim2.fromOffset(CELL, 16)
+	fl.Position = UDim2.fromOffset(20 + (i - 1) * CELL, 8 + BOARD_PX + 2)
+	fl.BackgroundTransparency = 1
+	fl.Text = FILES[i]
+	fl.TextColor3 = Color3.fromRGB(238, 224, 188)
+	fl.Font = THEME.FontHead
+	fl.TextSize = 10
+	fl.ZIndex = 7
+	fl.Parent = boardFrame
+	UI.fileLbls[i] = fl
+end
 
 UI.tiles = {}
 for r = 1, 8 do
@@ -1254,34 +1471,14 @@ for r = 1, 8 do
 		pieceHolder.ZIndex = 10
 		pieceHolder.Parent = tBtn
 
-		local coordF = Instance.new("TextLabel")
-		coordF.Size = UDim2.fromOffset(12, 12)
-		coordF.Position = UDim2.new(1, -13, 1, -13)
-		coordF.BackgroundTransparency = 1
-		coordF.Font = THEME.FontHead
-		coordF.TextSize = 9
-		coordF.Text = ""
-		coordF.ZIndex = 9
-		coordF.Parent = tBtn
-
-		local coordR = Instance.new("TextLabel")
-		coordR.Size = UDim2.fromOffset(12, 12)
-		coordR.Position = UDim2.fromOffset(2, 1)
-		coordR.BackgroundTransparency = 1
-		coordR.Font = THEME.FontHead
-		coordR.TextSize = 9
-		coordR.Text = ""
-		coordR.ZIndex = 9
-		coordR.Parent = tBtn
-
-		UI.tiles[r][c] = { Btn = tBtn, Hl = hl, Dot = dot, CapRing = capRing, Holder = pieceHolder, CoordF = coordF, CoordR = coordR }
+		UI.tiles[r][c] = { Btn = tBtn, Hl = hl, Dot = dot, CapRing = capRing, Holder = pieceHolder }
 	end
 end
 
--- Bang dieu khien ben phai
+-- Bang dieu khien ben phai (can deu chieu cao 396 voi ban co)
 local sidePanel = Instance.new("Frame")
-sidePanel.Size = UDim2.fromOffset(396, BOARD_PX + 24)
-sidePanel.Position = UDim2.fromOffset(422, 4)
+sidePanel.Size = UDim2.fromOffset(408, BOARD_PX + 28)
+sidePanel.Position = UDim2.fromOffset(410, 3)
 sidePanel.BackgroundColor3 = Color3.fromRGB(20, 24, 48)
 sidePanel.BorderSizePixel = 0
 sidePanel.ZIndex = 5
@@ -1289,48 +1486,45 @@ sidePanel.Parent = gamePage
 addCorner(sidePanel, 12)
 addStroke(sidePanel, Color3.fromRGB(78, 88, 142), 1.6)
 
--- 2 the nguoi choi (Tren = Doi thu / Den, Duoi = Nguoi choi / Trang)
+-- The nguoi choi co anh dai dien quan Vua + Dong ho noi bat
 local function makePlayerCard(yPos, nameTxt)
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, -16, 0, 56)
+	card.Size = UDim2.new(1, -16, 0, 62)
 	card.Position = UDim2.fromOffset(8, yPos)
 	card.BackgroundColor3 = Color3.fromRGB(14, 18, 36)
 	card.BorderSizePixel = 0
 	card.ZIndex = 6
 	card.Parent = sidePanel
-	addCorner(card, 9)
+	addCorner(card, 10)
 	local st = addStroke(card, Color3.fromRGB(64, 74, 118), 1.6)
 
+	local avBg = Instance.new("Frame")
+	avBg.Size = UDim2.fromOffset(42, 42)
+	avBg.Position = UDim2.fromOffset(8, 10)
+	avBg.BackgroundColor3 = Color3.fromRGB(26, 32, 60)
+	avBg.BorderSizePixel = 0
+	avBg.ZIndex = 7
+	avBg.Parent = card
+	addCorner(avBg, 9)
+	addStroke(avBg, Color3.fromRGB(74, 86, 134), 1.3)
+
 	local nm = Instance.new("TextLabel")
-	nm.Size = UDim2.fromOffset(230, 20)
-	nm.Position = UDim2.fromOffset(10, 4)
+	nm.Size = UDim2.fromOffset(230, 22)
+	nm.Position = UDim2.fromOffset(58, 8)
 	nm.BackgroundTransparency = 1
 	nm.Text = nameTxt
 	nm.TextColor3 = THEME.TextMain
 	nm.Font = THEME.FontHead
-	nm.TextSize = 12
+	nm.TextSize = 13
 	nm.TextXAlignment = Enum.TextXAlignment.Left
 	nm.ZIndex = 7
 	nm.Parent = card
 
-	local clk = Instance.new("TextLabel")
-	clk.Size = UDim2.fromOffset(84, 22)
-	clk.Position = UDim2.new(1, -92, 0, 4)
-	clk.BackgroundColor3 = Color3.fromRGB(26, 30, 56)
-	clk.BorderSizePixel = 0
-	clk.Text = "--:--"
-	clk.TextColor3 = THEME.TextGold
-	clk.Font = THEME.FontBold
-	clk.TextSize = 12
-	clk.ZIndex = 7
-	clk.Parent = card
-	addCorner(clk, 6)
-
 	local cap = Instance.new("TextLabel")
-	cap.Size = UDim2.new(1, -20, 0, 22)
-	cap.Position = UDim2.fromOffset(10, 29)
+	cap.Size = UDim2.fromOffset(234, 22)
+	cap.Position = UDim2.fromOffset(58, 33)
 	cap.BackgroundTransparency = 1
-	cap.Text = "Quân ăn được: chưa có"
+	cap.Text = "Chưa ăn quân nào"
 	cap.TextColor3 = THEME.TextMuted
 	cap.Font = THEME.FontBody
 	cap.TextSize = 10
@@ -1338,26 +1532,40 @@ local function makePlayerCard(yPos, nameTxt)
 	cap.ZIndex = 7
 	cap.Parent = card
 
-	return { Card = card, Stroke = st, Name = nm, Clock = clk, Cap = cap }
+	local clk = Instance.new("TextLabel")
+	clk.Size = UDim2.fromOffset(84, 34)
+	clk.Position = UDim2.new(1, -92, 0.5, -17)
+	clk.BackgroundColor3 = Color3.fromRGB(26, 30, 56)
+	clk.BorderSizePixel = 0
+	clk.Text = "--:--"
+	clk.TextColor3 = THEME.TextGold
+	clk.Font = THEME.FontBold
+	clk.TextSize = 14
+	clk.ZIndex = 7
+	clk.Parent = card
+	addCorner(clk, 8)
+	local clkSt = addStroke(clk, Color3.fromRGB(68, 78, 126), 1.3)
+
+	return { Card = card, Stroke = st, Avatar = avBg, AvatarSide = "", Name = nm, Clock = clk, ClockStroke = clkSt, Cap = cap }
 end
 
+-- The doi thu o TREN, Lich su o GIUA, The cua ban o DUOI (dong bo truc tiep voi ban co!)
 UI.topCard = makePlayerCard(8, "Đen (Máy)")
-UI.botCard = makePlayerCard(70, "Trắng (Bạn)")
 
--- Lich su nuoc di
+-- Lich su nuoc di o giua
 local histBox = Instance.new("Frame")
-histBox.Size = UDim2.new(1, -16, 0, 142)
-histBox.Position = UDim2.fromOffset(8, 134)
+histBox.Size = UDim2.new(1, -16, 0, 146)
+histBox.Position = UDim2.fromOffset(8, 78)
 histBox.BackgroundColor3 = Color3.fromRGB(13, 16, 32)
 histBox.BorderSizePixel = 0
 histBox.ZIndex = 6
 histBox.Parent = sidePanel
-addCorner(histBox, 9)
-addStroke(histBox, Color3.fromRGB(58, 68, 112), 1.3)
+addCorner(histBox, 10)
+addStroke(histBox, Color3.fromRGB(58, 68, 112), 1.4)
 
 local histTitle = Instance.new("TextLabel")
-histTitle.Size = UDim2.new(1, -16, 0, 20)
-histTitle.Position = UDim2.fromOffset(8, 4)
+histTitle.Size = UDim2.fromOffset(200, 22)
+histTitle.Position = UDim2.fromOffset(10, 4)
 histTitle.BackgroundTransparency = 1
 histTitle.Text = "LỊCH SỬ NƯỚC ĐI"
 histTitle.TextColor3 = THEME.TextGold
@@ -1367,9 +1575,23 @@ histTitle.TextXAlignment = Enum.TextXAlignment.Left
 histTitle.ZIndex = 7
 histTitle.Parent = histBox
 
+local histCount = Instance.new("TextLabel")
+histCount.Size = UDim2.fromOffset(90, 18)
+histCount.Position = UDim2.new(1, -98, 0, 6)
+histCount.BackgroundColor3 = Color3.fromRGB(24, 30, 56)
+histCount.BorderSizePixel = 0
+histCount.Text = "0 nước"
+histCount.TextColor3 = THEME.TextCyan
+histCount.Font = THEME.FontHead
+histCount.TextSize = 10
+histCount.ZIndex = 7
+histCount.Parent = histBox
+addCorner(histCount, 6)
+UI.histCount = histCount
+
 local histScroll = Instance.new("ScrollingFrame")
-histScroll.Size = UDim2.new(1, -12, 1, -26)
-histScroll.Position = UDim2.fromOffset(6, 24)
+histScroll.Size = UDim2.new(1, -14, 1, -30)
+histScroll.Position = UDim2.fromOffset(8, 26)
 histScroll.BackgroundTransparency = 1
 histScroll.BorderSizePixel = 0
 histScroll.ScrollBarThickness = 4
@@ -1395,14 +1617,16 @@ histLbl.Parent = histScroll
 UI.histLbl = histLbl
 UI.histScroll = histScroll
 
--- 6 nut thao tac nhanh o duoi cot phai (2 hang x 3 nut)
-local undoBtn   = makeArcadeBtn(sidePanel, "ĐI LẠI",   UDim2.fromOffset(122, 34), UDim2.fromOffset(8,   286), Color3.fromRGB(68, 134, 218), Color3.fromRGB(34, 78, 158), 9, { TextSize = 11, ZIndex = 7 })
-local hintBtn   = makeArcadeBtn(sidePanel, "GỢI Ý",    UDim2.fromOffset(122, 34), UDim2.fromOffset(137, 286), Color3.fromRGB(228, 168, 42), Color3.fromRGB(168, 104, 18), 9, { TextSize = 11, ZIndex = 7 })
-local flipBtn   = makeArcadeBtn(sidePanel, "XOAY BÀN", UDim2.fromOffset(122, 34), UDim2.fromOffset(266, 286), Color3.fromRGB(132, 74, 208), Color3.fromRGB(82, 38, 148), 9, { TextSize = 11, ZIndex = 7 })
+UI.botCard = makePlayerCard(232, "Trắng (Bạn)")
 
-local themeBtn  = makeArcadeBtn(sidePanel, "ĐỔI MÀU",  UDim2.fromOffset(122, 36), UDim2.fromOffset(8,   328), Color3.fromRGB(58, 168, 148), Color3.fromRGB(28, 108, 92), 9, { TextSize = 11, ZIndex = 7 })
-local newBtn    = makeArcadeBtn(sidePanel, "VÁN MỚI",  UDim2.fromOffset(122, 36), UDim2.fromOffset(137, 328), Color3.fromRGB(54, 198, 92),  Color3.fromRGB(24, 132, 54), 9, { TextSize = 11, ZIndex = 7 })
-local lobbyBtn  = makeArcadeBtn(sidePanel, "VỀ SẢNH",  UDim2.fromOffset(122, 36), UDim2.fromOffset(266, 328), Color3.fromRGB(218, 62, 68),  Color3.fromRGB(148, 28, 36), 9, { TextSize = 11, ZIndex = 7 })
+-- 6 nut thao tac nhanh o duoi cot phai (2 hang x 3 nut deu nhau)
+local undoBtn   = makeArcadeBtn(sidePanel, "ĐI LẠI",   UDim2.fromOffset(126, 38), UDim2.fromOffset(8,   302), Color3.fromRGB(68, 134, 218), Color3.fromRGB(34, 78, 158), 9, { TextSize = 11, ZIndex = 7 })
+local hintBtn   = makeArcadeBtn(sidePanel, "GỢI Ý",    UDim2.fromOffset(126, 38), UDim2.fromOffset(141, 302), Color3.fromRGB(228, 168, 42), Color3.fromRGB(168, 104, 18), 9, { TextSize = 11, ZIndex = 7 })
+local flipBtn   = makeArcadeBtn(sidePanel, "XOAY BÀN", UDim2.fromOffset(126, 38), UDim2.fromOffset(274, 302), Color3.fromRGB(132, 74, 208), Color3.fromRGB(82, 38, 148), 9, { TextSize = 11, ZIndex = 7 })
+
+local themeBtn  = makeArcadeBtn(sidePanel, "ĐỔI MÀU",  UDim2.fromOffset(126, 38), UDim2.fromOffset(8,   348), Color3.fromRGB(58, 168, 148), Color3.fromRGB(28, 108, 92), 9, { TextSize = 11, ZIndex = 7 })
+local newBtn    = makeArcadeBtn(sidePanel, "VÁN MỚI",  UDim2.fromOffset(126, 38), UDim2.fromOffset(141, 348), Color3.fromRGB(54, 198, 92),  Color3.fromRGB(24, 132, 54), 9, { TextSize = 11, ZIndex = 7 })
+local lobbyBtn  = makeArcadeBtn(sidePanel, "VỀ SẢNH",  UDim2.fromOffset(126, 38), UDim2.fromOffset(274, 348), Color3.fromRGB(218, 62, 68),  Color3.fromRGB(148, 28, 36), 9, { TextSize = 11, ZIndex = 7 })
 
 -- Popup chon quan Phong Cap Tot (Hau / Xe / Tuong / Ma)
 local promoOv = Instance.new("TextButton")
@@ -1540,7 +1764,10 @@ local endLobbyBtn  = makeArcadeBtn(endBox, "VỀ SẢNH",  UDim2.fromOffset(156,
 -- LOGIC VAN CO, HIEN THI BAN CO & TUONG TAC
 -- ============================================================
 function FN.refreshLobbyStats()
-	UI.statLbl.Text = string.format("Thắng: %d  •  Hòa: %d  •  Thua: %d", saveState.Wins, saveState.Draws, saveState.Losses)
+	if UI.statWin then UI.statWin.Text = tostring(saveState.Wins) end
+	if UI.statDraw then UI.statDraw.Text = tostring(saveState.Draws) end
+	if UI.statLoss then UI.statLoss.Text = tostring(saveState.Losses) end
+	if FN.refreshLobbyPreview then FN.refreshLobbyPreview() end
 end
 
 local function fmtClock(sec)
@@ -1567,6 +1794,12 @@ end
 function FN.renderBoard()
 	local th = BOARD_THEMES[saveState.ThemeIdx] or BOARD_THEMES[1]
 	UI.boardFrame.BackgroundColor3 = th.Border
+	for i = 1, 8 do
+		local rIdx = G.flipped and i or (9 - i)
+		local fIdx = G.flipped and (9 - i) or i
+		if UI.rankLbls[i] then UI.rankLbls[i].Text = tostring(rIdx) end
+		if UI.fileLbls[i] then UI.fileLbls[i].Text = FILES[fIdx] end
+	end
 	local checkSide = FN.isInCheck(G.board, G.turn) and G.turn or nil
 	local kingR, kingC = nil, nil
 	if checkSide then kingR, kingC = FN.findKing(G.board, checkSide) end
@@ -1588,11 +1821,7 @@ function FN.renderBoard()
 			end
 			tile.Btn.BackgroundColor3 = baseCol
 
-			-- Toa do a-h & 1-8 o mep ban co
-			tile.CoordF.Text = (vr == 8) and FILES[c] or ""
-			tile.CoordF.TextColor3 = isLight and th.Dark or th.Light
-			tile.CoordR.Text = (vc == 1) and tostring(9 - r) or ""
-			tile.CoordR.TextColor3 = isLight and th.Dark or th.Light
+			-- Toa do duoc ve o ranh vien ngoai ban co
 
 			-- Highlight o dang chon / bi chieu / goi y
 			if kingR == r and kingC == c then
@@ -1656,8 +1885,26 @@ function FN.renderBoard()
 	UI.botCard.Clock.Text = fmtClock(botSide == "w" and G.timeW or G.timeB)
 	UI.topCard.Cap.Text = formatCaptured(topSide == "w" and G.capturedW or G.capturedB, topSide == "w" and (matW - matB) or (matB - matW))
 	UI.botCard.Cap.Text = formatCaptured(botSide == "w" and G.capturedW or G.capturedB, botSide == "w" and (matW - matB) or (matB - matW))
-	UI.topCard.Stroke.Color = (not G.over and G.turn == topSide) and THEME.TextGold or Color3.fromRGB(64, 74, 118)
-	UI.botCard.Stroke.Color = (not G.over and G.turn == botSide) and THEME.TextGold or Color3.fromRGB(64, 74, 118)
+	local topActive = (not G.over and G.turn == topSide)
+	local botActive = (not G.over and G.turn == botSide)
+	UI.topCard.Stroke.Color = topActive and THEME.TextGold or Color3.fromRGB(64, 74, 118)
+	UI.botCard.Stroke.Color = botActive and THEME.TextGold or Color3.fromRGB(64, 74, 118)
+	UI.topCard.ClockStroke.Color = topActive and THEME.TextGold or Color3.fromRGB(68, 78, 126)
+	UI.botCard.ClockStroke.Color = botActive and THEME.TextGold or Color3.fromRGB(68, 78, 126)
+	if UI.topCard.AvatarSide ~= topSide then
+		UI.topCard.AvatarSide = topSide
+		for _, ch in ipairs(UI.topCard.Avatar:GetChildren()) do
+			if ch:IsA("Frame") then ch:Destroy() end
+		end
+		FN.buildPieceVisual(UI.topCard.Avatar, topSide .. "K", 36, 8)
+	end
+	if UI.botCard.AvatarSide ~= botSide then
+		UI.botCard.AvatarSide = botSide
+		for _, ch in ipairs(UI.botCard.Avatar:GetChildren()) do
+			if ch:IsA("Frame") then ch:Destroy() end
+		end
+		FN.buildPieceVisual(UI.botCard.Avatar, botSide .. "K", 36, 8)
+	end
 
 	if G.over then
 		UI.statusPill.Text = G.resultText
@@ -1677,6 +1924,7 @@ function FN.renderBoard()
 	end
 
 	-- Cap nhat lich su nuoc di
+	if UI.histCount then UI.histCount.Text = tostring(#G.notations) .. " nước" end
 	if #G.notations == 0 then
 		UI.histLbl.Text = "Chưa có nước đi nào."
 	else
