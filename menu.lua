@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VAY v1.5 - HUONG DAN CACH CHOI CHI TIET + BO TAB KY HIEU CU CHUAN QUOC TE (9x9 | 13x13 | 19x19)
+-- CO VAY v1.6 - NANG CAP CHUAN HOA 5 CAP DO KHO AI + DOC 2 NUOC TOAN CUC CHUAN QUOC TE (9x9 | 13x13 | 19x19)
 -- Full-Screen Mobile & PC | Tu dong luu van choi | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -40,11 +40,11 @@ local BOARD_THEMES = {
 }
 
 local DIFF_CFG = {
-	{ Name = "Dễ",          TopK = 12, Noise = 42, Lookahead = false, PassAggro = 0.2 },
-	{ Name = "Bình Thường", TopK = 6,  Noise = 22, Lookahead = false, PassAggro = 0.4 },
-	{ Name = "Khó",         TopK = 3,  Noise = 9,  Lookahead = true,  PassAggro = 0.6 },
-	{ Name = "Siêu Khó",    TopK = 2,  Noise = 3,  Lookahead = true,  PassAggro = 0.8 },
-	{ Name = "Địa Ngục",    TopK = 1,  Noise = 0,  Lookahead = true,  PassAggro = 1.0 },
+	{ Name = "Dễ",          TopK = 14, Noise = 48, MissAtari = 0.45, UseOpening = false, Lookahead = false, VerifyK = 0,  SimScore = false, DeepAttack = false, PassAggro = 0.2 },
+	{ Name = "Bình Thường", TopK = 7,  Noise = 24, MissAtari = 0.22, UseOpening = true,  Lookahead = false, VerifyK = 0,  SimScore = false, DeepAttack = false, PassAggro = 0.4 },
+	{ Name = "Khó",         TopK = 3,  Noise = 8,  MissAtari = 0.0,  UseOpening = true,  Lookahead = true,  VerifyK = 8,  SimScore = false, DeepAttack = false, PassAggro = 0.6 },
+	{ Name = "Siêu Khó",    TopK = 2,  Noise = 2,  MissAtari = 0.0,  UseOpening = true,  Lookahead = true,  VerifyK = 12, SimScore = true,  DeepAttack = false, PassAggro = 0.8 },
+	{ Name = "Địa Ngục",    TopK = 1,  Noise = 0,  MissAtari = 0.0,  UseOpening = true,  Lookahead = true,  VerifyK = 16, SimScore = true,  DeepAttack = true,  PassAggro = 1.0 },
 }
 
 local BOARD_SIZES = { 9, 13, 19 }
@@ -374,7 +374,6 @@ function FN.scoreBoard(b, n)
 	local terrMap = FN.newBoard(n)
 
 	for r = 1, n do
-		if n >= 13 and (r % 5 == 0) then task.wait() end
 		for c = 1, n do
 			local v = b[r][c]
 			if v == 1 then stonesB = stonesB + 1
@@ -551,22 +550,21 @@ function FN.isEmptyTriangle(b, n, r, c, side)
 	return false
 end
 
--- 2-Ply Tactical Verification: detects Ladder/Snapback traps and unaddressed Counter-Captures
-function FN.evalTwoPlySafety(b, n, r, c, side, koHash, capCnt)
+-- 2-Ply Tactical + Territory + Counter-Threat Verification (for Kho / Sieu Kho / Dia Nguc)
+function FN.evalTwoPlySafety(b, n, r, c, side, koHash, cfg, baseLead)
 	local ok, _, nb, cap, newHash = FN.tryPlay(b, n, r, c, side, koHash)
 	if not ok then return -500 end
 	local opp = 3 - side
 	local adjScore = 0
 	local myGrp, newLibs, myLibsList = FN.getGroupAndLiberties(nb, n, r, c)
 
-	-- 1. If our move leaves us with 2 liberties, check if opponent can trap us in Atari with no escape (Ladder / Snapback)
+	-- 1. Ladder / Snapback trap detection when move leaves 2 liberties
 	if newLibs == 2 and #cap == 0 and type(myLibsList) == "table" and #myLibsList == 2 then
 		local trapped = false
 		for i = 1, 2 do
 			local lr, lc = myLibsList[i][1], myLibsList[i][2]
 			local okOpp, _, nb2 = FN.tryPlay(nb, n, lr, lc, opp, newHash)
 			if okOpp then
-				-- Check our remaining liberty after opponent plays Atari
 				local escIdx = 3 - i
 				local er, ec = myLibsList[escIdx][1], myLibsList[escIdx][2]
 				local okEsc, _, nb3, capEsc = FN.tryPlay(nb2, n, er, ec, side, "")
@@ -581,11 +579,11 @@ function FN.evalTwoPlySafety(b, n, r, c, side, koHash, capCnt)
 			end
 		end
 		if trapped then
-			adjScore = adjScore - (72 + #myGrp * 24)
+			adjScore = adjScore - (78 + #myGrp * 28)
 		end
 	end
 
-	-- 2. Check if any adjacent friendly group is STILL in 1-liberty Atari and opponent can capture it immediately
+	-- 2. Penalize leaving adjacent friendly groups in 1-liberty Atari
 	local seenOwn = {}
 	for d = 1, 4 do
 		local nr, nc = r + DIRS[d][1], c + DIRS[d][2]
@@ -595,10 +593,36 @@ function FN.evalTwoPlySafety(b, n, r, c, side, koHash, capCnt)
 				local grp, libs = FN.getGroupAndLiberties(nb, n, nr, nc)
 				for _, s in ipairs(grp) do seenOwn[s[1] * 32 + s[2]] = true end
 				if libs == 1 and #cap == 0 then
-					adjScore = adjScore - (48 + #grp * 22)
+					adjScore = adjScore - (54 + #grp * 24)
 				end
 			end
 		end
+	end
+
+	-- 3. Territory & Capture Point Gain (Sieu Kho & Dia Nguc)
+	if cfg.SimScore then
+		local scB, scW = FN.scoreBoard(nb, n)
+		local newLead = (side == 1) and (scB - scW) or (scW - scB)
+		local gain = newLead - baseLead
+		adjScore = adjScore + gain * (cfg.DeepAttack and 13 or 8)
+	end
+
+	-- 4. Dia Nguc Deep Counter-Threat Check: scan local 3x3 for opponent immediate capture/atari reply
+	if cfg.DeepAttack then
+		local worstCounter = 0
+		for dr = -2, 2 do
+			for dc = -2, 2 do
+				local orr, occ = r + dr, c + dc
+				if orr >= 1 and orr <= n and occ >= 1 and occ <= n and nb[orr][occ] == 0 then
+					local okO, _, nbO, capO = FN.tryPlay(nb, n, orr, occ, opp, newHash)
+					if okO and #capO > 0 then
+						local threat = 65 + #capO * 44
+						if threat > worstCounter then worstCounter = threat end
+					end
+				end
+			end
+		end
+		adjScore = adjScore - worstCounter * 0.75
 	end
 
 	return adjScore
@@ -608,13 +632,19 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 	local cfg = DIFF_CFG[diffIdx] or DIFF_CFG[3]
 	local opp = 3 - side
 	local candidates = {}
+	local capMul = G.isCaptureMode and 1.65 or 1.0
 
-	-- Precompute stone count & star points
+	-- Precompute stone count & current score baseline
 	local totalStones = 0
 	for r = 1, n do
 		for c = 1, n do
 			if b[r][c] ~= 0 then totalStones = totalStones + 1 end
 		end
+	end
+	local baseLead = 0
+	if cfg.SimScore then
+		local scB0, scW0 = FN.scoreBoard(b, n)
+		baseLead = (side == 1) and (scB0 - scW0) or (scW0 - scB0)
 	end
 
 	-- Precompute adjacent group info for fast tactical scoring
@@ -637,7 +667,11 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 	local lastR, lastC = nil, nil
 	if G.lastMove and G.lastMove.r then lastR, lastC = G.lastMove.r, G.lastMove.c end
 
+	-- On Easy / Normal, occasionally overlook an Atari chance so lower tiers feel genuinely fair
+	local blindAtari = (cfg.MissAtari > 0) and (math.random() < cfg.MissAtari)
+
 	for r = 1, n do
+		if n >= 13 and (r % 5 == 0) then task.wait() end
 		for c = 1, n do
 			if b[r][c] == 0 then
 				local ownEye = FN.isTrueEye(b, n, r, c, side)
@@ -679,7 +713,7 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 				end
 
 				local distEdge = math.min(r - 1, n - r, c - 1, n - c)
-				local openBonus = FN.getOpeningBonus(b, n, r, c, side, opp, totalStones)
+				local openBonus = cfg.UseOpening and FN.getOpeningBonus(b, n, r, c, side, opp, totalStones) or 0
 				local nearAction = (adjOwn > 0 or adjOpp > 0 or openBonus > 0)
 				if not nearAction then
 					for dr = -2, 2 do
@@ -699,34 +733,43 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 						local score = openBonus
 						local _, newLibs = FN.getGroupAndLiberties(nb, n, r, c)
 
-						-- 1. Capturing enemy stones (highest priority!)
+						-- 1. Capturing enemy stones
 						if #cap > 0 then
-							score = score + 118 + #cap * 52
+							local capPts = (120 + #cap * 54) * capMul
+							if blindAtari then capPts = capPts * 0.35 end
+							-- Instant win check in Capture-5 mode!
+							local curCaps = (side == 1) and G.capB or G.capW
+							if G.isCaptureMode and (curCaps + #cap >= G.captureGoal) and not blindAtari then
+								capPts = capPts + 500
+							end
+							score = score + capPts
 						end
 
-						-- 2. Escaping own Atari (only if it actually increases liberties!)
+						-- 2. Escaping own Atari
 						if maxOwnAtariSz > 0 then
 							if newLibs >= 2 then
-								score = score + 88 + maxOwnAtariSz * 38 + math.min(newLibs, 4) * 7
+								local escPts = (90 + maxOwnAtariSz * 40 + math.min(newLibs, 4) * 7) * capMul
+								if blindAtari then escPts = escPts * 0.30 end
+								score = score + escPts
 							elseif #cap == 0 then
-								score = score - 60
+								score = score - 64 * capMul
 							end
 						end
 
-						-- 3. Putting enemy group(s) into Atari (+ massive Double-Atari bonus!)
+						-- 3. Putting enemy group(s) into Atari (+ Double-Atari!)
 						if putOppInAtari > 0 and newLibs >= 2 then
-							score = score + 48 + putOppInAtari * 20
-							if putOppAtariGroups >= 2 then
-								score = score + 115 -- Double Atari!
-							end
+							local atPts = (50 + putOppInAtari * 22) * capMul
+							if putOppAtariGroups >= 2 then atPts = atPts + 120 * capMul end
+							if blindAtari then atPts = atPts * 0.35 end
+							score = score + atPts
 						end
 
-						-- 4. Avoid self-atari unless capturing or snapback
+						-- 4. Avoid self-atari unless capturing
 						if newLibs == 1 and #cap == 0 then
-							score = score - 82
+							score = score - (86 * capMul)
 						end
 
-						-- 5. Tactical shape: cut / connect / hane / vital eye-break / empty-triangle penalty
+						-- 5. Tactical shape & influence
 						local diagOwn, diagOpp = 0, 0
 						for dr = -1, 1, 2 do
 							for dc = -1, 1, 2 do
@@ -738,41 +781,41 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 							end
 						end
 
-						if adjOpp >= 2 and newLibs >= 2 then score = score + 26 end -- sharp cut
-						if adjOwn >= 2 and diagOpp >= 1 then score = score + 24 end -- solid connection under pressure
-						if adjOpp >= 1 and diagOwn >= 1 and newLibs >= 2 then score = score + 16 end -- hane / tiger's mouth
-						if adjOwn == 0 and adjOpp == 0 and diagOwn == 1 and diagOpp == 0 then score = score + 9 end -- keima / kosumi
+						if adjOpp >= 2 and newLibs >= 2 then score = score + 28 end
+						if adjOwn >= 2 and diagOpp >= 1 then score = score + 26 end
+						if adjOpp >= 1 and diagOwn >= 1 and newLibs >= 2 then score = score + 18 end
+						if adjOwn == 0 and adjOpp == 0 and diagOwn == 1 and diagOpp == 0 then score = score + 10 end
 
 						-- Vital point (breaking opponent's eye space)
 						if FN.isTrueEye(b, n, r, c, opp) and (newLibs >= 2 or #cap > 0) then
-							score = score + 34
+							score = score + 38
 						end
 
-						-- Penalize Empty Triangle bad shape unless capturing or escaping Atari
+						-- Penalize Empty Triangle & own-eye fill
 						if #cap == 0 and maxOwnAtariSz == 0 and adjOwn >= 2 and FN.isEmptyTriangle(b, n, r, c, side) then
-							score = score - 22
+							score = score - (cfg.Lookahead and 26 or 12)
 						end
 						if adjOwn >= 3 and adjOpp == 0 and #cap == 0 then score = score - 28 end
-						if ownEye and #cap == 0 then score = score - 125 end
+						if ownEye and #cap == 0 then score = score - 135 end
 
-						-- 6. Opening star points & 3rd/4th line territory
+						-- 6. Opening & 3rd/4th line territory expansion
 						if isEarly then
-							if starMap[r * 32 + c] and openBonus == 0 then score = score + 22 end
+							if starMap[r * 32 + c] and openBonus == 0 then score = score + (cfg.UseOpening and 22 or 8) end
 							if distEdge == 2 or distEdge == 3 then score = score + 12 end
 							if distEdge == 0 then score = score - 24 end
 						else
 							if distEdge == 0 and adjOpp == 0 and adjOwn == 0 then score = score - 18 end
-							if distEdge == 2 or distEdge == 3 then score = score + 5 end
+							if distEdge == 2 or distEdge == 3 then score = score + 6 end
 						end
 
 						-- 7. Local urgency near opponent's last move
 						if lastR then
 							local md = math.abs(r - lastR) + math.abs(c - lastC)
-							if md <= 2 then score = score + 15
-							elseif md <= 4 then score = score + 6 end
+							if md <= 2 then score = score + 16
+							elseif md <= 4 then score = score + 7 end
 						end
 
-						-- 8. Liberty & breathing room bonus
+						-- 8. Liberty bonus
 						score = score + math.min(newLibs, 4) * 3
 
 						-- Add calibrated difficulty noise
@@ -780,7 +823,7 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 							score = score + (math.random() * 2 - 1) * cfg.Noise
 						end
 
-						candidates[#candidates + 1] = { r = r, c = c, score = score, capCnt = #cap }
+						candidates[#candidates + 1] = { r = r, c = c, score = score }
 					end
 				end
 			end
@@ -793,26 +836,29 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 
 	table.sort(candidates, function(a, b2) return a.score > b2.score end)
 
-	-- 9. Genuine 2-Ply Tactical Verification on Top-K candidates for Khó / Siêu Khó / Địa Ngục
-	if cfg.Lookahead then
-		local verifyN = math.min((diffIdx == 5) and 14 or ((diffIdx == 4) and 10 or 6), #candidates)
+	-- 9. 2-Ply Tactical + Territory + Deep Counter Verification for Kho / Sieu Kho / Dia Nguc
+	if cfg.Lookahead and cfg.VerifyK > 0 then
+		local verifyN = math.min(cfg.VerifyK, #candidates)
 		for i = 1, verifyN do
+			if n >= 13 and (i % 4 == 0) then task.wait() end
 			local cand = candidates[i]
-			cand.score = cand.score + FN.evalTwoPlySafety(b, n, cand.r, cand.c, side, koHash, cand.capCnt)
+			cand.score = cand.score + FN.evalTwoPlySafety(b, n, cand.r, cand.c, side, koHash, cfg, baseLead)
 		end
 		table.sort(candidates, function(a, b2) return a.score > b2.score end)
 	end
 
-	-- Intelligent Pass check in late game
+	-- Intelligent Pass check in late game (only in Standard Go, never Pass early in Capture-5)
 	local best = candidates[1]
-	if totalStones >= math.floor(n * n * 0.42) and best.score < (10 * cfg.PassAggro) then
-		return nil
-	end
-	if G.passCount >= 1 and best.score < 24 then
-		local scB, scW = FN.scoreBoard(b, n)
-		local myLead = (side == 1) and (scB - scW) or (scW - scB)
-		if myLead > 0 or best.score < 14 then
+	if not G.isCaptureMode then
+		if totalStones >= math.floor(n * n * 0.45) and best.score < (10 * cfg.PassAggro) then
 			return nil
+		end
+		if G.passCount >= 1 and best.score < 24 then
+			local scB, scW = FN.scoreBoard(b, n)
+			local myLead = (side == 1) and (scB - scW) or (scW - scB)
+			if myLead > 0 or best.score < 14 then
+				return nil
+			end
 		end
 	end
 
