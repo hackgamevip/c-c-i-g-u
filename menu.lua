@@ -1,5 +1,5 @@
 -- ============================================================
--- CO TUONG v1.3 - QUAN CO CHU VIET SAC NET + NUT DOI CHU ICON RIENG + PREVIEW BAN CO DEP
+-- CO TUONG v1.4 - THEM HUONG DAN CACH CHOI TRONG MUC ? + QUAN CO CHU VIET SAC NET
 -- Full-Screen Mobile & PC | Tu dong luu van choi | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1984,7 +1984,7 @@ do
 	addCorner(histCount, 5)
 	UI.histCount = histCount
 
-	-- Modal giai thich ky hieu Co Tuong
+	-- Modal huong dan Co Tuong (2 tab: Ky hieu nuoc di & Cach choi)
 	local helpOv = Instance.new("TextButton")
 	helpOv.Size = UDim2.fromScale(1, 1)
 	helpOv.BackgroundColor3 = Color3.fromRGB(6, 8, 18)
@@ -1998,49 +1998,99 @@ do
 	helpOv.Parent = mainFrame
 
 	local helpBox = Instance.new("Frame")
-	helpBox.Size = UDim2.fromOffset(424, 272)
+	helpBox.Size = UDim2.fromOffset(476, 342)
 	helpBox.Position = UDim2.fromScale(0.5, 0.5)
 	helpBox.AnchorPoint = Vector2.new(0.5, 0.5)
 	helpBox.BackgroundColor3 = Color3.fromRGB(22, 22, 46)
 	helpBox.BorderSizePixel = 0
+	helpBox.Active = true
 	helpBox.ZIndex = 65
 	helpBox.Parent = helpOv
 	addCorner(helpBox, 14)
 	addStroke(helpBox, THEME.TextGold, 2.2)
 
 	local helpTtl = Instance.new("TextLabel")
-	helpTtl.Size = UDim2.new(1, -24, 0, 28)
-	helpTtl.Position = UDim2.fromOffset(12, 10)
+	helpTtl.Size = UDim2.new(1, -24, 0, 26)
+	helpTtl.Position = UDim2.fromOffset(12, 8)
 	helpTtl.BackgroundTransparency = 1
-	helpTtl.Text = "GIẢI THÍCH KÝ HIỆU NƯỚC ĐI CỜ TƯỚNG"
+	helpTtl.Text = "HƯỚNG DẪN CỜ TƯỚNG"
 	helpTtl.TextColor3 = THEME.TextGold
 	helpTtl.Font = THEME.FontBold
 	helpTtl.TextSize = 14
 	helpTtl.ZIndex = 66
 	helpTtl.Parent = helpBox
 
+	-- Thanh chuyen Tab: Ky hieu nuoc di | Cach choi
+	local helpTabBar = Instance.new("Frame")
+	helpTabBar.Size = UDim2.new(1, -28, 0, 30)
+	helpTabBar.Position = UDim2.fromOffset(14, 38)
+	helpTabBar.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
+	helpTabBar.BorderSizePixel = 0
+	helpTabBar.ZIndex = 66
+	helpTabBar.Parent = helpBox
+	addCorner(helpTabBar, 8)
+	addStroke(helpTabBar, Color3.fromRGB(68, 72, 118), 1.2)
+
+	local tabNotation = Instance.new("TextButton")
+	tabNotation.Size = UDim2.new(0.5, -4, 1, -6)
+	tabNotation.Position = UDim2.fromOffset(3, 3)
+	tabNotation.BackgroundColor3 = Color3.fromRGB(46, 114, 210)
+	tabNotation.BorderSizePixel = 0
+	tabNotation.Text = "KÝ HIỆU NƯỚC ĐI"
+	tabNotation.TextColor3 = Color3.fromRGB(255, 255, 255)
+	tabNotation.Font = THEME.FontBold
+	tabNotation.TextSize = 11
+	tabNotation.AutoButtonColor = false
+	tabNotation.ZIndex = 67
+	tabNotation.Parent = helpTabBar
+	addCorner(tabNotation, 6)
+	local tabNotStroke = addStroke(tabNotation, THEME.TextGold, 1.4)
+
+	local tabRules = Instance.new("TextButton")
+	tabRules.Size = UDim2.new(0.5, -4, 1, -6)
+	tabRules.Position = UDim2.new(0.5, 1, 0, 3)
+	tabRules.BackgroundColor3 = Color3.fromRGB(26, 28, 54)
+	tabRules.BorderSizePixel = 0
+	tabRules.Text = "HƯỚNG DẪN CÁCH CHƠI"
+	tabRules.TextColor3 = THEME.TextMuted
+	tabRules.Font = THEME.FontBold
+	tabRules.TextSize = 11
+	tabRules.AutoButtonColor = false
+	tabRules.ZIndex = 67
+	tabRules.Parent = helpTabBar
+	addCorner(tabRules, 6)
+	local tabRulesStroke = addStroke(tabRules, Color3.fromRGB(56, 60, 98), 1.0)
+
 	local helpBody = Instance.new("Frame")
-	helpBody.Size = UDim2.new(1, -28, 0, 174)
-	helpBody.Position = UDim2.fromOffset(14, 42)
+	helpBody.Size = UDim2.new(1, -28, 0, 212)
+	helpBody.Position = UDim2.fromOffset(14, 74)
 	helpBody.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
 	helpBody.BorderSizePixel = 0
+	helpBody.ClipsDescendants = true
 	helpBody.ZIndex = 66
 	helpBody.Parent = helpBox
 	addCorner(helpBody, 10)
 	addStroke(helpBody, Color3.fromRGB(68, 72, 118), 1.3)
 
+	-- Tab 1: Ky hieu nuoc di
+	local paneNotation = Instance.new("Frame")
+	paneNotation.Size = UDim2.fromScale(1, 1)
+	paneNotation.BackgroundTransparency = 1
+	paneNotation.ZIndex = 67
+	paneNotation.Parent = helpBody
+
 	local helpRows = {
-		{ K = "Tg / S / T",  V = "Tướng / Sĩ / Tượng",                  Col = THEME.TextGold },
-		{ K = "X / M / P / B", V = "Xe / Mã / Pháo / Tốt (Binh)",       Col = Color3.fromRGB(252, 246, 224) },
-		{ K = ". (Bình)",    V = "Đi ngang sang cột đích (vd: P2.5)",   Col = THEME.TextCyan },
-		{ K = "+ (Tấn)",     V = "Đi tiến lên phía đối thủ (vd: M2+3)", Col = THEME.TextGreen },
-		{ K = "- (Thoái)",   V = "Đi lùi về phía mình (vd: X9-2)",      Col = THEME.TextPurple },
-		{ K = "x  và  #",    V = "x là Ăn quân, # là Chiếu bí",         Col = THEME.TextRed },
+		{ K = "Tg / S / T",    V = "Tướng / Sĩ / Tượng",                  Col = THEME.TextGold },
+		{ K = "X / M / P / B", V = "Xe / Mã / Pháo / Tốt (Binh)",         Col = Color3.fromRGB(252, 246, 224) },
+		{ K = ". (Bình)",      V = "Đi ngang sang cột đích (vd: P2.5)",   Col = THEME.TextCyan },
+		{ K = "+ (Tấn)",       V = "Đi tiến lên phía đối thủ (vd: M2+3)", Col = THEME.TextGreen },
+		{ K = "- (Thoái)",     V = "Đi lùi về phía mình (vd: X9-2)",      Col = THEME.TextPurple },
+		{ K = "x  và  #",      V = "x là Ăn quân, # là Chiếu bí",         Col = THEME.TextRed },
 	}
 	for ri, hr in ipairs(helpRows) do
-		local ry = 8 + (ri - 1) * 27
+		local ry = 11 + (ri - 1) * 32
 		local kLbl = Instance.new("TextLabel")
-		kLbl.Size = UDim2.fromOffset(118, 22)
+		kLbl.Size = UDim2.fromOffset(118, 25)
 		kLbl.Position = UDim2.fromOffset(10, ry)
 		kLbl.BackgroundColor3 = Color3.fromRGB(26, 28, 54)
 		kLbl.BorderSizePixel = 0
@@ -2048,28 +2098,112 @@ do
 		kLbl.TextColor3 = hr.Col
 		kLbl.Font = Enum.Font.GothamBold
 		kLbl.TextSize = 10
-		kLbl.ZIndex = 67
-		kLbl.Parent = helpBody
+		kLbl.ZIndex = 68
+		kLbl.Parent = paneNotation
 		addCorner(kLbl, 5)
 
 		local vLbl = Instance.new("TextLabel")
-		vLbl.Size = UDim2.new(1, -140, 0, 22)
-		vLbl.Position = UDim2.fromOffset(134, ry)
+		vLbl.Size = UDim2.new(1, -140, 0, 25)
+		vLbl.Position = UDim2.fromOffset(136, ry)
 		vLbl.BackgroundTransparency = 1
 		vLbl.Text = hr.V
 		vLbl.TextColor3 = THEME.TextMain
 		vLbl.Font = THEME.FontHead
 		vLbl.TextSize = 11
 		vLbl.TextXAlignment = Enum.TextXAlignment.Left
-		vLbl.ZIndex = 67
-		vLbl.Parent = helpBody
+		vLbl.ZIndex = 68
+		vLbl.Parent = paneNotation
 	end
 
+	-- Tab 2: Huong dan cach choi Co Tuong (cuon muot)
+	local paneRules = Instance.new("ScrollingFrame")
+	paneRules.Size = UDim2.new(1, -8, 1, -10)
+	paneRules.Position = UDim2.fromOffset(4, 5)
+	paneRules.BackgroundTransparency = 1
+	paneRules.BorderSizePixel = 0
+	paneRules.ScrollBarThickness = 4
+	paneRules.ScrollBarImageColor3 = THEME.TextGold
+	paneRules.CanvasSize = UDim2.fromOffset(0, 0)
+	paneRules.Visible = false
+	paneRules.ZIndex = 67
+	paneRules.Parent = helpBody
+
+	local ruleItems = {
+		{ K = "MỤC TIÊU", V = "Chiếu bí Tướng đối thủ hoặc khiến đối thủ hết nước đi hợp lệ. Quân Đỏ luôn đi trước.", Col = THEME.TextGold },
+		{ K = "TƯỚNG",    V = "Đi ngang hoặc dọc từng 1 ô trong cung 3x3. Hai Tướng không được đối mặt trực tiếp không có quân cản.", Col = THEME.TextRed },
+		{ K = "SĨ",       V = "Đi chéo từng 1 ô và chỉ được di chuyển bên trong cung 3x3 để bảo vệ Tướng.", Col = THEME.TextPurple },
+		{ K = "TƯỢNG",    V = "Đi chéo đúng 2 ô, không được qua sông. Bị cản nếu có quân đứng ngay tâm đường chéo.", Col = THEME.TextCyan },
+		{ K = "XE",       V = "Đi ngang hoặc dọc bao nhiêu ô tuỳ ý, miễn không bị quân khác cản đường.", Col = Color3.fromRGB(252, 246, 224) },
+		{ K = "MÃ",       V = "Đi hình chữ L: 1 ô thẳng rồi 1 ô chéo. Bị cản chân nếu có quân đứng ngay ô thẳng đầu tiên.", Col = THEME.TextGreen },
+		{ K = "PHÁO",     V = "Di chuyển giống Xe, nhưng khi ăn quân bắt buộc nhảy qua đúng 1 quân bất kỳ làm ngòi.", Col = Color3.fromRGB(246, 174, 86) },
+		{ K = "TỐT",      V = "Trước khi qua sông chỉ đi thẳng 1 ô. Sau khi qua sông đi thẳng hoặc ngang 1 ô, không đi lùi.", Col = Color3.fromRGB(168, 224, 152) },
+		{ K = "LUẬT CẤM", V = "Không được đi nước khiến Tướng mình bị chiếu, lộ mặt Tướng, hoặc đi lặp mãi để chiếu.", Col = Color3.fromRGB(238, 128, 148) },
+	}
+	local ruleY = 4
+	for _, rr in ipairs(ruleItems) do
+		local rCard = Instance.new("Frame")
+		rCard.Size = UDim2.new(1, -12, 0, 42)
+		rCard.Position = UDim2.fromOffset(4, ruleY)
+		rCard.BackgroundColor3 = Color3.fromRGB(22, 24, 48)
+		rCard.BorderSizePixel = 0
+		rCard.ZIndex = 68
+		rCard.Parent = paneRules
+		addCorner(rCard, 7)
+
+		local rk = Instance.new("TextLabel")
+		rk.Size = UDim2.fromOffset(78, 24)
+		rk.Position = UDim2.new(0, 7, 0.5, -12)
+		rk.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
+		rk.BorderSizePixel = 0
+		rk.Text = rr.K
+		rk.TextColor3 = rr.Col
+		rk.Font = Enum.Font.GothamBold
+		rk.TextSize = 10
+		rk.ZIndex = 69
+		rk.Parent = rCard
+		addCorner(rk, 5)
+
+		local rv = Instance.new("TextLabel")
+		rv.Size = UDim2.new(1, -98, 1, -6)
+		rv.Position = UDim2.fromOffset(92, 3)
+		rv.BackgroundTransparency = 1
+		rv.Text = rr.V
+		rv.TextColor3 = THEME.TextMain
+		rv.Font = THEME.FontHead
+		rv.TextSize = 10
+		rv.TextWrapped = true
+		rv.TextXAlignment = Enum.TextXAlignment.Left
+		rv.TextYAlignment = Enum.TextYAlignment.Center
+		rv.ZIndex = 69
+		rv.Parent = rCard
+
+		ruleY = ruleY + 47
+	end
+	paneRules.CanvasSize = UDim2.fromOffset(0, ruleY + 4)
+
+	local function setHelpTab(tabIdx)
+		local isNot = (tabIdx == 1)
+		paneNotation.Visible = isNot
+		paneRules.Visible = not isNot
+		tabNotation.BackgroundColor3 = isNot and Color3.fromRGB(46, 114, 210) or Color3.fromRGB(26, 28, 54)
+		tabNotation.TextColor3 = isNot and Color3.fromRGB(255, 255, 255) or THEME.TextMuted
+		tabNotStroke.Color = isNot and THEME.TextGold or Color3.fromRGB(56, 60, 98)
+		tabNotStroke.Thickness = isNot and 1.4 or 1.0
+		tabRules.BackgroundColor3 = (not isNot) and Color3.fromRGB(46, 114, 210) or Color3.fromRGB(26, 28, 54)
+		tabRules.TextColor3 = (not isNot) and Color3.fromRGB(255, 255, 255) or THEME.TextMuted
+		tabRulesStroke.Color = (not isNot) and THEME.TextGold or Color3.fromRGB(56, 60, 98)
+		tabRulesStroke.Thickness = (not isNot) and 1.4 or 1.0
+	end
+	tabNotation.MouseButton1Click:Connect(function() setHelpTab(1) end)
+	tabRules.MouseButton1Click:Connect(function() setHelpTab(2) end)
+
 	local helpOk = makeArcadeBtn(helpBox, "ĐÃ HIỂU", UDim2.fromOffset(148, 36), UDim2.new(0.5, -74, 1, -46), Color3.fromRGB(54, 172, 232), Color3.fromRGB(24, 92, 174), 9, { TextSize = 12, ZIndex = 66 })
-	histHelpBtn.MouseButton1Click:Connect(function() helpOv.Visible = true end)
+	histHelpBtn.MouseButton1Click:Connect(function()
+		paneRules.CanvasPosition = Vector2.new(0, 0)
+		helpOv.Visible = true
+	end)
 	helpOk.MouseButton1Click:Connect(function() helpOv.Visible = false end)
 	helpOv.MouseButton1Click:Connect(function() helpOv.Visible = false end)
-
 	local colHdr = Instance.new("Frame")
 	colHdr.Size = UDim2.new(1, -12, 0, 16)
 	colHdr.Position = UDim2.fromOffset(6, 25)
