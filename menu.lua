@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VAY v1.4 - CHONG LAG 60FPS + BAT 5 QUAN THANG + CHOT DIEM + CANH BAO KHI ATARI CHUAN QUOC TE (9x9 | 13x13 | 19x19)
+-- CO VAY v1.5 - HUONG DAN CACH CHOI CHI TIET + BO TAB KY HIEU CU CHUAN QUOC TE (9x9 | 13x13 | 19x19)
 -- Full-Screen Mobile & PC | Tu dong luu van choi | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1876,7 +1876,7 @@ UI.statEvent = makeMiniStat(3, "DIỄN BIẾN", "Komi +6.5", THEME.TextGold)
 local btnFinishNow = makeArcadeBtn(dashBox, "CHỐT ĐIỂM NGAY", UDim2.fromOffset(178, 32), UDim2.fromOffset(10, 117), Color3.fromRGB(224, 152, 42), Color3.fromRGB(152, 90, 18), 8, { TextSize = 10, ZIndex = 9 })
 local btnAtariTog, btnAtariLbl = makeArcadeBtn(dashBox, "CẢNH BÁO KHÍ: BẬT", UDim2.fromOffset(180, 32), UDim2.fromOffset(196, 117), Color3.fromRGB(186, 56, 74), Color3.fromRGB(118, 28, 44), 8, { TextSize = 10, ZIndex = 9 })
 -- ============================================================
--- HELP MODAL (?): 2 TABS (KY HIEU NUOC DI & HUONG DAN CACH CHOI)
+-- HELP MODAL (?): HUONG DAN CACH CHOI CO VAY CHI TIET
 -- ============================================================
 do
 	local helpOv = Instance.new("TextButton")
@@ -1892,7 +1892,7 @@ do
 	helpOv.Parent = mainFrame
 
 	local helpBox = Instance.new("Frame")
-	helpBox.Size = UDim2.fromOffset(476, 342)
+	helpBox.Size = UDim2.fromOffset(496, 352)
 	helpBox.Position = UDim2.fromScale(0.5, 0.5)
 	helpBox.AnchorPoint = Vector2.new(0.5, 0.5)
 	helpBox.BackgroundColor3 = Color3.fromRGB(22, 22, 46)
@@ -1905,58 +1905,18 @@ do
 
 	local helpTtl = Instance.new("TextLabel")
 	helpTtl.Size = UDim2.new(1, -24, 0, 26)
-	helpTtl.Position = UDim2.fromOffset(12, 8)
+	helpTtl.Position = UDim2.fromOffset(12, 9)
 	helpTtl.BackgroundTransparency = 1
-	helpTtl.Text = "HƯỚNG DẪN CỜ VÂY"
+	helpTtl.Text = "HƯỚNG DẪN CÁCH CHƠI CỜ VÂY"
 	helpTtl.TextColor3 = THEME.TextGold
 	helpTtl.Font = THEME.FontBold
 	helpTtl.TextSize = 14
 	helpTtl.ZIndex = 66
 	helpTtl.Parent = helpBox
 
-	local helpTabBar = Instance.new("Frame")
-	helpTabBar.Size = UDim2.new(1, -28, 0, 30)
-	helpTabBar.Position = UDim2.fromOffset(14, 38)
-	helpTabBar.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
-	helpTabBar.BorderSizePixel = 0
-	helpTabBar.ZIndex = 66
-	helpTabBar.Parent = helpBox
-	addCorner(helpTabBar, 8)
-	addStroke(helpTabBar, Color3.fromRGB(68, 72, 118), 1.2)
-
-	local tabNot = Instance.new("TextButton")
-	tabNot.Size = UDim2.new(0.5, -4, 1, -6)
-	tabNot.Position = UDim2.fromOffset(3, 3)
-	tabNot.BackgroundColor3 = Color3.fromRGB(46, 114, 210)
-	tabNot.BorderSizePixel = 0
-	tabNot.Text = "KÝ HIỆU NƯỚC ĐI"
-	tabNot.TextColor3 = Color3.fromRGB(255, 255, 255)
-	tabNot.Font = THEME.FontBold
-	tabNot.TextSize = 11
-	tabNot.AutoButtonColor = false
-	tabNot.ZIndex = 67
-	tabNot.Parent = helpTabBar
-	addCorner(tabNot, 6)
-	local tabNotSt = addStroke(tabNot, THEME.TextGold, 1.4)
-
-	local tabRul = Instance.new("TextButton")
-	tabRul.Size = UDim2.new(0.5, -4, 1, -6)
-	tabRul.Position = UDim2.new(0.5, 1, 0, 3)
-	tabRul.BackgroundColor3 = Color3.fromRGB(26, 28, 54)
-	tabRul.BorderSizePixel = 0
-	tabRul.Text = "HƯỚNG DẪN CÁCH CHƠI"
-	tabRul.TextColor3 = THEME.TextMuted
-	tabRul.Font = THEME.FontBold
-	tabRul.TextSize = 11
-	tabRul.AutoButtonColor = false
-	tabRul.ZIndex = 67
-	tabRul.Parent = helpTabBar
-	addCorner(tabRul, 6)
-	local tabRulSt = addStroke(tabRul, Color3.fromRGB(56, 60, 98), 1.0)
-
 	local helpBody = Instance.new("Frame")
-	helpBody.Size = UDim2.new(1, -28, 0, 212)
-	helpBody.Position = UDim2.fromOffset(14, 74)
+	helpBody.Size = UDim2.new(1, -28, 0, 254)
+	helpBody.Position = UDim2.fromOffset(14, 40)
 	helpBody.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
 	helpBody.BorderSizePixel = 0
 	helpBody.ClipsDescendants = true
@@ -1965,51 +1925,6 @@ do
 	addCorner(helpBody, 10)
 	addStroke(helpBody, Color3.fromRGB(68, 72, 118), 1.3)
 
-	-- Tab 1: Notation
-	local paneNot = Instance.new("Frame")
-	paneNot.Size = UDim2.fromScale(1, 1)
-	paneNot.BackgroundTransparency = 1
-	paneNot.ZIndex = 67
-	paneNot.Parent = helpBody
-
-	local notRows = {
-		{ K = "Cột A - T",    V = "Cột từ trái sang phải (bỏ chữ I để tránh nhầm số 1)", Col = THEME.TextGold },
-		{ K = "Hàng 1 - 19",  V = "Hàng đánh số từ cạnh dưới lên cạnh trên bàn cờ",     Col = THEME.TextCyan },
-		{ K = "D4 / Q16",     V = "Tọa độ giao điểm đặt quân (cột trước, hàng sau)",    Col = Color3.fromRGB(252, 246, 224) },
-		{ K = "xN (vd: x2)",  V = "Nước đi vừa ăn được N quân tù binh của đối thủ",     Col = THEME.TextRed },
-		{ K = "Bỏ lượt",      V = "Nhường lượt khi hết đất; 2 bên bỏ lượt liên tiếp là hết ván", Col = THEME.TextPurple },
-		{ K = "Điểm sao",     V = "Các chấm đen đậm trên bàn là vị trí khai cuộc chuẩn", Col = THEME.TextGreen },
-	}
-	for ri, hr in ipairs(notRows) do
-		local ry = 11 + (ri - 1) * 32
-		local kLbl = Instance.new("TextLabel")
-		kLbl.Size = UDim2.fromOffset(108, 25)
-		kLbl.Position = UDim2.fromOffset(10, ry)
-		kLbl.BackgroundColor3 = Color3.fromRGB(26, 28, 54)
-		kLbl.BorderSizePixel = 0
-		kLbl.Text = hr.K
-		kLbl.TextColor3 = hr.Col
-		kLbl.Font = Enum.Font.GothamBold
-		kLbl.TextSize = 10
-		kLbl.ZIndex = 68
-		kLbl.Parent = paneNot
-		addCorner(kLbl, 5)
-
-		local vLbl = Instance.new("TextLabel")
-		vLbl.Size = UDim2.new(1, -130, 0, 25)
-		vLbl.Position = UDim2.fromOffset(126, ry)
-		vLbl.BackgroundTransparency = 1
-		vLbl.Text = hr.V
-		vLbl.TextColor3 = THEME.TextMain
-		vLbl.Font = THEME.FontHead
-		vLbl.TextSize = 10
-		vLbl.TextWrapped = true
-		vLbl.TextXAlignment = Enum.TextXAlignment.Left
-		vLbl.ZIndex = 68
-		vLbl.Parent = paneNot
-	end
-
-	-- Tab 2: How to Play Go
 	local paneRul = Instance.new("ScrollingFrame")
 	paneRul.Size = UDim2.new(1, -8, 1, -10)
 	paneRul.Position = UDim2.fromOffset(4, 5)
@@ -2017,23 +1932,26 @@ do
 	paneRul.BorderSizePixel = 0
 	paneRul.ScrollBarThickness = 4
 	paneRul.ScrollBarImageColor3 = THEME.TextGold
-	paneRul.Visible = false
 	paneRul.ZIndex = 67
 	paneRul.Parent = helpBody
 
 	local ruleRows = {
-		{ K = "MỤC TIÊU",  V = "Đặt quân lên giao điểm để bao vây lãnh thổ lớn hơn đối thủ. Quân Đen luôn đi trước.", Col = THEME.TextGold },
-		{ K = "KHÍ & ĂN",  V = "Mỗi quân cần có đường trống kề ngang dọc gọi là Khí. Bị vây hết khí sẽ bị ăn khỏi bàn.", Col = THEME.TextRed },
-		{ K = "CẤM TỰ SÁT",V = "Không được đặt quân vào ô hết khí ngay lập tức, trừ khi nước đó ăn được quân đối thủ.", Col = THEME.TextPurple },
-		{ K = "CƯỚP CỜ",   V = "Luật Ko: Không được ăn lại ngay lập tức để lặp lại đúng hình cờ vừa có ở lượt trước.", Col = THEME.TextCyan },
-		{ K = "2 MẮT SỐNG",V = "Một đám quân có ít nhất 2 ô trống tách biệt bên trong (2 mắt) sẽ sống bất tử không thể bị ăn.", Col = THEME.TextGreen },
-		{ K = "TÍNH ĐIỂM", V = "Khi cả hai bên cùng Bỏ lượt, hệ thống tự đếm: Số quân trên bàn + Số đất bao vây + 6.5 Komi cho Trắng.", Col = Color3.fromRGB(246, 174, 86) },
-		{ K = "ĐẾM ĐẤT",   V = "Bấm nút ĐẾM ĐẤT bất cứ lúc nào để xem ngay vùng lãnh thổ hiện tại của hai bên trên bàn cờ.", Col = Color3.fromRGB(168, 224, 152) },
+		{ K = "1. MỤC TIÊU",   H = 48, Col = THEME.TextGold, V = "Đặt quân lên các giao điểm kẻ lưới (không đặt vào ô vuông) để bao vây lãnh thổ rộng hơn đối thủ. Quân Đen luôn đi trước, hai bên luân phiên đi từng quân." },
+		{ K = "2. KHÍ LÀ GÌ",  H = 48, Col = THEME.TextCyan, V = "Các giao điểm trống nối liền theo chiều ngang hoặc dọc với quân cờ gọi là Khí. Quân ở giữa bàn có 4 khí, ở cạnh có 3 khí, ở góc có 2 khí." },
+		{ K = "3. ĂN QUÂN",    H = 48, Col = THEME.TextRed,  V = "Các quân cùng màu đứng kề ngang dọc nối thành 1 khối dùng chung khí. Khi bị đối thủ vây kín hết 0 khí, cả khối quân đó bị ăn (tù binh) và nhấc khỏi bàn." },
+		{ K = "4. CẢNH BÁO",   H = 48, Col = Color3.fromRGB(255, 112, 118), V = "Khi một nhóm quân chỉ còn 1 khí (vòng đỏ cảnh báo Atari), đối thủ chỉ cần thêm 1 nước là ăn được. Hãy lập tức nối dài mở thêm khí hoặc phản công ăn quân địch." },
+		{ K = "5. CẤM TỰ SÁT", H = 46, Col = THEME.TextPurple, V = "Không được đặt quân vào ô khiến quân mình lập tức còn 0 khí, ngoại trừ trường hợp nước đánh đó đồng thời ăn được quân đối thủ." },
+		{ K = "6. CƯỚP CỜ KO", H = 48, Col = Color3.fromRGB(130, 198, 248), V = "Khi hai bên có thể ăn qua ăn lại 1 quân mãi không dừng, bạn bị cấm đánh ăn lại ngay ở lượt kế tiếp — phải đánh 1 nước nơi khác trước rồi mới được ăn lại." },
+		{ K = "7. 2 MẮT SỐNG", H = 48, Col = THEME.TextGreen, V = "Một đám quân tạo được ít nhất 2 ô trống tách biệt bên trong (2 mắt thật) sẽ sống bất tử, vì đối thủ không thể lấp cùng lúc cả 2 mắt." },
+		{ K = "8. THẮNG THUA", H = 60, Col = Color3.fromRGB(246, 174, 86), V = "Chế độ thường: Thắng khi tổng (Số quân + Đất bao vây) cao hơn, Trắng được cộng +6.5 Komi vì đi sau. Ván kết thúc khi 2 bên Bỏ lượt, hết mốc nước, máy nhận thua, hoặc bấm CHỐT ĐIỂM NGAY." },
+		{ K = "9. BẮT 5 QUÂN", H = 44, Col = Color3.fromRGB(250, 212, 102), V = "Trong chế độ Bắt 5 Quân Thắng: Luật đánh nhanh cực vui — bên nào ăn đủ 5 quân tù binh của đối thủ trước sẽ lập tức giành chiến thắng!" },
+		{ K = "10. MẸO CHƠI",  H = 54, Col = Color3.fromRGB(168, 224, 152), V = "Đầu trận nên chiếm 4 góc trước (quanh các chấm sao đen) rồi mở rộng ra cạnh và giữa bàn. Dùng nút ĐẾM ĐẤT để xem vùng lãnh thổ trực tiếp, hoặc bấm GỢI Ý khi cần nước mạnh." },
 	}
 	local ry = 4
 	for _, rr in ipairs(ruleRows) do
+		local h = rr.H or 46
 		local card = Instance.new("Frame")
-		card.Size = UDim2.new(1, -12, 0, 42)
+		card.Size = UDim2.new(1, -12, 0, h)
 		card.Position = UDim2.fromOffset(4, ry)
 		card.BackgroundColor3 = Color3.fromRGB(22, 24, 48)
 		card.BorderSizePixel = 0
@@ -2042,21 +1960,21 @@ do
 		addCorner(card, 7)
 
 		local rk = Instance.new("TextLabel")
-		rk.Size = UDim2.fromOffset(82, 24)
+		rk.Size = UDim2.fromOffset(92, 24)
 		rk.Position = UDim2.new(0, 7, 0.5, -12)
 		rk.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
 		rk.BorderSizePixel = 0
 		rk.Text = rr.K
 		rk.TextColor3 = rr.Col
 		rk.Font = Enum.Font.GothamBold
-		rk.TextSize = 10
+		rk.TextSize = 9
 		rk.ZIndex = 69
 		rk.Parent = card
 		addCorner(rk, 5)
 
 		local rv = Instance.new("TextLabel")
-		rv.Size = UDim2.new(1, -102, 1, -6)
-		rv.Position = UDim2.fromOffset(96, 3)
+		rv.Size = UDim2.new(1, -112, 1, -6)
+		rv.Position = UDim2.fromOffset(105, 3)
 		rv.BackgroundTransparency = 1
 		rv.Text = rr.V
 		rv.TextColor3 = THEME.TextMain
@@ -2064,41 +1982,24 @@ do
 		rv.TextSize = 10
 		rv.TextWrapped = true
 		rv.TextXAlignment = Enum.TextXAlignment.Left
+		rv.TextYAlignment = Enum.TextYAlignment.Center
 		rv.ZIndex = 69
 		rv.Parent = card
 
-		ry = ry + 47
+		ry = ry + h + 5
 	end
 	paneRul.CanvasSize = UDim2.fromOffset(0, ry + 4)
 
-	local function setTab(idx)
-		local isN = (idx == 1)
-		paneNot.Visible = isN
-		paneRul.Visible = not isN
-		tabNot.BackgroundColor3 = isN and Color3.fromRGB(46, 114, 210) or Color3.fromRGB(26, 28, 54)
-		tabNot.TextColor3 = isN and Color3.fromRGB(255, 255, 255) or THEME.TextMuted
-		tabNotSt.Color = isN and THEME.TextGold or Color3.fromRGB(56, 60, 98)
-		tabNotSt.Thickness = isN and 1.4 or 1.0
-		tabRul.BackgroundColor3 = (not isN) and Color3.fromRGB(46, 114, 210) or Color3.fromRGB(26, 28, 54)
-		tabRul.TextColor3 = (not isN) and Color3.fromRGB(255, 255, 255) or THEME.TextMuted
-		tabRulSt.Color = (not isN) and THEME.TextGold or Color3.fromRGB(56, 60, 98)
-		tabRulSt.Thickness = (not isN) and 1.4 or 1.0
-	end
-	tabNot.MouseButton1Click:Connect(function() setTab(1) end)
-	tabRul.MouseButton1Click:Connect(function() setTab(2) end)
-
 	local helpOk = makeArcadeBtn(helpBox, "ĐÃ HIỂU", UDim2.fromOffset(148, 36), UDim2.new(0.5, -74, 1, -46), Color3.fromRGB(54, 172, 232), Color3.fromRGB(24, 92, 174), 9, { TextSize = 12, ZIndex = 66 })
-	function FN.openHelp(defaultTab)
-		setTab(defaultTab or 2)
+	function FN.openHelp()
 		paneRul.CanvasPosition = Vector2.new(0, 0)
 		helpOv.Visible = true
 	end
-	histHelpBtn.MouseButton1Click:Connect(function() FN.openHelp(2) end)
-	lobbyHelpBtn.MouseButton1Click:Connect(function() FN.openHelp(2) end)
+	histHelpBtn.MouseButton1Click:Connect(FN.openHelp)
+	lobbyHelpBtn.MouseButton1Click:Connect(FN.openHelp)
 	helpOk.MouseButton1Click:Connect(function() helpOv.Visible = false end)
 	helpOv.MouseButton1Click:Connect(function() helpOv.Visible = false end)
 end
-
 -- ============================================================
 -- RESULT / SCORING MODAL
 -- ============================================================
