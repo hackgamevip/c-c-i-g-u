@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VAY v1.0 - GAME CO VAY 3D CHUAN QUOC TE (9x9 | 13x13 | 19x19)
+-- CO VAY v1.1 - GAME CO VAY 3D CHUAN QUOC TE (9x9 | 13x13 | 19x19)
 -- Full-Screen Mobile & PC | Tu dong luu van choi | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1326,9 +1326,7 @@ function FN.refreshLobbyUI()
 	local thName = (BOARD_THEMES[saveState.ThemeIdx] or BOARD_THEMES[1]).Name
 	local mLine = modeNames[saveState.Mode]
 	if saveState.Mode == 1 then mLine = mLine .. " · " .. DIFF_CFG[saveState.Diff].Name end
-	sumBody.Text = "Chế độ: " .. mLine .. "
-Bàn cờ: " .. sz .. "x" .. sz .. " · " .. sideTxt .. "
-Chủ đề: " .. thName
+	sumBody.Text = "Chế độ: " .. mLine .. "\nBàn cờ: " .. sz .. "x" .. sz .. " · " .. sideTxt .. "\nChủ đề: " .. thName
 
 	UI.statLbls.W.Text = tostring(saveState.Stats.W or 0)
 	UI.statLbls.D.Text = tostring(saveState.Stats.D or 0)
@@ -2345,11 +2343,8 @@ function FN.finishGameByScore(resignSide)
 		local winName = (winnerSide == 1) and "QUÂN ĐEN THẮNG" or "QUÂN TRẮNG THẮNG"
 		local loseName = (resignSide == 1) and "Quân Đen" or "Quân Trắng"
 		title = winName
-		detail = loseName .. " đã đầu hàng.
-
-" ..
-			string.format("Đen: %d quân + %d đất = %.1f điểm
-", stB, terrB, scB) ..
+		detail = loseName .. " đã đầu hàng.\n\n" ..
+			string.format("Đen: %d quân + %d đất = %.1f điểm\n", stB, terrB, scB) ..
 			string.format("Trắng: %d quân + %d đất + %.1f Komi = %.1f điểm", stW, terrW, KOMI, scW)
 	else
 		if scB > scW then
@@ -2359,11 +2354,8 @@ function FN.finishGameByScore(resignSide)
 			winnerSide = 2
 			title = string.format("QUÂN TRẮNG THẮNG +%.1f ĐIỂM", scW - scB)
 		end
-		detail = "Hai bên đều bỏ lượt — Đếm điểm theo luật chuẩn:
-
-" ..
-			string.format("Quân Đen: %d quân + %d đất = %.1f điểm (Tù binh: %d)
-", stB, terrB, scB, G.capB) ..
+		detail = "Hai bên đều bỏ lượt — Đếm điểm theo luật chuẩn:\n\n" ..
+			string.format("Quân Đen: %d quân + %d đất = %.1f điểm (Tù binh: %d)\n", stB, terrB, scB, G.capB) ..
 			string.format("Quân Trắng: %d quân + %d đất + %.1f Komi = %.1f điểm (Tù binh: %d)", stW, terrW, KOMI, scW, G.capW)
 	end
 
@@ -2498,11 +2490,7 @@ function FN.onCellTap(r, c)
 				statusLbl.Text = "CHÍNH XÁC! Hoàn thành " .. p.name
 				statusLbl.TextColor3 = THEME.TextGreen
 				resTtl.Text = "GIẢI THÀNH CÔNG!"
-				resDetail.Text = p.name .. "
-
-" .. p.hint .. "
-
-Bấm THẾ TIẾP THEO để thử thách tiếp!"
+				resDetail.Text = p.name .. "\n\n" .. p.hint .. "\n\nBấm THẾ TIẾP THEO để thử thách tiếp!"
 				resNewLbl.Text = "THẾ TIẾP THEO"
 				resOv.Visible = true
 			end
