@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VAY v1.3 - KHAI CUOC CHUAN JOSEKI + AI DOC 2 NUOC TRUNG CUOC SAC BEN CHUAN QUOC TE (9x9 | 13x13 | 19x19)
+-- CO VAY v1.4 - CHONG LAG 60FPS + BAT 5 QUAN THANG + CHOT DIEM + CANH BAO KHI ATARI CHUAN QUOC TE (9x9 | 13x13 | 19x19)
 -- Full-Screen Mobile & PC | Tu dong luu van choi | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -166,6 +166,7 @@ local saveState = {
 	PlayerSide = 1, -- 1: Den (di truoc), 2: Trang
 	ThemeIdx = 1,   -- 1..4
 	ShowEval = true,
+	ShowAtari = true,
 	Stats = { W = 0, D = 0, L = 0 },
 	SavedGame = nil,
 }
@@ -190,6 +191,7 @@ function FN.loadData()
 				if type(d.PlayerSide) == "number" then saveState.PlayerSide = (d.PlayerSide == 2) and 2 or 1 end
 				if type(d.ThemeIdx) == "number" then saveState.ThemeIdx = math.clamp(d.ThemeIdx, 1, #BOARD_THEMES) end
 				if type(d.ShowEval) == "boolean" then saveState.ShowEval = d.ShowEval end
+				if type(d.ShowAtari) == "boolean" then saveState.ShowAtari = d.ShowAtari end
 				if type(d.Stats) == "table" then
 					saveState.Stats.W = tonumber(d.Stats.W) or 0
 					saveState.Stats.D = tonumber(d.Stats.D) or 0
@@ -223,9 +225,10 @@ local G = {
 	aiThinking = false,
 	showTerritory = false,
 	hintCell = nil,      -- {r, c}
-	isPuzzle = false,
-	puzzleIdx = 1,
-	puzzleSolved = false,
+	isCaptureMode = false,
+	captureGoal = 5,
+	maxMoves = 80,
+	lastCapText = "Chưa có",
 }
 
 local DIRS = { {-1, 0}, {1, 0}, {0, -1}, {0, 1} }
@@ -371,6 +374,7 @@ function FN.scoreBoard(b, n)
 	local terrMap = FN.newBoard(n)
 
 	for r = 1, n do
+		if n >= 13 and (r % 5 == 0) then task.wait() end
 		for c = 1, n do
 			local v = b[r][c]
 			if v == 1 then stonesB = stonesB + 1
@@ -1080,6 +1084,7 @@ statusLbl.TextSize = 11
 statusLbl.ZIndex = 12
 statusLbl.Parent = statusPill
 
+local lobbyHelpBtn = makeArcadeBtn(topBar, "HƯỚNG DẪN", UDim2.fromOffset(102, 26), UDim2.new(1, -180, 0.5, -13), Color3.fromRGB(224, 154, 42), Color3.fromRGB(152, 92, 18), 7, { TextSize = 10, ZIndex = 12 })
 local evalToggleBtn, evalToggleLbl = makeArcadeBtn(topBar, "Ưu thế: BẬT", UDim2.fromOffset(92, 26), UDim2.new(1, -248, 0.5, -13), Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 146), 7, { TextSize = 10, ZIndex = 12 })
 local resignTopBtn, resignTopLbl = makeArcadeBtn(topBar, "Đầu hàng", UDim2.fromOffset(72, 26), UDim2.new(1, -150, 0.5, -13), Color3.fromRGB(168, 52, 62), Color3.fromRGB(108, 28, 36), 7, { TextSize = 10, ZIndex = 12 })
 local minBtn = makeArcadeBtn(topBar, "-", UDim2.fromOffset(30, 26), UDim2.new(1, -72, 0.5, -13), Color3.fromRGB(62, 72, 108), Color3.fromRGB(36, 42, 68), 7, { TextSize = 14, ZIndex = 12 })
@@ -1477,12 +1482,12 @@ function FN.refreshLobbyUI()
 	markGroup(optBtns.Side, saveState.PlayerSide)
 	markGroup(optBtns.Theme, saveState.ThemeIdx)
 
-	local modeNames = { "Đấu Máy", "2 Người", "Giải Thế Cờ" }
+	local modeNames = { "Đấu Máy", "2 Người", "Bắt 5 Quân Thắng" }
 	local sz = BOARD_SIZES[saveState.BoardIdx] or 9
 	local sideTxt = (saveState.PlayerSide == 1) and "Quân Đen" or "Quân Trắng"
 	local thName = (BOARD_THEMES[saveState.ThemeIdx] or BOARD_THEMES[1]).Name
 	local mLine = modeNames[saveState.Mode]
-	if saveState.Mode == 1 then mLine = mLine .. " · " .. DIFF_CFG[saveState.Diff].Name end
+	if saveState.Mode == 1 or saveState.Mode == 3 then mLine = mLine .. " · " .. DIFF_CFG[saveState.Diff].Name end
 	sumBody.Text = "Chế độ: " .. mLine .. "\nBàn cờ: " .. sz .. "x" .. sz .. " · " .. sideTxt .. "\nChủ đề: " .. thName
 
 	UI.statLbls.W.Text = tostring(saveState.Stats.W or 0)
@@ -1495,7 +1500,7 @@ end
 buildOptRow(8, "CHẾ ĐỘ CHƠI", {
 	{ Label = "Đấu Với Máy", Top = Color3.fromRGB(46, 140, 224), Bot = Color3.fromRGB(22, 82, 162) },
 	{ Label = "2 Người Chơi", Top = Color3.fromRGB(132, 76, 212), Bot = Color3.fromRGB(78, 38, 146) },
-	{ Label = "Giải Thế Cờ", Top = Color3.fromRGB(224, 152, 42), Bot = Color3.fromRGB(154, 92, 18) },
+	{ Label = "Bắt 5 Quân Thắng", Top = Color3.fromRGB(224, 152, 42), Bot = Color3.fromRGB(154, 92, 18) },
 }, "Mode", function(i) saveState.Mode = i; FN.saveData(); FN.refreshLobbyUI() end)
 
 buildOptRow(84, "ĐỘ KHÓ MÁY", {
@@ -1573,6 +1578,14 @@ stoneLayer.Size = UDim2.fromScale(1, 1)
 stoneLayer.BackgroundTransparency = 1
 stoneLayer.ZIndex = 11
 stoneLayer.Parent = boardInner
+
+local fxLayer = Instance.new("Frame")
+fxLayer.Size = UDim2.fromScale(1, 1)
+fxLayer.BackgroundTransparency = 1
+fxLayer.ZIndex = 13
+fxLayer.Parent = boardInner
+
+local stoneNodes = {}
 
 local hitLayer = Instance.new("Frame")
 hitLayer.Size = UDim2.fromScale(1, 1)
@@ -1698,32 +1711,46 @@ end
 local topCard = makePlayerCard(8, false)
 local botCard = makePlayerCard(234, true)
 
--- Middle Row: History (left) + Prisoners & Score Summary (right)
-local histBox = Instance.new("Frame")
-histBox.Size = UDim2.fromOffset(206, 156)
-histBox.Position = UDim2.fromOffset(8, 70)
-histBox.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
-histBox.BorderSizePixel = 0
-histBox.ZIndex = 7
-histBox.Parent = rightPanel
-addCorner(histBox, 9)
-addStroke(histBox, Color3.fromRGB(58, 62, 102), 1.1)
+-- Middle Row: Fun Live Battle Dashboard (TIEN DO & THE TRAN - Zero Lag!)
+local dashBox = Instance.new("Frame")
+dashBox.Size = UDim2.new(1, -16, 0, 156)
+dashBox.Position = UDim2.fromOffset(8, 70)
+dashBox.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
+dashBox.BorderSizePixel = 0
+dashBox.ZIndex = 7
+dashBox.Parent = rightPanel
+addCorner(dashBox, 9)
+addStroke(dashBox, Color3.fromRGB(58, 62, 102), 1.1)
 
-local histTitle = Instance.new("TextLabel")
-histTitle.Size = UDim2.fromOffset(118, 22)
-histTitle.Position = UDim2.fromOffset(8, 3)
-histTitle.BackgroundTransparency = 1
-histTitle.Text = "LỊCH SỬ NƯỚC ĐI"
-histTitle.TextColor3 = THEME.TextGold
-histTitle.Font = THEME.FontHead
-histTitle.TextSize = 9
-histTitle.TextXAlignment = Enum.TextXAlignment.Left
-histTitle.ZIndex = 8
-histTitle.Parent = histBox
+local dashTtl = Instance.new("TextLabel")
+dashTtl.Size = UDim2.fromOffset(142, 22)
+dashTtl.Position = UDim2.fromOffset(10, 4)
+dashTtl.BackgroundTransparency = 1
+dashTtl.Text = "TIẾN ĐỘ & THẾ TRẬN"
+dashTtl.TextColor3 = THEME.TextGold
+dashTtl.Font = THEME.FontHead
+dashTtl.TextSize = 10
+dashTtl.TextXAlignment = Enum.TextXAlignment.Left
+dashTtl.ZIndex = 8
+dashTtl.Parent = dashBox
+
+local dashGoalPill = Instance.new("TextLabel")
+dashGoalPill.Size = UDim2.fromOffset(132, 18)
+dashGoalPill.Position = UDim2.new(1, -164, 0, 6)
+dashGoalPill.BackgroundColor3 = Color3.fromRGB(24, 34, 62)
+dashGoalPill.BorderSizePixel = 0
+dashGoalPill.Text = "Nước 0 / 80"
+dashGoalPill.TextColor3 = THEME.TextCyan
+dashGoalPill.Font = THEME.FontHead
+dashGoalPill.TextSize = 9
+dashGoalPill.ZIndex = 8
+dashGoalPill.Parent = dashBox
+addCorner(dashGoalPill, 5)
+UI.dashGoalPill = dashGoalPill
 
 local histHelpBtn = Instance.new("TextButton")
-histHelpBtn.Size = UDim2.fromOffset(18, 18)
-histHelpBtn.Position = UDim2.fromOffset(124, 4)
+histHelpBtn.Size = UDim2.fromOffset(20, 20)
+histHelpBtn.Position = UDim2.new(1, -26, 0, 5)
 histHelpBtn.BackgroundColor3 = Color3.fromRGB(36, 40, 74)
 histHelpBtn.BorderSizePixel = 0
 histHelpBtn.Text = "?"
@@ -1731,147 +1758,123 @@ histHelpBtn.TextColor3 = THEME.TextGold
 histHelpBtn.Font = THEME.FontBold
 histHelpBtn.TextSize = 11
 histHelpBtn.ZIndex = 9
-histHelpBtn.Parent = histBox
-addCorner(histHelpBtn, 9)
+histHelpBtn.Parent = dashBox
+addCorner(histHelpBtn, 10)
 addStroke(histHelpBtn, THEME.TextGold, 1.2)
 
-local histCount = Instance.new("TextLabel")
-histCount.Size = UDim2.fromOffset(54, 16)
-histCount.Position = UDim2.new(1, -60, 0, 5)
-histCount.BackgroundColor3 = Color3.fromRGB(22, 34, 62)
-histCount.BorderSizePixel = 0
-histCount.Text = "0 nước"
-histCount.TextColor3 = THEME.TextCyan
-histCount.Font = THEME.FontHead
-histCount.TextSize = 9
-histCount.ZIndex = 8
-histCount.Parent = histBox
-addCorner(histCount, 5)
+-- Tug-of-War Power Bar (Standard Mode) & Capture Orbs (Capture 5 Mode)
+local tugWrap = Instance.new("Frame")
+tugWrap.Size = UDim2.new(1, -20, 0, 34)
+tugWrap.Position = UDim2.fromOffset(10, 28)
+tugWrap.BackgroundColor3 = Color3.fromRGB(20, 22, 46)
+tugWrap.BorderSizePixel = 0
+tugWrap.ZIndex = 8
+tugWrap.Parent = dashBox
+addCorner(tugWrap, 7)
+addStroke(tugWrap, Color3.fromRGB(54, 58, 96), 1.0)
 
-local histHdr = Instance.new("Frame")
-histHdr.Size = UDim2.new(1, -12, 0, 16)
-histHdr.Position = UDim2.fromOffset(6, 25)
-histHdr.BackgroundColor3 = Color3.fromRGB(24, 26, 52)
-histHdr.BorderSizePixel = 0
-histHdr.ZIndex = 8
-histHdr.Parent = histBox
-addCorner(histHdr, 4)
+local tugLblB = Instance.new("TextLabel")
+tugLblB.Size = UDim2.new(0.45, 0, 0, 14)
+tugLblB.Position = UDim2.fromOffset(8, 2)
+tugLblB.BackgroundTransparency = 1
+tugLblB.Text = "ĐEN 50%"
+tugLblB.TextColor3 = THEME.TextCyan
+tugLblB.Font = THEME.FontBold
+tugLblB.TextSize = 9
+tugLblB.TextXAlignment = Enum.TextXAlignment.Left
+tugLblB.ZIndex = 9
+tugLblB.Parent = tugWrap
+UI.tugLblB = tugLblB
 
-do
-	local function addColH(txt, x, w, col)
-		local l = Instance.new("TextLabel")
-		l.Size = UDim2.fromOffset(w, 16)
-		l.Position = UDim2.fromOffset(x, 0)
-		l.BackgroundTransparency = 1
-		l.Text = txt
-		l.TextColor3 = col
-		l.Font = THEME.FontHead
-		l.TextSize = 9
-		l.ZIndex = 9
-		l.Parent = histHdr
-	end
-	addColH("ĐEN", 26, 78, THEME.TextCyan)
-	addColH("TRẮNG", 108, 78, Color3.fromRGB(246, 232, 188))
+local tugLblMid = Instance.new("TextLabel")
+tugLblMid.Size = UDim2.new(0.36, 0, 0, 14)
+tugLblMid.Position = UDim2.new(0.32, 0, 0, 2)
+tugLblMid.BackgroundTransparency = 1
+tugLblMid.Text = "Cân bằng"
+tugLblMid.TextColor3 = THEME.TextGold
+tugLblMid.Font = THEME.FontHead
+tugLblMid.TextSize = 9
+tugLblMid.ZIndex = 9
+tugLblMid.Parent = tugWrap
+UI.tugLblMid = tugLblMid
+
+local tugLblW = Instance.new("TextLabel")
+tugLblW.Size = UDim2.new(0.45, -8, 0, 14)
+tugLblW.Position = UDim2.new(0.55, 0, 0, 2)
+tugLblW.BackgroundTransparency = 1
+tugLblW.Text = "TRẮNG 50%"
+tugLblW.TextColor3 = Color3.fromRGB(246, 232, 188)
+tugLblW.Font = THEME.FontBold
+tugLblW.TextSize = 9
+tugLblW.TextXAlignment = Enum.TextXAlignment.Right
+tugLblW.ZIndex = 9
+tugLblW.Parent = tugWrap
+UI.tugLblW = tugLblW
+
+local tugBarBg = Instance.new("Frame")
+tugBarBg.Size = UDim2.new(1, -16, 0, 10)
+tugBarBg.Position = UDim2.fromOffset(8, 19)
+tugBarBg.BackgroundColor3 = Color3.fromRGB(234, 230, 214)
+tugBarBg.BorderSizePixel = 0
+tugBarBg.ClipsDescendants = true
+tugBarBg.ZIndex = 9
+tugBarBg.Parent = tugWrap
+addCorner(tugBarBg, 5)
+
+local tugBarFill = Instance.new("Frame")
+tugBarFill.Size = UDim2.fromScale(0.5, 1)
+tugBarFill.BackgroundColor3 = Color3.fromRGB(46, 134, 216)
+tugBarFill.BorderSizePixel = 0
+tugBarFill.ZIndex = 10
+tugBarFill.Parent = tugBarBg
+addCorner(tugBarFill, 5)
+UI.tugBarFill = tugBarFill
+
+-- 3 Live Tactical Cards
+local function makeMiniStat(idx, title, initVal, valCol)
+	local cw = 118
+	local x = 10 + (idx - 1) * (cw + 7)
+	local c = Instance.new("Frame")
+	c.Size = UDim2.fromOffset(cw, 42)
+	c.Position = UDim2.fromOffset(x, 68)
+	c.BackgroundColor3 = Color3.fromRGB(20, 22, 46)
+	c.BorderSizePixel = 0
+	c.ZIndex = 8
+	c.Parent = dashBox
+	addCorner(c, 7)
+	addStroke(c, Color3.fromRGB(54, 58, 96), 1.0)
+
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.new(1, -8, 0, 14)
+	t.Position = UDim2.fromOffset(4, 3)
+	t.BackgroundTransparency = 1
+	t.Text = title
+	t.TextColor3 = THEME.TextMuted
+	t.Font = THEME.FontHead
+	t.TextSize = 8
+	t.ZIndex = 9
+	t.Parent = c
+
+	local v = Instance.new("TextLabel")
+	v.Size = UDim2.new(1, -8, 0, 20)
+	v.Position = UDim2.fromOffset(4, 18)
+	v.BackgroundTransparency = 1
+	v.Text = initVal
+	v.TextColor3 = valCol
+	v.Font = THEME.FontBold
+	v.TextSize = 10
+	v.ZIndex = 9
+	v.Parent = c
+	return v
 end
 
-local histScroll = Instance.new("ScrollingFrame")
-histScroll.Size = UDim2.new(1, -12, 1, -46)
-histScroll.Position = UDim2.fromOffset(6, 43)
-histScroll.BackgroundTransparency = 1
-histScroll.BorderSizePixel = 0
-histScroll.ScrollBarThickness = 3
-histScroll.ScrollBarImageColor3 = THEME.TextGold
-histScroll.CanvasSize = UDim2.fromOffset(0, 0)
-histScroll.ZIndex = 8
-histScroll.Parent = histBox
+UI.statAtari = makeMiniStat(1, "CẢNH BÁO KHÍ", "An toàn", THEME.TextGreen)
+UI.statPhase = makeMiniStat(2, "GIAI ĐOẠN", "Khai cuộc", THEME.TextCyan)
+UI.statEvent = makeMiniStat(3, "DIỄN BIẾN", "Komi +6.5", THEME.TextGold)
 
--- Right Middle Box: 3D Captured Stones Trays (QUAN DA BAT)
-local capBox = Instance.new("Frame")
-capBox.Size = UDim2.new(1, -228, 0, 156)
-capBox.Position = UDim2.fromOffset(220, 70)
-capBox.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
-capBox.BorderSizePixel = 0
-capBox.ZIndex = 7
-capBox.Parent = rightPanel
-addCorner(capBox, 9)
-addStroke(capBox, Color3.fromRGB(58, 62, 102), 1.1)
-
-local capTtl = Instance.new("TextLabel")
-capTtl.Size = UDim2.fromOffset(92, 20)
-capTtl.Position = UDim2.fromOffset(8, 3)
-capTtl.BackgroundTransparency = 1
-capTtl.Text = "QUÂN ĐÃ BẮT"
-capTtl.TextColor3 = THEME.TextGold
-capTtl.Font = THEME.FontHead
-capTtl.TextSize = 9
-capTtl.TextXAlignment = Enum.TextXAlignment.Left
-capTtl.ZIndex = 8
-capTtl.Parent = capBox
-
-local komiPill = Instance.new("TextLabel")
-komiPill.Size = UDim2.fromOffset(62, 16)
-komiPill.Position = UDim2.new(1, -68, 0, 5)
-komiPill.BackgroundColor3 = Color3.fromRGB(36, 30, 18)
-komiPill.BorderSizePixel = 0
-komiPill.Text = "Komi +6.5"
-komiPill.TextColor3 = THEME.TextGold
-komiPill.Font = THEME.FontHead
-komiPill.TextSize = 8
-komiPill.ZIndex = 8
-komiPill.Parent = capBox
-addCorner(komiPill, 5)
-addStroke(komiPill, Color3.fromRGB(146, 118, 46), 1.0)
-
-local function makeCapTray(y, title, titleCol, trayBg, trayStroke)
-	local wrap = Instance.new("Frame")
-	wrap.Size = UDim2.new(1, -12, 0, 60)
-	wrap.Position = UDim2.fromOffset(6, y)
-	wrap.BackgroundColor3 = Color3.fromRGB(20, 22, 44)
-	wrap.BorderSizePixel = 0
-	wrap.ZIndex = 8
-	wrap.Parent = capBox
-	addCorner(wrap, 7)
-	addStroke(wrap, trayStroke, 1.0)
-
-	local t1 = Instance.new("TextLabel")
-	t1.Size = UDim2.new(0.62, 0, 0, 16)
-	t1.Position = UDim2.fromOffset(7, 2)
-	t1.BackgroundTransparency = 1
-	t1.Text = title
-	t1.TextColor3 = titleCol
-	t1.Font = THEME.FontHead
-	t1.TextSize = 9
-	t1.TextXAlignment = Enum.TextXAlignment.Left
-	t1.ZIndex = 9
-	t1.Parent = wrap
-
-	local cnt = Instance.new("TextLabel")
-	cnt.Size = UDim2.new(0.38, -7, 0, 16)
-	cnt.Position = UDim2.new(0.62, 0, 0, 2)
-	cnt.BackgroundTransparency = 1
-	cnt.Text = "0 quân"
-	cnt.TextColor3 = THEME.TextMuted
-	cnt.Font = THEME.FontHead
-	cnt.TextSize = 9
-	cnt.TextXAlignment = Enum.TextXAlignment.Right
-	cnt.ZIndex = 9
-	cnt.Parent = wrap
-
-	local tray = Instance.new("Frame")
-	tray.Size = UDim2.new(1, -10, 0, 36)
-	tray.Position = UDim2.fromOffset(5, 19)
-	tray.BackgroundColor3 = trayBg
-	tray.BorderSizePixel = 0
-	tray.ClipsDescendants = true
-	tray.ZIndex = 9
-	tray.Parent = wrap
-	addCorner(tray, 5)
-
-	return { tray = tray, cnt = cnt }
-end
-
-UI.capTrayB = makeCapTray(26, "Đen đã bắt", THEME.TextCyan, Color3.fromRGB(24, 28, 48), Color3.fromRGB(64, 96, 138))
-UI.capTrayW = makeCapTray(91, "Trắng đã bắt", Color3.fromRGB(246, 232, 188), Color3.fromRGB(168, 178, 196), Color3.fromRGB(124, 134, 158))
+-- 2 Quick-Action Interactive Buttons inside Dashboard
+local btnFinishNow = makeArcadeBtn(dashBox, "CHỐT ĐIỂM NGAY", UDim2.fromOffset(178, 32), UDim2.fromOffset(10, 117), Color3.fromRGB(224, 152, 42), Color3.fromRGB(152, 90, 18), 8, { TextSize = 10, ZIndex = 9 })
+local btnAtariTog, btnAtariLbl = makeArcadeBtn(dashBox, "CẢNH BÁO KHÍ: BẬT", UDim2.fromOffset(180, 32), UDim2.fromOffset(196, 117), Color3.fromRGB(186, 56, 74), Color3.fromRGB(118, 28, 44), 8, { TextSize = 10, ZIndex = 9 })
 -- ============================================================
 -- HELP MODAL (?): 2 TABS (KY HIEU NUOC DI & HUONG DAN CACH CHOI)
 -- ============================================================
@@ -2085,7 +2088,13 @@ do
 	tabRul.MouseButton1Click:Connect(function() setTab(2) end)
 
 	local helpOk = makeArcadeBtn(helpBox, "ĐÃ HIỂU", UDim2.fromOffset(148, 36), UDim2.new(0.5, -74, 1, -46), Color3.fromRGB(54, 172, 232), Color3.fromRGB(24, 92, 174), 9, { TextSize = 12, ZIndex = 66 })
-	histHelpBtn.MouseButton1Click:Connect(function() paneRul.CanvasPosition = Vector2.new(0, 0); helpOv.Visible = true end)
+	function FN.openHelp(defaultTab)
+		setTab(defaultTab or 2)
+		paneRul.CanvasPosition = Vector2.new(0, 0)
+		helpOv.Visible = true
+	end
+	histHelpBtn.MouseButton1Click:Connect(function() FN.openHelp(2) end)
+	lobbyHelpBtn.MouseButton1Click:Connect(function() FN.openHelp(2) end)
 	helpOk.MouseButton1Click:Connect(function() helpOv.Visible = false end)
 	helpOv.MouseButton1Click:Connect(function() helpOv.Visible = false end)
 end
@@ -2177,6 +2186,11 @@ function FN.buildBoardGrid()
 
 	for _, ch in ipairs(gridLayer:GetChildren()) do ch:Destroy() end
 	for _, ch in ipairs(hitLayer:GetChildren()) do ch:Destroy() end
+	for _, ch in ipairs(stoneLayer:GetChildren()) do ch:Destroy() end
+	for _, ch in ipairs(fxLayer:GetChildren()) do ch:Destroy() end
+	for _, ch in ipairs(terrLayer:GetChildren()) do ch:Destroy() end
+	stoneNodes = {}
+	for r = 1, n do stoneNodes[r] = {} end
 
 	local pad = (n == 9) and 30 or ((n == 13) and 24 or 20)
 	local span = 382 - pad * 2
@@ -2293,14 +2307,12 @@ function FN.spawnBurst(r, c, col)
 end
 
 function FN.renderBoard(animR, animC)
-	for _, ch in ipairs(stoneLayer:GetChildren()) do ch:Destroy() end
-	for _, ch in ipairs(terrLayer:GetChildren()) do ch:Destroy() end
-
 	local n = G.N
 	local pad, step, sz = boardGeom.pad, boardGeom.step, boardGeom.stoneSz
 	local scB, scW, terrB, terrW, _, _, terrMap = FN.scoreBoard(G.board, n)
 
-	-- Territory overlay if toggled or game over
+	-- Territory overlay (only drawn when toggled or game over)
+	for _, ch in ipairs(terrLayer:GetChildren()) do ch:Destroy() end
 	if G.showTerritory or G.gameOver then
 		local tSz = math.max(6, math.floor(sz * 0.34))
 		for r = 1, n do
@@ -2324,53 +2336,103 @@ function FN.renderBoard(animR, animC)
 		end
 	end
 
-	-- Stones
+	-- Persistent Stone Pool: ONLY create/destroy changed intersections (Zero Lag!)
+	for r = 1, n do
+		local rowNodes = stoneNodes[r]
+		if not rowNodes then rowNodes = {}; stoneNodes[r] = rowNodes end
+		for c = 1, n do
+			local v = G.board[r][c]
+			local cur = rowNodes[c]
+			if v == 0 then
+				if cur then
+					cur.obj:Destroy()
+					rowNodes[c] = nil
+				end
+			else
+				if not cur or cur.side ~= v then
+					if cur then cur.obj:Destroy() end
+					local cx = math.floor(pad + (c - 1) * step + 0.5)
+					local cy = math.floor(pad + (r - 1) * step + 0.5)
+					local key = (v == 1) and "B" or "W"
+					local stObj
+					if ASSET_STONE[key] then
+						stObj = Instance.new("ImageLabel")
+						stObj.BackgroundTransparency = 1
+						stObj.Image = ASSET_STONE[key]
+						stObj.ScaleType = Enum.ScaleType.Fit
+					else
+						stObj = Instance.new("Frame")
+						stObj.BackgroundColor3 = (v == 1) and Color3.fromRGB(22, 24, 32) or Color3.fromRGB(244, 242, 236)
+						stObj.BorderSizePixel = 0
+						addCorner(stObj, sz)
+						addStroke(stObj, Color3.fromRGB(16, 18, 24), 1.2)
+					end
+					stObj.AnchorPoint = Vector2.new(0.5, 0.5)
+					stObj.Position = UDim2.fromOffset(cx, cy)
+					stObj.ZIndex = 11
+					stObj.Parent = stoneLayer
+
+					if animR == r and animC == c then
+						stObj.Size = UDim2.fromOffset(math.floor(sz * 1.25), math.floor(sz * 1.25))
+						TweenService:Create(stObj, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+							Size = UDim2.fromOffset(sz, sz),
+						}):Play()
+					else
+						stObj.Size = UDim2.fromOffset(sz, sz)
+					end
+					rowNodes[c] = { side = v, obj = stObj }
+				end
+			end
+		end
+	end
+
+	-- Overlay FX Layer: Last Move Ring + Hint + Atari 1-Liberty Warning Rings
+	for _, ch in ipairs(fxLayer:GetChildren()) do ch:Destroy() end
+
+	if G.lastMove and G.lastMove.r and G.board[G.lastMove.r][G.lastMove.c] ~= 0 then
+		local lr, lc = G.lastMove.r, G.lastMove.c
+		local lv = G.board[lr][lc]
+		local cx = math.floor(pad + (lc - 1) * step + 0.5)
+		local cy = math.floor(pad + (lr - 1) * step + 0.5)
+		local mkSz = math.max(6, math.floor(sz * 0.42))
+		local mk = Instance.new("Frame")
+		mk.Size = UDim2.fromOffset(mkSz, mkSz)
+		mk.Position = UDim2.fromOffset(cx, cy)
+		mk.AnchorPoint = Vector2.new(0.5, 0.5)
+		mk.BackgroundTransparency = 1
+		mk.ZIndex = 13
+		mk.Parent = fxLayer
+		addCorner(mk, mkSz)
+		addStroke(mk, (lv == 1) and Color3.fromRGB(250, 224, 118) or Color3.fromRGB(34, 96, 212), 2.0)
+	end
+
+	-- Detect Atari groups (1 liberty remaining)
+	local atariGroups = 0
+	local visAt = {}
 	for r = 1, n do
 		for c = 1, n do
 			local v = G.board[r][c]
-			if v ~= 0 then
-				local cx = math.floor(pad + (c - 1) * step + 0.5)
-				local cy = math.floor(pad + (r - 1) * step + 0.5)
-				local key = (v == 1) and "B" or "W"
-				local stObj
-				if ASSET_STONE[key] then
-					stObj = Instance.new("ImageLabel")
-					stObj.BackgroundTransparency = 1
-					stObj.Image = ASSET_STONE[key]
-					stObj.ScaleType = Enum.ScaleType.Fit
-				else
-					stObj = Instance.new("Frame")
-					stObj.BackgroundColor3 = (v == 1) and Color3.fromRGB(22, 24, 32) or Color3.fromRGB(244, 242, 236)
-					stObj.BorderSizePixel = 0
-					addCorner(stObj, sz)
-					addStroke(stObj, Color3.fromRGB(16, 18, 24), 1.2)
-				end
-				stObj.AnchorPoint = Vector2.new(0.5, 0.5)
-				stObj.Position = UDim2.fromOffset(cx, cy)
-				stObj.ZIndex = 11
-				stObj.Parent = stoneLayer
-
-				if animR == r and animC == c then
-					stObj.Size = UDim2.fromOffset(math.floor(sz * 1.28), math.floor(sz * 1.28))
-					TweenService:Create(stObj, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-						Size = UDim2.fromOffset(sz, sz),
-					}):Play()
-				else
-					stObj.Size = UDim2.fromOffset(sz, sz)
-				end
-
-				-- Last move marker ring
-				if G.lastMove and G.lastMove.r == r and G.lastMove.c == c then
-					local mkSz = math.max(6, math.floor(sz * 0.42))
-					local mk = Instance.new("Frame")
-					mk.Size = UDim2.fromOffset(mkSz, mkSz)
-					mk.Position = UDim2.fromScale(0.5, 0.5)
-					mk.AnchorPoint = Vector2.new(0.5, 0.5)
-					mk.BackgroundTransparency = 1
-					mk.ZIndex = 12
-					mk.Parent = stObj
-					addCorner(mk, mkSz)
-					addStroke(mk, (v == 1) and Color3.fromRGB(250, 224, 118) or Color3.fromRGB(34, 96, 212), 2.0)
+			local k = r * 32 + c
+			if v ~= 0 and not visAt[k] then
+				local grp, libs = FN.getGroupAndLiberties(G.board, n, r, c)
+				for _, s in ipairs(grp) do visAt[s[1] * 32 + s[2]] = true end
+				if libs == 1 then
+					atariGroups = atariGroups + 1
+					if saveState.ShowAtari and not G.gameOver then
+						for _, s in ipairs(grp) do
+							local cx = math.floor(pad + (s[2] - 1) * step + 0.5)
+							local cy = math.floor(pad + (s[1] - 1) * step + 0.5)
+							local ring = Instance.new("Frame")
+							ring.Size = UDim2.fromOffset(sz + 2, sz + 2)
+							ring.Position = UDim2.fromOffset(cx, cy)
+							ring.AnchorPoint = Vector2.new(0.5, 0.5)
+							ring.BackgroundTransparency = 1
+							ring.ZIndex = 13
+							ring.Parent = fxLayer
+							addCorner(ring, sz)
+							addStroke(ring, Color3.fromRGB(255, 68, 76), 2.0)
+						end
+					end
 				end
 			end
 		end
@@ -2389,76 +2451,77 @@ function FN.renderBoard(animR, animC)
 		hm.BackgroundTransparency = 0.45
 		hm.BorderSizePixel = 0
 		hm.ZIndex = 13
-		hm.Parent = stoneLayer
+		hm.Parent = fxLayer
 		addCorner(hm, hSz)
 		addStroke(hm, Color3.fromRGB(255, 255, 255), 2.0)
 	end
 
-	-- Update Eval Bar & Right Panel Info
+	-- Update Eval Bar & Live Battle Dashboard
 	evalBg.Visible = saveState.ShowEval
 	local diff = scB - scW
-	local pctB = math.clamp(0.5 + diff / (n * 2.2), 0.06, 0.94)
-	TweenService:Create(evalFillB, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+	local pctB = G.isCaptureMode
+		and math.clamp((G.capB + 0.5) / (G.capB + G.capW + 1), 0.08, 0.92)
+		or math.clamp(0.5 + diff / (n * 2.2), 0.06, 0.94)
+
+	TweenService:Create(evalFillB, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Size = UDim2.fromScale(1, pctB),
 		Position = UDim2.fromScale(0, 1 - pctB),
 	}):Play()
+	TweenService:Create(UI.tugBarFill, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.fromScale(pctB, 1),
+	}):Play()
 
-	local function renderCapTray(tObj, count, stoneKey, emptyCol)
-		tObj.cnt.Text = tostring(count) .. " quân"
-		for _, ch in ipairs(tObj.tray:GetChildren()) do
-			if not ch:IsA("UICorner") then ch:Destroy() end
+	if G.isCaptureMode then
+		UI.dashGoalPill.Text = "Mục tiêu: Bắt " .. G.captureGoal .. " quân"
+		UI.tugLblB.Text = "ĐEN: " .. G.capB .. "/" .. G.captureGoal
+		UI.tugLblW.Text = "TRẮNG: " .. G.capW .. "/" .. G.captureGoal
+		if G.capB == G.capW then
+			UI.tugLblMid.Text = "Ngang tài"
+			UI.tugLblMid.TextColor3 = THEME.TextGold
+		elseif G.capB > G.capW then
+			UI.tugLblMid.Text = "Đen dẫn +" .. (G.capB - G.capW)
+			UI.tugLblMid.TextColor3 = THEME.TextCyan
+		else
+			UI.tugLblMid.Text = "Trắng dẫn +" .. (G.capW - G.capB)
+			UI.tugLblMid.TextColor3 = Color3.fromRGB(246, 232, 188)
 		end
-		if count <= 0 then
-			local emp = Instance.new("TextLabel")
-			emp.Size = UDim2.fromScale(1, 1)
-			emp.BackgroundTransparency = 1
-			emp.Text = "Chưa bắt quân"
-			emp.TextColor3 = emptyCol
-			emp.Font = THEME.FontBody
-			emp.TextSize = 9
-			emp.ZIndex = 10
-			emp.Parent = tObj.tray
-			return
+		UI.statPhase.Text = "Bắt 5 Quân"
+	else
+		UI.dashGoalPill.Text = "Nước " .. #G.moves .. " / " .. G.maxMoves
+		local pBInt = math.floor(pctB * 100 + 0.5)
+		UI.tugLblB.Text = "ĐEN " .. pBInt .. "%"
+		UI.tugLblW.Text = "TRẮNG " .. (100 - pBInt) .. "%"
+		if math.abs(diff) < 0.25 then
+			UI.tugLblMid.Text = "Cân bằng"
+			UI.tugLblMid.TextColor3 = THEME.TextGold
+		elseif diff > 0 then
+			UI.tugLblMid.Text = string.format("Đen +%.1f", diff)
+			UI.tugLblMid.TextColor3 = THEME.TextCyan
+		else
+			UI.tugLblMid.Text = string.format("Trắng +%.1f", -diff)
+			UI.tugLblMid.TextColor3 = Color3.fromRGB(246, 232, 188)
 		end
-		local showN = math.min(count, 16)
-		for k = 1, showN do
-			local colIdx = (k - 1) % 8
-			local rowIdx = math.floor((k - 1) / 8)
-			local x = 4 + colIdx * 17
-			local y = 2 + rowIdx * 16
-			if ASSET_STONE[stoneKey] then
-				local im = Instance.new("ImageLabel")
-				im.Size = UDim2.fromOffset(15, 15)
-				im.Position = UDim2.fromOffset(x, y)
-				im.BackgroundTransparency = 1
-				im.Image = ASSET_STONE[stoneKey]
-				im.ZIndex = 10
-				im.Parent = tObj.tray
-			else
-				local d = Instance.new("Frame")
-				d.Size = UDim2.fromOffset(13, 13)
-				d.Position = UDim2.fromOffset(x + 1, y + 1)
-				d.BackgroundColor3 = (stoneKey == "B") and Color3.fromRGB(22, 24, 30) or Color3.fromRGB(244, 242, 236)
-				d.BorderSizePixel = 0
-				d.ZIndex = 10
-				d.Parent = tObj.tray
-				addCorner(d, 7)
-			end
-		end
+		local ratio = #G.moves / math.max(1, G.maxMoves)
+		UI.statPhase.Text = (ratio < 0.25) and "Khai cuộc" or ((ratio < 0.72) and "Trung cuộc" or "Tàn cuộc")
 	end
-	renderCapTray(UI.capTrayB, G.capB, "W", THEME.TextMuted)
-	renderCapTray(UI.capTrayW, G.capW, "B", Color3.fromRGB(48, 54, 72))
+
+	if atariGroups > 0 then
+		UI.statAtari.Text = atariGroups .. " nhóm 1 khí"
+		UI.statAtari.TextColor3 = THEME.TextRed
+	else
+		UI.statAtari.Text = "An toàn"
+		UI.statAtari.TextColor3 = THEME.TextGreen
+	end
+	UI.statEvent.Text = G.lastCapText or "Komi +6.5"
 
 	-- Update Top/Bottom Player Cards
-	local botSide = (saveState.Mode == 1) and saveState.PlayerSide or 1
+	local botSide = (saveState.Mode == 1 or saveState.Mode == 3) and saveState.PlayerSide or 1
 	local topSide = 3 - botSide
 
 	local function fillCard(cObj, side, isBot)
 		cObj.avImg.Image = ASSET_STONE[(side == 1) and "B" or "W"] or ""
 		local sideName = (side == 1) and "Đen" or "Trắng"
-		if G.isPuzzle then
-			cObj.nameLbl.Text = isBot and (sideName .. " · Bạn") or (sideName .. " · Thế Cờ #" .. G.puzzleIdx)
-		elseif saveState.Mode == 1 then
+		if saveState.Mode == 1 or saveState.Mode == 3 then
 			cObj.nameLbl.Text = isBot and (sideName .. " · Bạn") or (sideName .. " · Máy " .. DIFF_CFG[saveState.Diff].Name)
 		else
 			cObj.nameLbl.Text = isBot and (sideName .. " · Người 1") or (sideName .. " · Người 2")
@@ -2467,7 +2530,7 @@ function FN.renderBoard(animR, animC)
 		local terr = (side == 1) and terrB or terrW
 		local sc = (side == 1) and scB or scW
 		cObj.subLbl.Text = "Tù binh: " .. caps .. "  ·  Đất: " .. terr
-		cObj.scLbl.Text = string.format("%.1f đ", sc)
+		cObj.scLbl.Text = G.isCaptureMode and (caps .. " / " .. G.captureGoal) or string.format("%.1f đ", sc)
 		local active = (not G.gameOver) and (G.turn == side)
 		cObj.stroke.Color = active and THEME.TextGold or Color3.fromRGB(58, 62, 102)
 		cObj.stroke.Thickness = active and 2.0 or 1.2
@@ -2477,83 +2540,10 @@ function FN.renderBoard(animR, animC)
 end
 
 function FN.renderHistory()
-	for _, ch in ipairs(histScroll:GetChildren()) do ch:Destroy() end
-	histCount.Text = tostring(#G.moves) .. " nước"
-	if #G.moves == 0 then
-		local emp = Instance.new("TextLabel")
-		emp.Size = UDim2.new(1, 0, 0, 28)
-		emp.Position = UDim2.fromOffset(0, 12)
-		emp.BackgroundTransparency = 1
-		emp.Text = "Chưa có nước đi nào"
-		emp.TextColor3 = THEME.TextMuted
-		emp.Font = THEME.FontBody
-		emp.TextSize = 10
-		emp.ZIndex = 9
-		emp.Parent = histScroll
-		histScroll.CanvasSize = UDim2.fromOffset(0, 44)
-		return
-	end
-
-	local pairsCnt = math.ceil(#G.moves / 2)
-	local y = 2
-	for p = 1, pairsCnt do
-		local m1 = G.moves[(p - 1) * 2 + 1]
-		local m2 = G.moves[(p - 1) * 2 + 2]
-		local row = Instance.new("Frame")
-		row.Size = UDim2.new(1, -6, 0, 20)
-		row.Position = UDim2.fromOffset(0, y)
-		row.BackgroundColor3 = (p == pairsCnt) and Color3.fromRGB(28, 34, 66) or Color3.fromRGB(18, 20, 42)
-		row.BorderSizePixel = 0
-		row.ZIndex = 9
-		row.Parent = histScroll
-		addCorner(row, 4)
-
-		local num = Instance.new("TextLabel")
-		num.Size = UDim2.fromOffset(22, 20)
-		num.BackgroundTransparency = 1
-		num.Text = tostring(p)
-		num.TextColor3 = THEME.TextMuted
-		num.Font = THEME.FontHead
-		num.TextSize = 9
-		num.ZIndex = 10
-		num.Parent = row
-
-		if m1 then
-			local l1 = Instance.new("TextLabel")
-			l1.Size = UDim2.fromOffset(74, 16)
-			l1.Position = UDim2.fromOffset(24, 2)
-			l1.BackgroundColor3 = Color3.fromRGB(22, 34, 58)
-			l1.BorderSizePixel = 0
-			l1.Text = m1.text
-			l1.TextColor3 = THEME.TextCyan
-			l1.Font = THEME.FontHead
-			l1.TextSize = 10
-			l1.ZIndex = 10
-			l1.Parent = row
-			addCorner(l1, 4)
-		end
-		if m2 then
-			local l2 = Instance.new("TextLabel")
-			l2.Size = UDim2.fromOffset(74, 16)
-			l2.Position = UDim2.fromOffset(104, 2)
-			l2.BackgroundColor3 = Color3.fromRGB(40, 38, 56)
-			l2.BorderSizePixel = 0
-			l2.Text = m2.text
-			l2.TextColor3 = Color3.fromRGB(246, 232, 188)
-			l2.Font = THEME.FontHead
-			l2.TextSize = 10
-			l2.ZIndex = 10
-			l2.Parent = row
-			addCorner(l2, 4)
-		end
-		y = y + 23
-	end
-	histScroll.CanvasSize = UDim2.fromOffset(0, y + 4)
-	histScroll.CanvasPosition = Vector2.new(0, math.max(0, y - 110))
+	-- Replaced by zero-lag live dashboard inside FN.renderBoard
 end
-
 function FN.saveLiveGame()
-	if G.isPuzzle or G.gameOver then
+	if G.gameOver then
 		saveState.SavedGame = nil
 	else
 		saveState.SavedGame = {
@@ -2569,24 +2559,31 @@ function FN.saveLiveGame()
 			Mode = saveState.Mode,
 			Diff = saveState.Diff,
 			PlayerSide = saveState.PlayerSide,
+			isCaptureMode = G.isCaptureMode,
 		}
 	end
-	FN.saveData()
+	task.defer(FN.saveData)
 end
 
-function FN.finishGameByScore(resignSide)
+function FN.finishGameByScore(resignSide, customReason, forcedWinner)
 	G.gameOver = true
 	G.showTerritory = true
 	local scB, scW, terrB, terrW, stB, stW = FN.scoreBoard(G.board, G.N)
-	local winnerSide = 0
+	local winnerSide = forcedWinner or 0
 	local title, detail
 
-	if resignSide then
+	if forcedWinner then
+		local winName = (forcedWinner == 1) and "QUÂN ĐEN CHIẾN THẮNG!" or "QUÂN TRẮNG CHIẾN THẮNG!"
+		title = winName
+		detail = (customReason or "Đạt mục tiêu chiến thắng!") .. "\n\n" ..
+			string.format("Quân Đen bắt được: %d quân tù binh\n", G.capB) ..
+			string.format("Quân Trắng bắt được: %d quân tù binh", G.capW)
+	elseif resignSide then
 		winnerSide = 3 - resignSide
-		local winName = (winnerSide == 1) and "QUÂN ĐEN THẮNG" or "QUÂN TRẮNG THẮNG"
+		local winName = (winnerSide == 1) and "QUÂN ĐEN THẮNG!" or "QUÂN TRẮNG THẮNG!"
 		local loseName = (resignSide == 1) and "Quân Đen" or "Quân Trắng"
 		title = winName
-		detail = loseName .. " đã đầu hàng.\n\n" ..
+		detail = (customReason or (loseName .. " đã đầu hàng.")) .. "\n\n" ..
 			string.format("Đen: %d quân + %d đất = %.1f điểm\n", stB, terrB, scB) ..
 			string.format("Trắng: %d quân + %d đất + %.1f Komi = %.1f điểm", stW, terrW, KOMI, scW)
 	else
@@ -2597,12 +2594,12 @@ function FN.finishGameByScore(resignSide)
 			winnerSide = 2
 			title = string.format("QUÂN TRẮNG THẮNG +%.1f ĐIỂM", scW - scB)
 		end
-		detail = "Hai bên đều bỏ lượt — Đếm điểm theo luật chuẩn:\n\n" ..
+		detail = (customReason or "Kết thúc ván cờ — Đếm điểm theo luật chuẩn:") .. "\n\n" ..
 			string.format("Quân Đen: %d quân + %d đất = %.1f điểm (Tù binh: %d)\n", stB, terrB, scB, G.capB) ..
 			string.format("Quân Trắng: %d quân + %d đất + %.1f Komi = %.1f điểm (Tù binh: %d)", stW, terrW, KOMI, scW, G.capW)
 	end
 
-	if saveState.Mode == 1 and not G.isPuzzle then
+	if saveState.Mode == 1 or saveState.Mode == 3 then
 		if winnerSide == saveState.PlayerSide then saveState.Stats.W = saveState.Stats.W + 1
 		else saveState.Stats.L = saveState.Stats.L + 1 end
 	end
@@ -2611,7 +2608,7 @@ function FN.finishGameByScore(resignSide)
 	statusLbl.TextColor3 = THEME.TextGold
 	resTtl.Text = title
 	resDetail.Text = detail
-	resNewLbl.Text = G.isPuzzle and "THẾ TIẾP THEO" or "VÁN MỚI"
+	resNewLbl.Text = "VÁN MỚI"
 	resOv.Visible = true
 	FN.saveLiveGame()
 	FN.renderBoard()
@@ -2677,9 +2674,8 @@ function FN.commitMove(r, c, isPass)
 	G.moves[#G.moves + 1] = { side = side, text = note }
 	G.turn = 3 - side
 
-	FN.renderHistory()
-	FN.renderBoard(r, c)
 	if #cap > 0 then
+		G.lastCapText = ((side == 1) and "Đen" or "Trắng") .. " ăn +" .. #cap
 		for _, cs in ipairs(cap) do FN.spawnBurst(cs[1], cs[2], THEME.TextGold) end
 		statusLbl.Text = ((side == 1) and "Đen" or "Trắng") .. " ăn " .. #cap .. " quân! Lượt " .. ((G.turn == 1) and "Đen" or "Trắng")
 		statusLbl.TextColor3 = THEME.TextGold
@@ -2687,12 +2683,43 @@ function FN.commitMove(r, c, isPass)
 		statusLbl.Text = "Lượt " .. ((G.turn == 1) and "Đen" or "Trắng") .. " đi"
 		statusLbl.TextColor3 = THEME.TextCyan
 	end
+
+	FN.renderBoard(r, c)
+
+	-- 1. Capture-5 Mode: Instant Win when reaching 5 prisoners!
+	if G.isCaptureMode then
+		if G.capB >= G.captureGoal then
+			FN.finishGameByScore(nil, "Quân Đen đã bắt đủ " .. G.captureGoal .. " quân đối thủ trước!", 1)
+			return true
+		elseif G.capW >= G.captureGoal then
+			FN.finishGameByScore(nil, "Quân Trắng đã bắt đủ " .. G.captureGoal .. " quân đối thủ trước!", 2)
+			return true
+		end
+	else
+		-- 2. Standard Mode: Auto-finish at maxMoves so games always have a crisp ending
+		if #G.moves >= G.maxMoves then
+			FN.finishGameByScore(nil, "Đã đạt mốc " .. G.maxMoves .. " nước — Tự động chốt điểm ván cờ!")
+			return true
+		end
+		-- 3. AI Auto-Resign if player builds an overwhelming lead after move 28
+		if saveState.Mode == 1 and #G.moves >= 28 then
+			local scB, scW = FN.scoreBoard(G.board, G.N)
+			local aiSide = 3 - saveState.PlayerSide
+			local playerLead = (saveState.PlayerSide == 1) and (scB - scW) or (scW - scB)
+			local resignThresh = (G.N == 9) and 26 or ((G.N == 13) and 36 or 46)
+			if playerLead >= resignThresh then
+				FN.finishGameByScore(aiSide, "Cách biệt quá lớn — Máy đã chủ động nhận thua!")
+				return true
+			end
+		end
+	end
+
 	FN.saveLiveGame()
 	return true
 end
 
 function FN.triggerAI()
-	if G.gameOver or G.isPuzzle or saveState.Mode ~= 1 then return end
+	if G.gameOver or (saveState.Mode ~= 1 and saveState.Mode ~= 3) then return end
 	if G.turn == saveState.PlayerSide then return end
 	if G.aiThinking then return end
 	G.aiThinking = true
@@ -2717,36 +2744,9 @@ end
 
 function FN.onCellTap(r, c)
 	if G.gameOver or G.aiThinking then return end
-
-	if G.isPuzzle then
-		local p = PUZZLES[G.puzzleIdx]
-		if not p or G.puzzleSolved then return end
-		local isSol = false
-		for _, s in ipairs(p.sols) do
-			if s[1] == r and s[2] == c then isSol = true; break end
-		end
-		if isSol then
-			local ok = FN.commitMove(r, c, false)
-			if ok then
-				G.puzzleSolved = true
-				G.gameOver = true
-				statusLbl.Text = "CHÍNH XÁC! Hoàn thành " .. p.name
-				statusLbl.TextColor3 = THEME.TextGreen
-				resTtl.Text = "GIẢI THÀNH CÔNG!"
-				resDetail.Text = p.name .. "\n\n" .. p.hint .. "\n\nBấm THẾ TIẾP THEO để thử thách tiếp!"
-				resNewLbl.Text = "THẾ TIẾP THEO"
-				resOv.Visible = true
-			end
-		else
-			statusLbl.Text = "Chưa đúng điểm mạnh nhất! Bấm GỢI Ý nếu cần."
-			statusLbl.TextColor3 = THEME.TextRed
-		end
-		return
-	end
-
-	if saveState.Mode == 1 and G.turn ~= saveState.PlayerSide then return end
+	if (saveState.Mode == 1 or saveState.Mode == 3) and G.turn ~= saveState.PlayerSide then return end
 	local ok = FN.commitMove(r, c, false)
-	if ok and not G.gameOver and saveState.Mode == 1 then
+	if ok and not G.gameOver and (saveState.Mode == 1 or saveState.Mode == 3) then
 		FN.triggerAI()
 	end
 end
@@ -2767,6 +2767,7 @@ function FN.startPuzzle(idx)
 
 	lobbyFrame.Visible = false
 	gameFrame.Visible = true
+	lobbyHelpBtn.Visible = false
 	evalToggleBtn.Visible = true
 	resignTopBtn.Visible = false
 	resOv.Visible = false
@@ -2779,32 +2780,31 @@ function FN.startPuzzle(idx)
 end
 
 function FN.startNewGame()
-	if saveState.Mode == 3 then
-		FN.startPuzzle(G.puzzleIdx or 1)
-		return
-	end
-	G.isPuzzle = false
+	G.isCaptureMode = (saveState.Mode == 3)
+	G.captureGoal = 5
 	G.N = BOARD_SIZES[saveState.BoardIdx] or 9
+	G.maxMoves = (G.N == 9) and 80 or ((G.N == 13) and 140 or 200)
 	G.board = FN.newBoard(G.N)
 	G.turn = 1
 	G.capB = 0; G.capW = 0; G.koHash = ""; G.passCount = 0
 	G.lastMove = nil; G.moves = {}; G.undoStack = {}
 	G.gameOver = false; G.aiThinking = false; G.showTerritory = false; G.hintCell = nil
+	G.lastCapText = G.isCaptureMode and "Bắt 5 quân" or "Komi +6.5"
 
 	lobbyFrame.Visible = false
 	gameFrame.Visible = true
+	lobbyHelpBtn.Visible = false
 	evalToggleBtn.Visible = true
 	resignTopBtn.Visible = true
 	resOv.Visible = false
 
-	statusLbl.Text = "Lượt Đen đi"
+	statusLbl.Text = G.isCaptureMode and "Bắt đủ 5 quân để thắng · Lượt Đen đi" or "Lượt Đen đi"
 	statusLbl.TextColor3 = THEME.TextCyan
 	FN.buildBoardGrid()
-	FN.renderHistory()
 	FN.renderBoard()
 	FN.saveLiveGame()
 
-	if saveState.Mode == 1 and saveState.PlayerSide == 2 then
+	if (saveState.Mode == 1 or saveState.Mode == 3) and saveState.PlayerSide == 2 then
 		FN.triggerAI()
 	end
 end
@@ -2812,8 +2812,11 @@ end
 function FN.resumeSavedGame()
 	local sg = saveState.SavedGame
 	if not sg then FN.startNewGame(); return end
-	G.isPuzzle = false
+	G.isCaptureMode = (sg.isCaptureMode == true) or (sg.Mode == 3)
+	G.captureGoal = 5
 	G.N = sg.N or 9
+	G.maxMoves = (G.N == 9) and 80 or ((G.N == 13) and 140 or 200)
+	G.lastCapText = G.isCaptureMode and "Bắt 5 quân" or "Komi +6.5"
 	G.board = FN.newBoard(G.N)
 	for r = 1, G.N do
 		if sg.board[r] then
@@ -2835,6 +2838,7 @@ function FN.resumeSavedGame()
 
 	lobbyFrame.Visible = false
 	gameFrame.Visible = true
+	lobbyHelpBtn.Visible = false
 	evalToggleBtn.Visible = true
 	resignTopBtn.Visible = true
 	resOv.Visible = false
@@ -2844,7 +2848,7 @@ function FN.resumeSavedGame()
 	FN.buildBoardGrid()
 	FN.renderHistory()
 	FN.renderBoard()
-	if saveState.Mode == 1 and G.turn ~= saveState.PlayerSide then
+	if (saveState.Mode == 1 or saveState.Mode == 3) and G.turn ~= saveState.PlayerSide then
 		FN.triggerAI()
 	end
 end
@@ -2863,18 +2867,18 @@ evalToggleBtn.MouseButton1Click:Connect(function()
 end)
 
 resignTopBtn.MouseButton1Click:Connect(function()
-	if G.gameOver or G.isPuzzle then return end
+	if G.gameOver then return end
 	FN.showConfirm("ĐẦU HÀNG", "Bạn có chắc muốn đầu hàng ván cờ vây hiện tại không?", "ĐẦU HÀNG", function()
 		G.aiThinking = false
-		local loseSide = (saveState.Mode == 1) and saveState.PlayerSide or G.turn
+		local loseSide = (saveState.Mode == 1 or saveState.Mode == 3) and saveState.PlayerSide or G.turn
 		FN.finishGameByScore(loseSide)
 	end)
 end)
 
 btnUndo.MouseButton1Click:Connect(function()
 	if G.aiThinking or #G.undoStack == 0 then return end
-	if G.isPuzzle then FN.startPuzzle(G.puzzleIdx); return end
-	local steps = (saveState.Mode == 1 and #G.undoStack >= 2 and G.turn == saveState.PlayerSide) and 2 or 1
+	
+	local steps = ((saveState.Mode == 1 or saveState.Mode == 3) and #G.undoStack >= 2 and G.turn == saveState.PlayerSide) and 2 or 1
 	for _ = 1, steps do
 		local snap = table.remove(G.undoStack)
 		if snap then
@@ -2921,10 +2925,10 @@ btnHint.MouseButton1Click:Connect(function()
 end)
 
 btnPass.MouseButton1Click:Connect(function()
-	if G.gameOver or G.aiThinking or G.isPuzzle then return end
-	if saveState.Mode == 1 and G.turn ~= saveState.PlayerSide then return end
+	if G.gameOver or G.aiThinking then return end
+	if (saveState.Mode == 1 or saveState.Mode == 3) and G.turn ~= saveState.PlayerSide then return end
 	local ok = FN.commitMove(nil, nil, true)
-	if ok and not G.gameOver and saveState.Mode == 1 then
+	if ok and not G.gameOver and (saveState.Mode == 1 or saveState.Mode == 3) then
 		FN.triggerAI()
 	end
 end)
@@ -2936,10 +2940,7 @@ btnTerr.MouseButton1Click:Connect(function()
 end)
 
 btnNew.MouseButton1Click:Connect(function()
-	if G.isPuzzle then
-		FN.startPuzzle(G.puzzleIdx + 1)
-		return
-	end
+
 	FN.showConfirm("VÁN MỚI", "Bạn muốn bắt đầu ván Cờ Vây mới ngay bây giờ?", "VÁN MỚI", function()
 		G.aiThinking = false
 		FN.startNewGame()
@@ -2948,7 +2949,7 @@ end)
 
 resNew.MouseButton1Click:Connect(function()
 	resOv.Visible = false
-	if G.isPuzzle then FN.startPuzzle(G.puzzleIdx + 1) else FN.startNewGame() end
+	FN.startNewGame()
 end)
 
 btnHome.MouseButton1Click:Connect(function()
@@ -2957,6 +2958,7 @@ btnHome.MouseButton1Click:Connect(function()
 		FN.saveLiveGame()
 		gameFrame.Visible = false
 		lobbyFrame.Visible = true
+		lobbyHelpBtn.Visible = true
 		evalToggleBtn.Visible = false
 		resignTopBtn.Visible = false
 		resOv.Visible = false
@@ -2966,7 +2968,28 @@ btnHome.MouseButton1Click:Connect(function()
 	end)
 end)
 
+btnFinishNow.MouseButton1Click:Connect(function()
+	if G.gameOver or G.aiThinking then return end
+	if #G.moves < 6 then
+		statusLbl.Text = "Cần đánh ít nhất 6 nước mới có thể chốt điểm!"
+		statusLbl.TextColor3 = THEME.TextGold
+		return
+	end
+	FN.showConfirm("CHỐT ĐIỂM NGAY", "Kết thúc ván cờ ngay lúc này và tính điểm phân định Thắng / Thua?", "CHỐT ĐIỂM", function()
+		G.aiThinking = false
+		FN.finishGameByScore(nil, "Chốt điểm sớm — Bảng tổng kết ván cờ:")
+	end)
+end)
+
+btnAtariTog.MouseButton1Click:Connect(function()
+	saveState.ShowAtari = not saveState.ShowAtari
+	btnAtariLbl.Text = saveState.ShowAtari and "CẢNH BÁO KHÍ: BẬT" or "CẢNH BÁO KHÍ: TẮT"
+	FN.saveData()
+	FN.renderBoard()
+end)
+
 -- Initial Lobby Render
+btnAtariLbl.Text = saveState.ShowAtari and "CẢNH BÁO KHÍ: BẬT" or "CẢNH BÁO KHÍ: TẮT" 
 evalToggleLbl.Text = saveState.ShowEval and "Ưu thế: BẬT" or "Ưu thế: TẮT"
 FN.refreshLobbyUI()
 end)
