@@ -1,5 +1,5 @@
 -- ============================================================
--- CO TUONG v1.0 - LUAT QUOC TE + AI 5 CAP DO + 12 CO THE + DO HOA 3D
+-- CO TUONG v1.1 - SUA LOI HIEN THI QUAN CO + LUAT QUOC TE + AI 5 CAP DO + 12 CO THE
 -- Full-Screen Mobile & PC | Tu dong luu van choi | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -579,9 +579,8 @@ function FN.isInCheck(b, side)
 	local enemy = opp(side)
 
 	-- Kiem tra Xe / Phao tren 4 huong truc giao
-	local dirs = { {-1,0}, {1,0}, {0,-1}, {0,1} }
 	for _, d in ipairs({ {-1,0}, {1,0}, {0,-1}, {0,1} }) do
-		local dr, dc = d[1][1], d[1][2]
+		local dr, dc = d[1], d[2]
 		local nr, nc = kr + dr, kc + dc
 		local screen = false
 		while inBounds(nr, nc) do
@@ -605,7 +604,7 @@ function FN.isInCheck(b, side)
 		{-1,-2,-1,-1}, {1,-2,1,-1}, {-1,2,-1,1}, {1,2,1,1},
 	}
 	for _, hc in ipairs(hChecks) do
-		local hr, hc2, lr, lc = kr + hc[1][1], kc + hc[1][2], kr + hc[1][3], kc + hc[1][4]
+		local hr, hc2, lr, lc = kr + hc[1], kc + hc[2], kr + hc[3], kc + hc[4]
 		if inBounds(hr, hc2) and b[hr][hc2] == enemy .. "H" and b[lr][lc] == nil then
 			return true
 		end
@@ -636,19 +635,19 @@ function FN.genLegalMovesForPiece(b, r, c)
 
 	if kind == "K" then
 		for _, d in ipairs({ {-1,0}, {1,0}, {0,-1}, {0,1} }) do
-			local nr, nc = r + d[1][1], c + d[1][2]
+			local nr, nc = r + d[1], c + d[2]
 			if inPalace(side, nr, nc) then push(nr, nc) end
 		end
 	elseif kind == "A" then
 		for _, d in ipairs({ {-1,-1}, {-1,1}, {1,-1}, {1,1} }) do
-			local nr, nc = r + d[1][1], c + d[1][2]
+			local nr, nc = r + d[1], c + d[2]
 			if inPalace(side, nr, nc) then push(nr, nc) end
 		end
 	elseif kind == "E" then
 		for _, d in ipairs({ {-2,-2}, {-2,2}, {2,-2}, {2,2} }) do
-			local nr, nc = r + d[1][1], c + d[1][2]
+			local nr, nc = r + d[1], c + d[2]
 			if inBounds(nr, nc) and ((side == "r" and nr >= 6) or (side == "b" and nr <= 5)) then
-				if b[r + d[1][1] / 2][c + d[1][2] / 2] == nil then push(nr, nc) end
+				if b[r + d[1] / 2][c + d[2] / 2] == nil then push(nr, nc) end
 			end
 		end
 	elseif kind == "H" then
@@ -657,12 +656,12 @@ function FN.genLegalMovesForPiece(b, r, c)
 			{0,-1,-1,-2}, {0,-1,1,-2}, {0,1,-1,2}, {0,1,1,2},
 		}
 		for _, m in ipairs(hm) do
-			local lr, lc, nr, nc = r + m[1][1], c + m[1][2], r + m[1][3], c + m[1][4]
+			local lr, lc, nr, nc = r + m[1], c + m[2], r + m[3], c + m[4]
 			if inBounds(nr, nc) and b[lr][lc] == nil then push(nr, nc) end
 		end
 	elseif kind == "R" then
 		for _, d in ipairs({ {-1,0}, {1,0}, {0,-1}, {0,1} }) do
-			local nr, nc = r + d[1][1], c + d[1][2]
+			local nr, nc = r + d[1], c + d[2]
 			while inBounds(nr, nc) do
 				if b[nr][nc] == nil then
 					push(nr, nc)
@@ -670,12 +669,12 @@ function FN.genLegalMovesForPiece(b, r, c)
 					push(nr, nc)
 					break
 				end
-				nr += d[1][1]; nc += d[1][2]
+				nr += d[1]; nc += d[2]
 			end
 		end
 	elseif kind == "C" then
 		for _, d in ipairs({ {-1,0}, {1,0}, {0,-1}, {0,1} }) do
-			local nr, nc = r + d[1][1], c + d[1][2]
+			local nr, nc = r + d[1], c + d[2]
 			local jumped = false
 			while inBounds(nr, nc) do
 				if not jumped then
@@ -692,7 +691,7 @@ function FN.genLegalMovesForPiece(b, r, c)
 						break
 					end
 				end
-				nr += d[1][1]; nc += d[1][2]
+				nr += d[1]; nc += d[2]
 			end
 		end
 	elseif kind == "P" then
@@ -2959,7 +2958,7 @@ FN.refreshLobbyStats()
 end)
 
 if not _ok then
-	local errMsg = "[CoTuong v1.0 ERROR]: " .. tostring(_err)
+	local errMsg = "[CoTuong v1.1 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
