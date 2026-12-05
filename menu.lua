@@ -1,5 +1,5 @@
 -- ============================================================
--- CO VAY v1.1 - GAME CO VAY 3D CHUAN QUOC TE (9x9 | 13x13 | 19x19)
+-- CO VAY v1.2 - SUA DUNG MAY + KHAY QUAN DA BAT 3D + LICH SU DEP CHUAN QUOC TE (9x9 | 13x13 | 19x19)
 -- Full-Screen Mobile & PC | Tu dong luu van choi | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -615,10 +615,9 @@ function FN.pickAIMove(b, n, side, koHash, diffIdx)
 
 						-- 9. Optional 2-ply safety check for Khó / Siêu Khó / Địa Ngục
 						if cfg.Lookahead and score > 25 and newLibs == 2 and #cap == 0 then
-							-- Check if opponent can immediately capture or double-atari
-							local _, myLibsList = FN.getGroupAndLiberties(nb, n, r, c)
-							if #myLibsList == 2 then
-								score = score + 2
+							local _, _, myLibsList = FN.getGroupAndLiberties(nb, n, r, c)
+							if type(myLibsList) == "table" and #myLibsList == 2 then
+								score = score + 3
 							end
 						end
 
@@ -1591,9 +1590,35 @@ histCount.ZIndex = 8
 histCount.Parent = histBox
 addCorner(histCount, 5)
 
+local histHdr = Instance.new("Frame")
+histHdr.Size = UDim2.new(1, -12, 0, 16)
+histHdr.Position = UDim2.fromOffset(6, 25)
+histHdr.BackgroundColor3 = Color3.fromRGB(24, 26, 52)
+histHdr.BorderSizePixel = 0
+histHdr.ZIndex = 8
+histHdr.Parent = histBox
+addCorner(histHdr, 4)
+
+do
+	local function addColH(txt, x, w, col)
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromOffset(w, 16)
+		l.Position = UDim2.fromOffset(x, 0)
+		l.BackgroundTransparency = 1
+		l.Text = txt
+		l.TextColor3 = col
+		l.Font = THEME.FontHead
+		l.TextSize = 9
+		l.ZIndex = 9
+		l.Parent = histHdr
+	end
+	addColH("ĐEN", 26, 78, THEME.TextCyan)
+	addColH("TRẮNG", 108, 78, Color3.fromRGB(246, 232, 188))
+end
+
 local histScroll = Instance.new("ScrollingFrame")
-histScroll.Size = UDim2.new(1, -12, 1, -30)
-histScroll.Position = UDim2.fromOffset(6, 26)
+histScroll.Size = UDim2.new(1, -12, 1, -46)
+histScroll.Position = UDim2.fromOffset(6, 43)
 histScroll.BackgroundTransparency = 1
 histScroll.BorderSizePixel = 0
 histScroll.ScrollBarThickness = 3
@@ -1602,70 +1627,93 @@ histScroll.CanvasSize = UDim2.fromOffset(0, 0)
 histScroll.ZIndex = 8
 histScroll.Parent = histBox
 
--- Right Middle Box: Prisoners & Komi / Live Score Info
-local infoBox = Instance.new("Frame")
-infoBox.Size = UDim2.new(1, -228, 0, 156)
-infoBox.Position = UDim2.fromOffset(220, 70)
-infoBox.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
-infoBox.BorderSizePixel = 0
-infoBox.ZIndex = 7
-infoBox.Parent = rightPanel
-addCorner(infoBox, 9)
-addStroke(infoBox, Color3.fromRGB(58, 62, 102), 1.1)
+-- Right Middle Box: 3D Captured Stones Trays (QUAN DA BAT)
+local capBox = Instance.new("Frame")
+capBox.Size = UDim2.new(1, -228, 0, 156)
+capBox.Position = UDim2.fromOffset(220, 70)
+capBox.BackgroundColor3 = Color3.fromRGB(14, 16, 34)
+capBox.BorderSizePixel = 0
+capBox.ZIndex = 7
+capBox.Parent = rightPanel
+addCorner(capBox, 9)
+addStroke(capBox, Color3.fromRGB(58, 62, 102), 1.1)
 
-local infoTtl = Instance.new("TextLabel")
-infoTtl.Size = UDim2.new(1, -12, 0, 20)
-infoTtl.Position = UDim2.fromOffset(8, 3)
-infoTtl.BackgroundTransparency = 1
-infoTtl.Text = "TÙ BINH & TÍNH ĐIỂM"
-infoTtl.TextColor3 = THEME.TextGold
-infoTtl.Font = THEME.FontHead
-infoTtl.TextSize = 9
-infoTtl.TextXAlignment = Enum.TextXAlignment.Left
-infoTtl.ZIndex = 8
-infoTtl.Parent = infoBox
+local capTtl = Instance.new("TextLabel")
+capTtl.Size = UDim2.fromOffset(92, 20)
+capTtl.Position = UDim2.fromOffset(8, 3)
+capTtl.BackgroundTransparency = 1
+capTtl.Text = "QUÂN ĐÃ BẮT"
+capTtl.TextColor3 = THEME.TextGold
+capTtl.Font = THEME.FontHead
+capTtl.TextSize = 9
+capTtl.TextXAlignment = Enum.TextXAlignment.Left
+capTtl.ZIndex = 8
+capTtl.Parent = capBox
 
-local function makeInfoRow(y, label, valText, col)
-	local f = Instance.new("Frame")
-	f.Size = UDim2.new(1, -12, 0, 26)
-	f.Position = UDim2.fromOffset(6, y)
-	f.BackgroundColor3 = Color3.fromRGB(22, 24, 48)
-	f.BorderSizePixel = 0
-	f.ZIndex = 8
-	f.Parent = infoBox
-	addCorner(f, 6)
+local komiPill = Instance.new("TextLabel")
+komiPill.Size = UDim2.fromOffset(62, 16)
+komiPill.Position = UDim2.new(1, -68, 0, 5)
+komiPill.BackgroundColor3 = Color3.fromRGB(36, 30, 18)
+komiPill.BorderSizePixel = 0
+komiPill.Text = "Komi +6.5"
+komiPill.TextColor3 = THEME.TextGold
+komiPill.Font = THEME.FontHead
+komiPill.TextSize = 8
+komiPill.ZIndex = 8
+komiPill.Parent = capBox
+addCorner(komiPill, 5)
+addStroke(komiPill, Color3.fromRGB(146, 118, 46), 1.0)
 
-	local l1 = Instance.new("TextLabel")
-	l1.Size = UDim2.new(0.62, 0, 1, 0)
-	l1.Position = UDim2.fromOffset(8, 0)
-	l1.BackgroundTransparency = 1
-	l1.Text = label
-	l1.TextColor3 = THEME.TextMuted
-	l1.Font = THEME.FontBody
-	l1.TextSize = 10
-	l1.TextXAlignment = Enum.TextXAlignment.Left
-	l1.ZIndex = 9
-	l1.Parent = f
+local function makeCapTray(y, title, titleCol, trayBg, trayStroke)
+	local wrap = Instance.new("Frame")
+	wrap.Size = UDim2.new(1, -12, 0, 60)
+	wrap.Position = UDim2.fromOffset(6, y)
+	wrap.BackgroundColor3 = Color3.fromRGB(20, 22, 44)
+	wrap.BorderSizePixel = 0
+	wrap.ZIndex = 8
+	wrap.Parent = capBox
+	addCorner(wrap, 7)
+	addStroke(wrap, trayStroke, 1.0)
 
-	local l2 = Instance.new("TextLabel")
-	l2.Size = UDim2.new(0.38, -8, 1, 0)
-	l2.Position = UDim2.new(0.62, 0, 0, 0)
-	l2.BackgroundTransparency = 1
-	l2.Text = valText
-	l2.TextColor3 = col
-	l2.Font = THEME.FontBold
-	l2.TextSize = 11
-	l2.TextXAlignment = Enum.TextXAlignment.Right
-	l2.ZIndex = 9
-	l2.Parent = f
-	return l2
+	local t1 = Instance.new("TextLabel")
+	t1.Size = UDim2.new(0.62, 0, 0, 16)
+	t1.Position = UDim2.fromOffset(7, 2)
+	t1.BackgroundTransparency = 1
+	t1.Text = title
+	t1.TextColor3 = titleCol
+	t1.Font = THEME.FontHead
+	t1.TextSize = 9
+	t1.TextXAlignment = Enum.TextXAlignment.Left
+	t1.ZIndex = 9
+	t1.Parent = wrap
+
+	local cnt = Instance.new("TextLabel")
+	cnt.Size = UDim2.new(0.38, -7, 0, 16)
+	cnt.Position = UDim2.new(0.62, 0, 0, 2)
+	cnt.BackgroundTransparency = 1
+	cnt.Text = "0 quân"
+	cnt.TextColor3 = THEME.TextMuted
+	cnt.Font = THEME.FontHead
+	cnt.TextSize = 9
+	cnt.TextXAlignment = Enum.TextXAlignment.Right
+	cnt.ZIndex = 9
+	cnt.Parent = wrap
+
+	local tray = Instance.new("Frame")
+	tray.Size = UDim2.new(1, -10, 0, 36)
+	tray.Position = UDim2.fromOffset(5, 19)
+	tray.BackgroundColor3 = trayBg
+	tray.BorderSizePixel = 0
+	tray.ClipsDescendants = true
+	tray.ZIndex = 9
+	tray.Parent = wrap
+	addCorner(tray, 5)
+
+	return { tray = tray, cnt = cnt }
 end
 
-UI.infoCapB = makeInfoRow(26, "Đen ăn Trắng", "0 quân", THEME.TextCyan)
-UI.infoCapW = makeInfoRow(56, "Trắng ăn Đen", "0 quân", Color3.fromRGB(246, 232, 188))
-UI.infoKomi = makeInfoRow(86, "Điểm bù Komi", "+6.5 Trắng", THEME.TextGold)
-UI.infoLead = makeInfoRow(116, "Đang dẫn trước", "Cân bằng", THEME.TextGreen)
-
+UI.capTrayB = makeCapTray(26, "Đen đã bắt", THEME.TextCyan, Color3.fromRGB(24, 28, 48), Color3.fromRGB(64, 96, 138))
+UI.capTrayW = makeCapTray(91, "Trắng đã bắt", Color3.fromRGB(246, 232, 188), Color3.fromRGB(168, 178, 196), Color3.fromRGB(124, 134, 158))
 -- ============================================================
 -- HELP MODAL (?): 2 TABS (KY HIEU NUOC DI & HUONG DAN CACH CHOI)
 -- ============================================================
@@ -2197,18 +2245,51 @@ function FN.renderBoard(animR, animC)
 		Position = UDim2.fromScale(0, 1 - pctB),
 	}):Play()
 
-	UI.infoCapB.Text = tostring(G.capB) .. " quân"
-	UI.infoCapW.Text = tostring(G.capW) .. " quân"
-	if math.abs(diff) < 0.25 then
-		UI.infoLead.Text = "Cân bằng"
-		UI.infoLead.TextColor3 = THEME.TextGold
-	elseif diff > 0 then
-		UI.infoLead.Text = string.format("Đen +%.1f", diff)
-		UI.infoLead.TextColor3 = THEME.TextCyan
-	else
-		UI.infoLead.Text = string.format("Trắng +%.1f", -diff)
-		UI.infoLead.TextColor3 = Color3.fromRGB(246, 232, 188)
+	local function renderCapTray(tObj, count, stoneKey, emptyCol)
+		tObj.cnt.Text = tostring(count) .. " quân"
+		for _, ch in ipairs(tObj.tray:GetChildren()) do
+			if not ch:IsA("UICorner") then ch:Destroy() end
+		end
+		if count <= 0 then
+			local emp = Instance.new("TextLabel")
+			emp.Size = UDim2.fromScale(1, 1)
+			emp.BackgroundTransparency = 1
+			emp.Text = "Chưa bắt quân"
+			emp.TextColor3 = emptyCol
+			emp.Font = THEME.FontBody
+			emp.TextSize = 9
+			emp.ZIndex = 10
+			emp.Parent = tObj.tray
+			return
+		end
+		local showN = math.min(count, 16)
+		for k = 1, showN do
+			local colIdx = (k - 1) % 8
+			local rowIdx = math.floor((k - 1) / 8)
+			local x = 4 + colIdx * 17
+			local y = 2 + rowIdx * 16
+			if ASSET_STONE[stoneKey] then
+				local im = Instance.new("ImageLabel")
+				im.Size = UDim2.fromOffset(15, 15)
+				im.Position = UDim2.fromOffset(x, y)
+				im.BackgroundTransparency = 1
+				im.Image = ASSET_STONE[stoneKey]
+				im.ZIndex = 10
+				im.Parent = tObj.tray
+			else
+				local d = Instance.new("Frame")
+				d.Size = UDim2.fromOffset(13, 13)
+				d.Position = UDim2.fromOffset(x + 1, y + 1)
+				d.BackgroundColor3 = (stoneKey == "B") and Color3.fromRGB(22, 24, 30) or Color3.fromRGB(244, 242, 236)
+				d.BorderSizePixel = 0
+				d.ZIndex = 10
+				d.Parent = tObj.tray
+				addCorner(d, 7)
+			end
+		end
 	end
+	renderCapTray(UI.capTrayB, G.capB, "W", THEME.TextMuted)
+	renderCapTray(UI.capTrayW, G.capW, "B", Color3.fromRGB(48, 54, 72))
 
 	-- Update Top/Bottom Player Cards
 	local botSide = (saveState.Mode == 1) and saveState.PlayerSide or 1
@@ -2281,27 +2362,31 @@ function FN.renderHistory()
 
 		if m1 then
 			local l1 = Instance.new("TextLabel")
-			l1.Size = UDim2.fromOffset(78, 20)
-			l1.Position = UDim2.fromOffset(24, 0)
-			l1.BackgroundTransparency = 1
+			l1.Size = UDim2.fromOffset(74, 16)
+			l1.Position = UDim2.fromOffset(24, 2)
+			l1.BackgroundColor3 = Color3.fromRGB(22, 34, 58)
+			l1.BorderSizePixel = 0
 			l1.Text = m1.text
 			l1.TextColor3 = THEME.TextCyan
 			l1.Font = THEME.FontHead
 			l1.TextSize = 10
 			l1.ZIndex = 10
 			l1.Parent = row
+			addCorner(l1, 4)
 		end
 		if m2 then
 			local l2 = Instance.new("TextLabel")
-			l2.Size = UDim2.fromOffset(78, 20)
-			l2.Position = UDim2.fromOffset(106, 0)
-			l2.BackgroundTransparency = 1
+			l2.Size = UDim2.fromOffset(74, 16)
+			l2.Position = UDim2.fromOffset(104, 2)
+			l2.BackgroundColor3 = Color3.fromRGB(40, 38, 56)
+			l2.BorderSizePixel = 0
 			l2.Text = m2.text
 			l2.TextColor3 = Color3.fromRGB(246, 232, 188)
 			l2.Font = THEME.FontHead
 			l2.TextSize = 10
 			l2.ZIndex = 10
 			l2.Parent = row
+			addCorner(l2, 4)
 		end
 		y = y + 23
 	end
@@ -2462,9 +2547,9 @@ function FN.triggerAI()
 			G.aiThinking = false
 			return
 		end
-		local r, c = FN.pickAIMove(G.board, G.N, G.turn, G.koHash, saveState.Diff)
+		local okAI, r, c = pcall(FN.pickAIMove, G.board, G.N, G.turn, G.koHash, saveState.Diff)
 		G.aiThinking = false
-		if r and c then
+		if okAI and r and c then
 			FN.commitMove(r, c, false)
 		else
 			FN.commitMove(nil, nil, true)
