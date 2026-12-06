@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v1.0 - GAME BAI 52 LA 3D CHUAN LUAT MIEN NAM
+-- TIEN LEN MIEN NAM v1.3 - CANH BAO CO HANG CHAT HEO (3 DOI THONG / TU QUY / 4 DOI THONG)
 -- Full-Screen Mobile & PC | Tu dong luu Xu & Thanh tich | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -187,6 +187,7 @@ local G = {
 	gameOver = false,
 	roundGen = 0,
 	chopBonus = { 0, 0, 0, 0 },
+	playedTwos = 0,
 }
 
 local SEAT_NAMES = { "Bạn", "Máy Phải", "Máy Trên", "Máy Trái" }
@@ -472,33 +473,42 @@ function FN.pickAIPlay(pIdx)
 		return nil
 	end
 
-	-- Check if any opponent is close to winning (<= 3 cards)
-	local danger = false
+	-- Check if any opponent is close to winning (<= 3 cards) or critically at 1 card!
+	local danger, oneCardOpp = false, false
 	for i = 1, 4 do
-		if i ~= pIdx and not FN.isFinished(i) and #G.hands[i] <= 3 then danger = true; break end
+		if i ~= pIdx and not FN.isFinished(i) then
+			if #G.hands[i] <= 3 then danger = true end
+			if #G.hands[i] == 1 then oneCardOpp = true end
+		end
 	end
+	local allTwosOut = (G.playedTwos >= 4)
 
 	-- Score each candidate play
 	local best, bestScore = plays[1], -99999
 	for _, pl in ipairs(plays) do
 		local sc = 0
 		if not G.lastPlay then
-			-- Leading freely: prefer shedding multi-card low combos (straights/triples/pairs)
-			sc = pl.len * (cfg.Smart >= 3 and 28 or 16) - pl.topKey * 1.4
-			if pl.topRank == 13 and #hand > 3 then sc = sc - 45 end -- save 2s when leading
-			if (pl.kind == "QUAD" or pl.kind == "SEQ3" or pl.kind == "SEQ4") and #hand > 5 then sc = sc - 65 end
+			-- Leading freely: prefer shedding multi-card combos; NEVER feed low single if someone has 1 card left!
+			sc = pl.len * (cfg.Smart >= 3 and 32 or 16) - pl.topKey * 1.35
+			if oneCardOpp and cfg.Smart >= 3 then
+				if pl.len >= 2 then sc = sc + 85 -- pairs/straights block 1-card opponent completely!
+				else sc = sc + pl.topKey * 2.4 end -- if forced single, lead highest card!
+			end
+			if pl.topRank == 13 and #hand > 3 and not oneCardOpp then sc = sc - 48 end
+			if allTwosOut and pl.topRank == 12 and #hand <= 4 and cfg.Smart >= 4 then sc = sc + 35 end -- Ace is boss!
+			if (pl.kind == "QUAD" or pl.kind == "SEQ3" or pl.kind == "SEQ4") and #hand > 5 then sc = sc - 68 end
 		else
-			-- Following: prefer lowest card that beats, unless danger -> block aggressively!
+			-- Following: prefer lowest beating combo, or block aggressively if danger!
 			if pl.isChop then
-				sc = 180 - pl.topKey * 0.5 -- love chopping Heo!
-			elseif danger and cfg.Smart >= 3 then
-				sc = pl.topKey * 1.1 -- play strong to seize control!
+				sc = 210 - pl.topKey * 0.5
+			elseif (danger or oneCardOpp) and cfg.Smart >= 3 then
+				sc = pl.topKey * 1.25 + (oneCardOpp and 40 or 0)
 			else
 				sc = 100 - pl.topKey * 1.8
-				if pl.topRank == 13 and #hand > 5 and cfg.Smart >= 3 then sc = sc - 32 end
+				if pl.topRank == 13 and #hand > 5 and cfg.Smart >= 3 then sc = sc - 34 end
 			end
 		end
-		if cfg.Smart == 1 then sc = sc + math.random(-25, 25)
+		if cfg.Smart == 1 then sc = sc + math.random(-28, 28)
 		elseif cfg.Smart == 2 then sc = sc + math.random(-8, 8) end
 		if sc > bestScore then bestScore = sc; best = pl end
 	end
@@ -780,7 +790,7 @@ do
 		{ K = "4. CHẶT HEO",   H = 56, Col = THEME.TextRed,    V = "3 Đôi thông chặt được 1 Heo hoặc 3 Đôi thông nhỏ hơn. Tứ quý chặt được 1 Heo, Đôi Heo, 3 Đôi thông. 4 Đôi thông chặt được 1 Heo, Đôi Heo, 3 Đôi thông và Tứ quý." },
 		{ K = "5. TỚI TRẮNG",  H = 44, Col = THEME.TextPurple, V = "Vừa chia bài mà có Tứ quý 2, Sảnh Rồng (3 đến A), 6 Đôi hoặc 5 Đôi thông sẽ lập tức thắng trắng toàn bàn!" },
 		{ K = "6. THỐI HEO",   H = 44, Col = Color3.fromRGB(246, 174, 86), V = "Khi ván kết thúc mà vẫn còn giữ Heo hoặc Tứ quý trên tay sẽ bị tính Thối và trừ thêm Xu thưởng." },
-		{ K = "7. MẸO CHƠI",   H = 46, Col = Color3.fromRGB(168, 224, 152), V = "Chạm vào lá bài để chọn/bỏ chọn, bấm XẾP BÀI để sắp lại theo Giá trị hoặc Theo Bộ, bấm GỢI Ý để tự chọn bộ bài chặn mạnh hợp lệ." },
+		{ K = "7. MẸO CHƠI",   H = 46, Col = Color3.fromRGB(168, 224, 152), V = "Chạm vào lá bài để chọn/bỏ chọn, hoặc nhấn giữ và kéo lá bài sang trái/phải để tự xếp vị trí tuỳ ý. Bấm XẾP BÀI để tự động sắp nhanh theo Giá trị hoặc Theo Bộ." },
 	}
 	local ry = 4
 	for _, rr in ipairs(rules) do
@@ -951,14 +961,21 @@ gameFrame.BackgroundTransparency = 1; gameFrame.Visible = false; gameFrame.ZInde
 
 -- Casino Oval Table
 local tableRail = Instance.new("Frame")
-tableRail.Size = UDim2.new(1, 0, 1, -138); tableRail.Position = UDim2.fromOffset(0, 0)
+tableRail.Size = UDim2.new(1, 0, 1, -112); tableRail.Position = UDim2.fromOffset(0, 0)
 tableRail.BackgroundColor3 = TABLE_THEMES[1].Rail; tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
 addCorner(tableRail, 26); addStroke(tableRail, THEME.TextGold, 2.0)
 
-local tableFelt = Instance.new("Frame")
+local tableFelt = Instance.new("TextButton")
 tableFelt.Size = UDim2.new(1, -14, 1, -14); tableFelt.Position = UDim2.fromOffset(7, 7)
-tableFelt.BackgroundColor3 = TABLE_THEMES[1].Felt; tableFelt.BorderSizePixel = 0; tableFelt.ClipsDescendants = true; tableFelt.ZIndex = 7; tableFelt.Parent = tableRail
+tableFelt.BackgroundColor3 = TABLE_THEMES[1].Felt; tableFelt.BorderSizePixel = 0; tableFelt.Text = ""; tableFelt.AutoButtonColor = false
+tableFelt.ClipsDescendants = true; tableFelt.ZIndex = 7; tableFelt.Parent = tableRail
 addCorner(tableFelt, 20); addStroke(tableFelt, Color3.fromRGB(238, 198, 76), 1.2, 0.55)
+tableFelt.MouseButton1Click:Connect(function()
+	if G.gameOver then return end
+	local had = false
+	for _ in pairs(G.selected) do had = true; break end
+	if had then G.selected = {}; FN.renderPlayerHand() end
+end)
 
 -- Center Table Played Cards Layer
 local centerCardsLayer = Instance.new("Frame")
@@ -1022,19 +1039,18 @@ myBetPill.BackgroundColor3 = Color3.fromRGB(16, 20, 38); myBetPill.BackgroundTra
 myBetPill.Text = "Cược: 1,000 Xu"; myBetPill.TextColor3 = THEME.TextCyan; myBetPill.Font = THEME.FontHead; myBetPill.TextSize = 10; myBetPill.ZIndex = 15; myBetPill.Parent = tableFelt
 addCorner(myBetPill, 6); addStroke(myBetPill, Color3.fromRGB(64, 96, 148), 1.1)
 
--- Player Hand Container + 4 Action Buttons
+-- On-Table Action Buttons (exact positions requested: Green=BO LUOT, Yellow=DANH BAI, Blue=XEP BAI)
+local btnPass, btnPassLbl = makeArcadeBtn(tableFelt, "BỎ LƯỢT",  UDim2.fromOffset(132, 34), UDim2.new(0, 172, 1, -40),    Color3.fromRGB(178, 52, 66),  Color3.fromRGB(112, 26, 36), 9, { Icon = "pass", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
+local btnPlay, btnPlayLbl = makeArcadeBtn(tableFelt, "ĐÁNH BÀI", UDim2.fromOffset(138, 34), UDim2.new(1, -288, 1, -40),   Color3.fromRGB(48, 198, 106), Color3.fromRGB(22, 128, 62), 9, { Icon = "play", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
+local btnSort, btnSortLbl = makeArcadeBtn(tableFelt, "XẾP BÀI",  UDim2.fromOffset(104, 28), UDim2.new(1, -126, 1, -62),   Color3.fromRGB(54, 128, 214), Color3.fromRGB(28, 74, 152), 8, { TextSize = 10, ZIndex = 20 })
+local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeArcadeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(152, 28), UDim2.new(0, 10, 1, -62), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 8, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
+bombAlertBtn.Visible = false
+local curBestBomb = nil
+
+-- Expanded Player Hand Container (supports Tap-to-Select AND Drag-to-Reorder!)
 local handArea = Instance.new("Frame")
-handArea.Size = UDim2.new(1, 0, 0, 96); handArea.Position = UDim2.new(0, 0, 1, -134)
+handArea.Size = UDim2.new(1, 0, 0, 106); handArea.Position = UDim2.new(0, 0, 1, -108)
 handArea.BackgroundTransparency = 1; handArea.ZIndex = 18; handArea.Parent = gameFrame
-
-local actBar = Instance.new("Frame")
-actBar.Size = UDim2.new(1, 0, 0, 38); actBar.Position = UDim2.new(0, 0, 1, -38)
-actBar.BackgroundTransparency = 1; actBar.ZIndex = 20; actBar.Parent = gameFrame
-
-local btnSort, btnSortLbl = makeArcadeBtn(actBar, "XẾP BÀI",  UDim2.fromOffset(146, 36), UDim2.new(0.5, -314, 0, 1), Color3.fromRGB(62, 86, 152),  Color3.fromRGB(36, 52, 102), 9, { TextSize = 12, ZIndex = 21 })
-local btnHint              = makeArcadeBtn(actBar, "GỢI Ý",   UDim2.fromOffset(146, 36), UDim2.new(0.5, -154, 0, 1), Color3.fromRGB(224, 152, 42), Color3.fromRGB(152, 90, 18), 9, { Icon = "hint", IconSize = 15, IconPad = 14, TextSize = 12, ZIndex = 21 })
-local btnPass              = makeArcadeBtn(actBar, "BỎ LƯỢT", UDim2.fromOffset(146, 36), UDim2.new(0.5, 6, 0, 1),    Color3.fromRGB(168, 54, 68),  Color3.fromRGB(108, 28, 38), 9, { Icon = "pass", IconSize = 15, IconPad = 14, TextSize = 12, ZIndex = 21 })
-local btnPlay, btnPlayLbl  = makeArcadeBtn(actBar, "ĐÁNH BÀI",UDim2.fromOffset(154, 36), UDim2.new(0.5, 166, 0, 1),  Color3.fromRGB(48, 198, 106), Color3.fromRGB(22, 128, 62), 9, { Icon = "play", IconSize = 15, IconPad = 14, TextSize = 12, ZIndex = 21 })
 
 -- Result Modal
 local resOv = Instance.new("TextButton")
@@ -1077,6 +1093,64 @@ function FN.getSelectedCards()
 	return out
 end
 
+function FN.findPlayerBestBomb(hand)
+	local byRank = {}
+	for r = 1, 13 do byRank[r] = {} end
+	for _, c in ipairs(hand) do
+		local t = byRank[c.rank]
+		t[#t + 1] = c
+	end
+	for r = 1, 13 do FN.sortCardsVal(byRank[r]) end
+
+	-- Priority: 4 Doi Thong > Tu Quy > 3 Doi Thong
+	for rStart = 9, 1, -1 do
+		local ok4 = true
+		for k = rStart, rStart + 3 do if #byRank[k] < 2 then ok4 = false; break end end
+		if ok4 then
+			local cs = {}
+			for k = rStart, rStart + 3 do cs[#cs + 1] = byRank[k][1]; cs[#cs + 1] = byRank[k][2] end
+			return FN.classifyHand(cs)
+		end
+	end
+	for r = 13, 1, -1 do
+		if #byRank[r] == 4 then
+			return FN.classifyHand({ byRank[r][1], byRank[r][2], byRank[r][3], byRank[r][4] })
+		end
+	end
+	for rStart = 10, 1, -1 do
+		local ok3 = true
+		for k = rStart, rStart + 2 do if #byRank[k] < 2 then ok3 = false; break end end
+		if ok3 then
+			local cs = {}
+			for k = rStart, rStart + 2 do cs[#cs + 1] = byRank[k][1]; cs[#cs + 1] = byRank[k][2] end
+			return FN.classifyHand(cs)
+		end
+	end
+	return nil
+end
+
+function FN.updateBombAlert()
+	if G.gameOver or FN.isFinished(1) then
+		bombAlertBtn.Visible = false; curBestBomb = nil; return
+	end
+	local bomb = FN.findPlayerBestBomb(G.hands[1])
+	curBestBomb = bomb
+	if not bomb then
+		bombAlertBtn.Visible = false; return
+	end
+	bombAlertBtn.Visible = true
+	local canChopNow = (G.turn == 1) and (G.lastPlay ~= nil) and FN.canBeat(bomb, G.lastPlay)
+	if canChopNow then
+		bombAlertLbl.Text = "CHẶT NGAY: " .. string.upper(bomb.label)
+		bombAlertStroke.Color = Color3.fromRGB(255, 240, 120)
+		bombAlertStroke.Thickness = 2.4
+	else
+		bombAlertLbl.Text = "CÓ " .. string.upper(bomb.label)
+		bombAlertStroke.Color = THEME.TextGold
+		bombAlertStroke.Thickness = 1.6
+	end
+end
+
 function FN.updateActionButtons()
 	local isMyTurn = (not G.gameOver) and (G.turn == 1) and (not FN.isFinished(1))
 	local sel = FN.getSelectedCards()
@@ -1088,8 +1162,81 @@ function FN.updateActionButtons()
 	btnPlay.BackgroundTransparency = canPlay and 0 or 0.55
 	btnPlayLbl.TextTransparency = canPlay and 0 or 0.45
 	btnPass.BackgroundTransparency = canPass and 0 or 0.55
-	btnHint.BackgroundTransparency = isMyTurn and 0 or 0.55
+	btnPassLbl.TextTransparency = canPass and 0 or 0.45
+	FN.updateBombAlert()
+
+	if isMyTurn and #sel > 0 then
+		if canPlay then
+			statusLbl.Text = "Sẵn sàng đánh: " .. cl.label
+			statusLbl.TextColor3 = THEME.TextGreen
+		elseif cl and must3S and not FN.handHas3Spade(sel) then
+			statusLbl.Text = "Lượt đầu phải có lá 3 Bích!"
+			statusLbl.TextColor3 = THEME.TextGold
+		elseif cl and G.lastPlay then
+			statusLbl.Text = cl.label .. " chưa chặn được " .. G.lastPlay.label
+			statusLbl.TextColor3 = THEME.TextRed
+		else
+			statusLbl.Text = "Đã chọn " .. #sel .. " lá (chưa thành bộ hợp lệ)"
+			statusLbl.TextColor3 = THEME.TextMuted
+		end
+	end
 end
+
+local dragCardState = { active = false, idx = nil, cardObj = nil, strokeObj = nil, startX = 0, origX = 0, moved = false, step = 54, startBaseX = 0 }
+
+UserInputService.InputChanged:Connect(function(inp)
+	if not dragCardState.active then return end
+	if inp.UserInputType ~= Enum.UserInputType.MouseMovement and inp.UserInputType ~= Enum.UserInputType.Touch then return end
+	local sc = math.max(0.25, uiScale.Scale)
+	local dx = (inp.Position.X - dragCardState.startX) / sc
+	if math.abs(dx) > 10 then dragCardState.moved = true end
+	if not dragCardState.moved then return end
+
+	local hand = G.hands[1]
+	local n = #hand
+	if n <= 1 or not dragCardState.cardObj then return end
+
+	local curX = dragCardState.origX + dx
+	dragCardState.cardObj.Position = UDim2.fromOffset(curX, 2)
+	dragCardState.cardObj.ZIndex = 90
+	if dragCardState.strokeObj then
+		dragCardState.strokeObj.Color = THEME.TextCyan
+		dragCardState.strokeObj.Thickness = 2.6
+	end
+
+	-- Compute target slot index based on dragged X position
+	local step = math.max(1, dragCardState.step)
+	local targetIdx = math.clamp(math.floor((curX - dragCardState.startBaseX) / step + 1.5), 1, n)
+	if targetIdx ~= dragCardState.idx then
+		local item = table.remove(hand, dragCardState.idx)
+		table.insert(hand, targetIdx, item)
+		dragCardState.idx = targetIdx
+		-- Reposition all other cards smoothly in real time
+		for i, c in ipairs(hand) do
+			if i ~= targetIdx and c._view then
+				local isSel = (G.selected[c.id] == true)
+				c._view.Position = UDim2.fromOffset(dragCardState.startBaseX + (i - 1) * step, isSel and 2 or 16)
+				c._view.ZIndex = 20 + i * 2
+			end
+		end
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(inp)
+	if not dragCardState.active then return end
+	if inp.UserInputType ~= Enum.UserInputType.MouseButton1 and inp.UserInputType ~= Enum.UserInputType.Touch then return end
+	local wasMoved = dragCardState.moved
+	local idx = dragCardState.idx
+	dragCardState.active = false
+	dragCardState.cardObj = nil
+	dragCardState.strokeObj = nil
+
+	if not wasMoved and idx and G.hands[1][idx] and not G.gameOver then
+		local cid = G.hands[1][idx].id
+		if G.selected[cid] then G.selected[cid] = nil else G.selected[cid] = true end
+	end
+	FN.renderPlayerHand()
+end)
 
 function FN.renderPlayerHand()
 	for _, ch in ipairs(handArea:GetChildren()) do ch:Destroy() end
@@ -1097,31 +1244,40 @@ function FN.renderPlayerHand()
 	local n = #hand
 	if n == 0 then FN.updateActionButtons(); return end
 
-	local cardW, cardH = 60, 84
-	local maxSpan = 760
-	local step = (n > 1) and math.min(54, math.floor((maxSpan - cardW) / (n - 1))) or 0
+	local cardW, cardH = 62, 88
+	local maxSpan = 776
+	local step = (n > 1) and math.min(56, math.floor((maxSpan - cardW) / (n - 1))) or 0
 	local totalW = cardW + step * (n - 1)
 	local startX = math.floor((824 - totalW) / 2)
 
 	for i, c in ipairs(hand) do
 		local isSel = (G.selected[c.id] == true)
 		local cv, st = FN.makeCardView(handArea, c, cardW, cardH, 20 + i * 2, true)
-		local baseY = isSel and 0 or 12
-		cv.Position = UDim2.fromOffset(startX + (i - 1) * step, baseY)
+		local xPos = startX + (i - 1) * step
+		cv.Position = UDim2.fromOffset(xPos, isSel and 2 or 16)
+		c._view = cv
 		if isSel then
 			st.Color = THEME.TextGold
 			st.Thickness = 2.6
 		end
-		local cid = c.id
-		cv.MouseButton1Click:Connect(function()
+		local cardIdx = i
+		cv.InputBegan:Connect(function(inp)
 			if G.gameOver then return end
-			if G.selected[cid] then G.selected[cid] = nil else G.selected[cid] = true end
-			FN.renderPlayerHand()
+			if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+				dragCardState.active = true
+				dragCardState.idx = cardIdx
+				dragCardState.cardObj = cv
+				dragCardState.strokeObj = st
+				dragCardState.startX = inp.Position.X
+				dragCardState.origX = xPos
+				dragCardState.moved = false
+				dragCardState.step = step
+				dragCardState.startBaseX = startX
+			end
 		end)
 	end
 	FN.updateActionButtons()
 end
-
 function FN.renderCenterTable()
 	for _, ch in ipairs(centerCardsLayer:GetChildren()) do ch:Destroy() end
 	if not G.lastPlay then
@@ -1134,11 +1290,16 @@ function FN.renderCenterTable()
 	local step = (n > 1) and math.min(34, math.floor((380 - cardW) / (n - 1))) or 0
 	local totalW = cardW + step * (n - 1)
 	local startX = math.floor((420 - totalW) / 2)
+	local owner = G.lastPlay.owner or 1
+	local offX = (owner == 2) and 140 or ((owner == 4) and -140 or 0)
+	local offY = (owner == 1) and 90 or ((owner == 3) and -70 or 0)
 	for i, c in ipairs(cards) do
 		local cv = FN.makeCardView(centerCardsLayer, c, cardW, cardH, 12 + i, false)
-		cv.Position = UDim2.fromOffset(startX + (i - 1) * step, 14)
-		cv.Size = UDim2.fromOffset(math.floor(cardW * 0.85), math.floor(cardH * 0.85))
-		TweenService:Create(cv, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		local targetX = startX + (i - 1) * step
+		cv.Position = UDim2.fromOffset(targetX + offX, 14 + offY)
+		cv.Size = UDim2.fromOffset(math.floor(cardW * 0.76), math.floor(cardH * 0.76))
+		TweenService:Create(cv, TweenInfo.new(0.20, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(targetX, 14),
 			Size = UDim2.fromOffset(cardW, cardH),
 		}):Play()
 	end
@@ -1152,6 +1313,7 @@ function FN.renderSeats()
 	for pIdx = 2, 4 do
 		local ui = seatUI[pIdx]
 		ui.cnt.Text = tostring(#G.hands[pIdx])
+		ui.cnt.TextColor3 = Color3.fromRGB(255, 255, 255)
 		local active = (not G.gameOver) and (G.turn == pIdx)
 		ui.stroke.Color = active and THEME.TextGold or Color3.fromRGB(72, 78, 122)
 		ui.stroke.Thickness = active and 2.4 or 1.4
@@ -1223,12 +1385,19 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 
 		for pos, pIdx in ipairs(order) do
 			local delta = bet * mults[pos] + (G.chopBonus[pIdx] or 0)
-			-- Thoi Heo penalty for players who didn't finish
-			local thoi = 0
+			-- Thoi Heo, Thoi Tu Quy & Cong (13 cards left!) penalty
+			local thoi, congTag = 0, ""
+			if #G.hands[pIdx] == 13 then
+				thoi = thoi + bet * 2
+				congTag = " · BỊ CÓNG!"
+			end
 			if #G.hands[pIdx] > 0 then
+				local rCnt = {}
 				for _, c in ipairs(G.hands[pIdx]) do
+					rCnt[c.rank] = (rCnt[c.rank] or 0) + 1
 					if c.rank == 13 then thoi = thoi + ((c.suit >= 3) and bet or math.floor(bet / 2)) end
 				end
+				for _, rc in pairs(rCnt) do if rc == 4 then thoi = thoi + bet * 2 end end
 			end
 			delta = delta - thoi
 			if pIdx == 1 then
@@ -1237,7 +1406,7 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 				elseif pos == 4 then saveState.Stats.Last = saveState.Stats.Last + 1; title = "BẠN VỀ BÉT — LÀM LẠI NHÉ!"
 				else saveState.Stats.Mid = saveState.Stats.Mid + 1; title = "BẠN VỀ " .. rankNames[pos] .. "!" end
 			end
-			local thoiTxt = (thoi > 0) and (" (Thối Heo -" .. FN.fmtChips(thoi) .. ")") or ""
+			local thoiTxt = (thoi > 0) and (" (Phạt -" .. FN.fmtChips(thoi) .. congTag .. ")") or ""
 			lines[#lines + 1] = string.format("%d. %s — %s (%s%s Xu)%s", pos, rankNames[pos], SEAT_NAMES[pIdx], (delta >= 0) and "+" or "", FN.fmtChips(delta), thoiTxt)
 		end
 	end
@@ -1324,12 +1493,17 @@ function FN.executePlay(pIdx, play)
 	G.isFirstTurnOfFirstGame = false
 
 	-- Award instant Chop bonus Xu!
+	for _, c in ipairs(play.cards) do
+		if c.rank == 13 then G.playedTwos = G.playedTwos + 1 end
+	end
 	if isChop and prevPlay then
 		local bet = BET_OPTIONS[saveState.BetIdx].Val
 		local bonus = bet * ((prevPlay.kind == "PAIR" or prevPlay.kind == "QUAD" or prevPlay.kind == "SEQ3") and 2 or 1)
 		G.chopBonus[pIdx] = (G.chopBonus[pIdx] or 0) + bonus
 		G.chopBonus[prevPlay.owner] = (G.chopBonus[prevPlay.owner] or 0) - bonus
 		FN.flashChop("CHẶT HÀNG! " .. SEAT_NAMES[pIdx] .. " +" .. FN.fmtChips(bonus) .. " Xu")
+	elseif play.kind == "QUAD" or play.kind == "SEQ3" or play.kind == "SEQ4" then
+		FN.flashChop(SEAT_NAMES[pIdx] .. " RA " .. string.upper(play.label) .. "!")
 	end
 
 	FN.removeCardsFromHand(pIdx, play.cards)
@@ -1348,7 +1522,6 @@ function FN.executePlay(pIdx, play)
 	end
 
 	FN.renderCenterTable()
-	FN.renderSeats()
 	FN.advanceTurn(pIdx)
 end
 
@@ -1370,6 +1543,7 @@ function FN.startNewMatch()
 	G.passed = { false, false, false, false }
 	G.finished = {}
 	G.chopBonus = { 0, 0, 0, 0 }
+	G.playedTwos = 0
 	G.hintIdx = 0
 	chopBanner.Visible = false
 	resOv.Visible = false
@@ -1454,29 +1628,24 @@ startBtn.MouseButton1Click:Connect(function()
 	FN.startNewMatch()
 end)
 
-btnSort.MouseButton1Click:Connect(function()
-	if G.gameOver then return end
-	G.sortMode = (G.sortMode == 1) and 2 or 1
-	btnSortLbl.Text = (G.sortMode == 1) and "XẾP: GIÁ TRỊ" or "XẾP: THEO BỘ"
-	if G.sortMode == 1 then FN.sortCardsVal(G.hands[1]) else FN.sortCardsGroup(G.hands[1]) end
+bombAlertBtn.MouseButton1Click:Connect(function()
+	if G.gameOver or not curBestBomb then return end
+	G.selected = {}
+	for _, c in ipairs(curBestBomb.cards) do G.selected[c.id] = true end
 	FN.renderPlayerHand()
 end)
 
-btnHint.MouseButton1Click:Connect(function()
-	if G.gameOver or G.turn ~= 1 then return end
-	local must3S = G.isFirstTurnOfFirstGame and (G.lastPlay == nil) and FN.handHas3Spade(G.hands[1])
-	local plays = FN.findValidPlays(G.hands[1], G.lastPlay, must3S)
-	if #plays == 0 then
-		statusLbl.Text = "Không có bài chặn — Hãy bấm BỎ LƯỢT!"
-		statusLbl.TextColor3 = THEME.TextRed
-		return
+btnSort.MouseButton1Click:Connect(function()
+	if G.gameOver then return end
+	G.sortMode = (G.sortMode == 1) and 2 or 1
+	if G.sortMode == 1 then
+		FN.sortCardsVal(G.hands[1])
+		statusLbl.Text = "Đã xếp bài theo Giá trị (3 đến 2)"
+	else
+		FN.sortCardsGroup(G.hands[1])
+		statusLbl.Text = "Đã xếp bài theo Bộ (Đôi, Sám, Tứ quý)"
 	end
-	G.hintIdx = (G.hintIdx % #plays) + 1
-	local pick = plays[G.hintIdx]
-	G.selected = {}
-	for _, c in ipairs(pick.cards) do G.selected[c.id] = true end
-	statusLbl.Text = "Gợi ý: " .. pick.label
-	statusLbl.TextColor3 = THEME.TextGreen
+	statusLbl.TextColor3 = THEME.TextCyan
 	FN.renderPlayerHand()
 end)
 
