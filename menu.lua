@@ -1,5 +1,5 @@
 -- ============================================================
--- GAME BAI v5.4 - SUA TRANG THAI LUOT + HE SO NHA CAI XI DACH + 3 AT + VIEN VANG CHUAN GAME
+-- GAME BAI v5.5 - SUA STEPPEDDOWN + 3 AT 21D + OLDPILE Z-ORDER + STATUS DESELECT + STREAK SAVE
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1114,8 +1114,9 @@ function FN.openBetSlider(hallIdx)
 	xdRoleLbl.Visible = showXdRole
 	for _, o in ipairs(xdRoleBtns) do o.btn.Visible = showXdRole end
 
-	local initVal = math.clamp(hl.DefaultBet, hl.MinBet, hl.MaxBet)
-	local pct = (hl.MaxBet > hl.MinBet) and ((initVal - hl.MinBet) / (hl.MaxBet - hl.MinBet)) or 0
+	local effMax = FN.getEffectiveMaxBet(hl)
+	local initVal = math.clamp(hl.DefaultBet, hl.MinBet, effMax)
+	local pct = (effMax > hl.MinBet) and ((initVal - hl.MinBet) / (effMax - hl.MinBet)) or 0
 	FN.refreshModalPicks()
 	FN.updateSliderVisual(pct)
 	betOv.Visible = true
@@ -1173,7 +1174,6 @@ betGoBtn.MouseButton1Click:Connect(function()
 	betOv.Visible = false
 	G.isFirstTurnOfFirstGame = true; G.lastWinner = nil
 	FN.startNewMatch()
-	if steppedDown then FN.flashChop("Chuyển về " .. steppedDown .. " cho đủ Xu!") end
 end)
 
 function FN.refreshLobbyUI()
@@ -1446,7 +1446,7 @@ function FN.showRemainingAICards(skipSeat)
 			for i, c in ipairs(hand) do
 				local cv, st = FN.makeCardView(row, c, cw, ch, 24 + i * 2, false)
 				cv.Position = UDim2.fromOffset((i - 1) * step, 2)
-				if c.rank == 13 or rCnt[c.rank] == 4 then
+				if saveState.GameType == 1 and (c.rank == 13 or rCnt[c.rank] == 4) then
 					st.Color = Color3.fromRGB(255, 58, 66)
 					st.Thickness = 2.4
 				end
@@ -1542,6 +1542,15 @@ function FN.updateActionButtons()
 			elseif cl and must3S and not FN.handHasStartCard(sel) then statusLbl.Text = "Lượt đầu phải có lá " .. G.startCardLabel .. "!"; statusLbl.TextColor3 = THEME.TextGold
 			elseif cl and G.lastPlay then statusLbl.Text = cl.label .. " chưa chặn được " .. G.lastPlay.label; statusLbl.TextColor3 = THEME.TextRed
 			else statusLbl.Text = "Đã chọn " .. #sel .. " lá (chưa thành bộ)"; statusLbl.TextColor3 = THEME.TextMuted end
+		else
+			if G.lastPlay == nil then
+				if must3S then statusLbl.Text = "Bạn có " .. G.startCardLabel .. " — Đánh mở màn!"; statusLbl.TextColor3 = THEME.TextGold
+				else statusLbl.Text = "Lượt của Bạn — Đi tự do!"; statusLbl.TextColor3 = THEME.TextGreen end
+			elseif G.mustPlay4Pair then
+				statusLbl.Text = "Chặt không cần vòng: Đánh 4 Đôi thông hoặc Bỏ lượt!"; statusLbl.TextColor3 = THEME.TextGold
+			else
+				statusLbl.Text = "Lượt của Bạn — Chặn " .. G.lastPlay.label; statusLbl.TextColor3 = THEME.TextGreen
+			end
 		end
 	end
 end
@@ -1722,17 +1731,27 @@ function FN.renderCenterTable()
 		return
 	end
 	-- Keep previous play slightly faded underneath for natural card-pile feel; clear older layers
+	local prevCards = {}
 	for _, ch in ipairs(centerCardsLayer:GetChildren()) do
 		if ch:GetAttribute("OldPile") then
 			ch:Destroy()
 		else
-			ch:SetAttribute("OldPile", true)
-			ch.BackgroundTransparency = 0.35
-			FN.setCardZ(ch, 8)
-			TweenService:Create(ch, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Position = ch.Position + UDim2.fromOffset(-6, -8),
-			}):Play()
+			prevCards[#prevCards + 1] = ch
 		end
+	end
+	table.sort(prevCards, function(a, b) return a.ZIndex < b.ZIndex end)
+	for idx, ch in ipairs(prevCards) do
+		ch:SetAttribute("OldPile", true)
+		ch.BackgroundTransparency = 0.45
+		FN.setCardZ(ch, math.max(1, idx * 2 - 1))
+		for _, sub in ipairs(ch:GetChildren()) do
+			if sub:IsA("TextLabel") then sub.TextTransparency = 0.55
+			elseif sub:IsA("ImageLabel") then sub.ImageTransparency = 0.55
+			elseif sub:IsA("UIStroke") then sub.Transparency = 0.55 end
+		end
+		TweenService:Create(ch, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Position = ch.Position + UDim2.fromOffset(-6, -8),
+		}):Play()
 	end
 	local cards = G.lastPlay.cards
 	local n = #cards
@@ -1744,7 +1763,7 @@ function FN.renderCenterTable()
 	local offX = (owner == 2) and 140 or ((owner == 4) and -140 or 0)
 	local offY = (owner == 1) and 90 or ((owner == 3) and -70 or 0)
 	for i, c in ipairs(cards) do
-		local cv = FN.makeCardView(centerCardsLayer, c, cardW, cardH, 12 + i * 2, false)
+		local cv = FN.makeCardView(centerCardsLayer, c, cardW, cardH, 28 + i * 2, false)
 		local targetX = startX + (i - 1) * step
 		cv.Position = UDim2.fromOffset(targetX + offX, 14 + offY)
 		cv.Size = UDim2.fromOffset(math.floor(cardW * 0.76), math.floor(cardH * 0.76))
@@ -2342,10 +2361,9 @@ function FN.caoShowdown()
 	saveState.Chips = math.max(0, saveState.Chips + myReturn)
 	local refilled = false
 	if saveState.Chips <= 0 then saveState.Chips = START_CHIPS; refilled = true end
+	if winner == 1 then saveState.Streak = (saveState.Streak or 0) + 1; if saveState.Streak > (saveState.BestStreak or 0) then saveState.BestStreak = saveState.Streak end; FN.playSFX("win", 0.65) else saveState.Streak = 0; FN.playSFX("play", 0.5) end
 	FN.saveData()
 	myChipPill.Text = FN.fmtChips(saveState.Chips) .. " Xu"
-
-	if winner == 1 then saveState.Streak = (saveState.Streak or 0) + 1; if saveState.Streak > (saveState.BestStreak or 0) then saveState.BestStreak = saveState.Streak end; FN.playSFX("win", 0.65) else saveState.Streak = 0; FN.playSFX("play", 0.5) end
 	for _, pIdx in ipairs(G.activePlayers) do
 		local isW = (pIdx == winner)
 		if pIdx == 1 then
@@ -2546,10 +2564,14 @@ function FN.evalXiDach(cards)
 	if n == 2 and aces == 1 and sum == 10 then return 21, "XÌ DÁCH!", 3 end
 	local best = sum + aces
 	if aces > 0 and n <= 3 then
-		for _ = 1, aces do
-			if best + 10 <= 21 then best = best + 10
-			elseif best + 9 <= 21 then best = best + 9 end
+		local maxValid = best
+		for a11 = 0, aces do
+			for a10 = 0, aces - a11 do
+				local val = sum + aces + a11 * 10 + a10 * 9
+				if val <= 21 and val > maxValid then maxValid = val end
+			end
 		end
+		best = maxValid
 	end
 	if best > 21 then return best, "QUẮC (" .. best .. ")", 0 end
 	if n >= 5 then return best, "NGŨ LINH (" .. best .. ")!", 2 end
@@ -2829,10 +2851,9 @@ function FN.xdSettleAll()
 	saveState.Chips = math.max(0, saveState.Chips + myDelta)
 	local refilled = false
 	if saveState.Chips <= 0 then saveState.Chips = START_CHIPS; refilled = true end
+	if totalDelta > 0 then saveState.Streak = (saveState.Streak or 0) + 1; if saveState.Streak > (saveState.BestStreak or 0) then saveState.BestStreak = saveState.Streak end; FN.playSFX("win", 0.65) elseif totalDelta < 0 then saveState.Streak = 0; FN.playSFX("play", 0.55) end
 	FN.saveData()
 	myChipPill.Text = FN.fmtChips(saveState.Chips) .. " Xu"
-
-	if totalDelta > 0 then saveState.Streak = (saveState.Streak or 0) + 1; if saveState.Streak > (saveState.BestStreak or 0) then saveState.BestStreak = saveState.Streak end; FN.playSFX("win", 0.65) elseif totalDelta < 0 then saveState.Streak = 0; FN.playSFX("play", 0.55) end
 	local _, pLbl = FN.evalXiDach(G.hands[1])
 	local sign = (totalDelta >= 0) and "+" or ""
 	myRankBadge.Text = pLbl .. " · " .. sign .. FN.fmtChips(totalDelta) .. " Xu"
@@ -3094,6 +3115,7 @@ resNext.MouseButton1Click:Connect(function()
 		FN.saveData()
 	end
 	FN.startNewMatch()
+	if steppedDown then FN.flashChop("Chuyển về " .. steppedDown .. " cho đủ Xu!") end
 end)
 
 btnCaoFold.MouseButton1Click:Connect(function()
