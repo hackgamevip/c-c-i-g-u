@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v4.0 - ULTIMATE EDITION (SFX + SHOWDOWN + BAY XU + CHAT CHONG + 4 DOI THONG + RANK)
+-- TIEN LEN MIEN NAM v4.1 - HIEN NHAT NHI BA BET TRUC TIEP TAI GHE + SUA DUNG GAME + BO DEM GIO
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1098,12 +1098,7 @@ showdownLayer.Size = UDim2.fromScale(1, 1); showdownLayer.BackgroundTransparency
 local coinFxLayer = Instance.new("Frame")
 coinFxLayer.Size = UDim2.fromScale(1, 1); coinFxLayer.BackgroundTransparency = 1; coinFxLayer.ZIndex = 36; coinFxLayer.Parent = tableFelt
 
-local turnTimerPill = Instance.new("TextLabel")
-turnTimerPill.Size = UDim2.fromOffset(44, 24); turnTimerPill.Position = UDim2.new(0.5, 132, 0, 13)
-turnTimerPill.BackgroundColor3 = Color3.fromRGB(16, 36, 32); turnTimerPill.BorderSizePixel = 0
-turnTimerPill.Text = "15s"; turnTimerPill.TextColor3 = THEME.TextGold; turnTimerPill.Font = THEME.FontBold; turnTimerPill.TextSize = 11
-turnTimerPill.Visible = false; turnTimerPill.ZIndex = 36; turnTimerPill.Parent = gameFrame
-addCorner(turnTimerPill, 12); addStroke(turnTimerPill, THEME.TextGold, 1.4)
+
 
 local tableComboLbl = Instance.new("TextLabel")
 tableComboLbl.Size = UDim2.fromOffset(220, 22); tableComboLbl.Position = UDim2.new(0.5, -110, 0.5, 48)
@@ -1175,25 +1170,29 @@ local handArea = Instance.new("Frame")
 handArea.Size = UDim2.new(1, 0, 0, 102); handArea.Position = UDim2.new(0, 0, 1, -104)
 handArea.BackgroundTransparency = 1; handArea.ZIndex = 18; handArea.Parent = gameFrame
 
--- Result Modal
-local resOv = Instance.new("TextButton")
-resOv.Size = UDim2.fromScale(1, 1); resOv.BackgroundColor3 = Color3.fromRGB(4, 10, 10); resOv.BackgroundTransparency = 0.42
-resOv.Text = ""; resOv.AutoButtonColor = false; resOv.Active = true; resOv.Modal = true; resOv.Visible = false; resOv.ZIndex = 60; resOv.Parent = mainFrame
+-- On-Table End-of-Round Controls (No blocking popup! Ranks show directly on each player's seat!)
+local endBar = Instance.new("Frame")
+endBar.Size = UDim2.fromOffset(336, 86); endBar.Position = UDim2.new(0.5, -168, 0.5, -36)
+endBar.BackgroundTransparency = 1; endBar.Visible = false; endBar.ZIndex = 32; endBar.Parent = tableFelt
 
-local resBox = Instance.new("Frame"); resBox.Size = UDim2.fromOffset(424, 252); resBox.Position = UDim2.fromScale(0.5, 0.5); resBox.AnchorPoint = Vector2.new(0.5, 0.5)
-resBox.BackgroundColor3 = Color3.fromRGB(12, 34, 28); resBox.BorderSizePixel = 0; resBox.Active = true; resBox.ZIndex = 61; resBox.Parent = resOv
-addCorner(resBox, 18); addStroke(resBox, THEME.TextGold, 2.2)
+local endBannerLbl = Instance.new("TextLabel")
+endBannerLbl.Size = UDim2.new(1, 0, 0, 26); endBannerLbl.Position = UDim2.fromOffset(0, 0)
+endBannerLbl.BackgroundColor3 = Color3.fromRGB(10, 24, 22); endBannerLbl.BackgroundTransparency = 0.16; endBannerLbl.BorderSizePixel = 0
+endBannerLbl.Text = ""; endBannerLbl.TextColor3 = THEME.TextGold; endBannerLbl.Font = THEME.FontBold; endBannerLbl.TextSize = 13
+endBannerLbl.ZIndex = 33; endBannerLbl.Parent = endBar
+addCorner(endBannerLbl, 13); addStroke(endBannerLbl, THEME.TextGold, 1.5)
 
-local resTtl = Instance.new("TextLabel"); resTtl.Size = UDim2.new(1, -24, 0, 28); resTtl.Position = UDim2.fromOffset(12, 12); resTtl.BackgroundTransparency = 1
-resTtl.Text = "KẾT QUẢ VÁN BÀI"; resTtl.TextColor3 = THEME.TextGold; resTtl.Font = THEME.FontBold; resTtl.TextSize = 16; resTtl.ZIndex = 62; resTtl.Parent = resBox
+local resLobby = makeBtn(endBar, "VỀ SẢNH",   UDim2.fromOffset(132, 38), UDim2.fromOffset(10, 38),  Color3.fromRGB(52, 74, 76), Color3.fromRGB(28, 42, 46), 19, { TextSize = 12, ZIndex = 33 })
+local resNext  = makeBtn(endBar, "CHƠI TIẾP", UDim2.fromOffset(176, 38), UDim2.fromOffset(150, 38), Color3.fromRGB(48, 206, 112), Color3.fromRGB(20, 132, 66), 19, { Icon = "play", IconSize = 14, IconPad = 20, TextSize = 13, Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 33 })
 
-local resDetail = Instance.new("TextLabel"); resDetail.Size = UDim2.new(1, -28, 0, 140); resDetail.Position = UDim2.fromOffset(14, 46)
-resDetail.BackgroundColor3 = Color3.fromRGB(8, 22, 20); resDetail.BorderSizePixel = 0; resDetail.TextColor3 = THEME.TextMain; resDetail.Font = THEME.FontBody; resDetail.TextSize = 12; resDetail.TextWrapped = true; resDetail.ZIndex = 62; resDetail.Parent = resBox
-addCorner(resDetail, 10); addStroke(resDetail, Color3.fromRGB(54, 102, 88), 1.1)
-
-local resLobby = makeBtn(resBox, "VỀ SẢNH", UDim2.fromOffset(156, 38), UDim2.new(0, 28, 1, -50), Color3.fromRGB(56, 76, 76), Color3.fromRGB(30, 44, 46), 11, { TextSize = 12, ZIndex = 62 })
-local resNext  = makeBtn(resBox, "CHƠI TIẾP", UDim2.fromOffset(156, 38), UDim2.new(1, -184, 1, -50), Color3.fromRGB(48, 206, 112), Color3.fromRGB(20, 132, 66), 11, { TextSize = 12, ZIndex = 62 })
-
+-- Player's own On-Seat Rank Badge (displayed right above your Xu pill when round ends!)
+local myRankBadge = Instance.new("TextLabel")
+myRankBadge.Size = UDim2.fromOffset(196, 28); myRankBadge.Position = UDim2.new(0, 16, 1, -74)
+myRankBadge.BackgroundColor3 = Color3.fromRGB(16, 44, 34); myRankBadge.BorderSizePixel = 0
+myRankBadge.Text = ""; myRankBadge.TextColor3 = THEME.TextGold; myRankBadge.Font = THEME.FontBold; myRankBadge.TextSize = 11
+myRankBadge.Visible = false; myRankBadge.ZIndex = 33; myRankBadge.Parent = tableFelt
+addCorner(myRankBadge, 14)
+local myRankStroke = addStroke(myRankBadge, THEME.TextGold, 1.8)
 -- ============================================================
 -- RENDERING, DRAG-REORDER & DEALING ANIMATION
 -- ============================================================
@@ -1597,16 +1596,31 @@ end
 function FN.finishRound(toiTrangWinner, toiTrangReason)
 	G.gameOver = true; G.dealing = false; G.roundGen = G.roundGen + 1
 	local bet = saveState.Bet
-	local lines, myDelta = {}, 0
+	local myDelta = 0
 	local title = "KẾT QUẢ VÁN BÀI"
+	local deltas, rankTags, rankCols = {}, {}, {}
+
+	for _, pIdx in ipairs(G.activePlayers) do
+		deltas[pIdx] = G.chopBonus[pIdx] or 0
+		rankTags[pIdx] = ""
+		rankCols[pIdx] = THEME.TextMuted
+	end
 
 	if toiTrangWinner then
 		G.lastWinner = toiTrangWinner
-		title = SEAT_NAMES[toiTrangWinner] .. " TỚI TRẮNG!"
-		lines[#lines + 1] = "Bộ bài đặc biệt: " .. toiTrangReason
-		myDelta = (toiTrangWinner == 1) and (bet * 6) or (-bet * 2)
-		lines[#lines + 1] = ""
-		lines[#lines + 1] = "Thay đổi Xu của bạn: " .. ((myDelta >= 0) and "+" or "") .. FN.fmtChips(myDelta) .. " Xu"
+		title = SEAT_NAMES[toiTrangWinner] .. " TỚI TRẮNG (" .. toiTrangReason .. ")!"
+		for _, pIdx in ipairs(G.activePlayers) do
+			if pIdx == toiTrangWinner then
+				deltas[pIdx] = bet * 2 * (#G.activePlayers - 1)
+				rankTags[pIdx] = "TỚI TRẮNG"
+				rankCols[pIdx] = THEME.TextGold
+			else
+				deltas[pIdx] = -bet * 2
+				rankTags[pIdx] = "THUA TRẮNG"
+				rankCols[pIdx] = THEME.TextRed
+			end
+		end
+		myDelta = deltas[1] or 0
 	else
 		local rem = {}
 		for _, i in ipairs(G.activePlayers) do if not FN.isFinished(i) then rem[#rem + 1] = i end end
@@ -1617,21 +1631,19 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 
 		local nP = #order
 		G.lastWinner = order[1]
-		local rankNames = (nP == 2) and { "THẮNG", "THUA" } or ((nP == 3) and { "NHẤT", "NHÌ", "BÉT" } or { "NHẤT", "NHÌ", "BA", "BÉT" })
-
-		-- Compute deltas per Mode (1=Dem La, 2=Nhat An Tat, 3=Danh Den Bet)
-		local deltas, notes = {}, {}
-		for _, pIdx in ipairs(order) do deltas[pIdx] = G.chopBonus[pIdx] or 0; notes[pIdx] = "" end
+		local rankNames = (nP == 2) and { "NHẤT", "BÉT" } or ((nP == 3) and { "NHẤT", "NHÌ", "BÉT" } or { "NHẤT", "NHÌ", "BA", "BÉT" })
+		local rPalette = (nP == 2)
+			and { THEME.TextGold, THEME.TextRed }
+			or ((nP == 3) and { THEME.TextGold, THEME.TextCyan, THEME.TextRed }
+			or { THEME.TextGold, THEME.TextCyan, Color3.fromRGB(238, 174, 96), THEME.TextRed })
 
 		if saveState.Mode == 1 then
-			-- DEM LA: each loser pays bet * remaining cards (+ Cong x2 + Thoi Heo/Tu Quy) to winner!
 			local winGain = 0
 			for pos = 2, nP do
 				local pIdx = order[pos]
 				local left = #G.hands[pIdx]
 				local pay = left * bet
-				local tag = "còn " .. left .. " lá"
-				if left == 13 then pay = pay * 2; tag = "BỊ CÓNG 13 lá!" end
+				if left == 13 then pay = pay * 2 end
 				local thoi = 0
 				local rCnt = {}
 				for _, c in ipairs(G.hands[pIdx]) do
@@ -1640,10 +1652,8 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 				end
 				for _, rc in pairs(rCnt) do if rc == 4 then thoi = thoi + bet * 2 end end
 				pay = pay + thoi
-				if thoi > 0 then tag = tag .. ", thối -" .. FN.fmtChips(thoi) end
 				deltas[pIdx] = deltas[pIdx] - pay
 				winGain = winGain + pay
-				notes[pIdx] = " (" .. tag .. ")"
 			end
 			deltas[order[1]] = deltas[order[1]] + winGain
 		else
@@ -1654,8 +1664,8 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 				mults = (nP == 2) and { 1, -1 } or ((nP == 3) and { 2, 0, -2 } or { 2, 1, -1, -2 })
 			end
 			for pos, pIdx in ipairs(order) do
-				local thoi, congTag = 0, ""
-				if #G.hands[pIdx] == 13 then thoi = thoi + bet * 2; congTag = " · BỊ CÓNG!" end
+				local thoi = 0
+				if #G.hands[pIdx] == 13 then thoi = thoi + bet * 2 end
 				local rCnt = {}
 				for _, c in ipairs(G.hands[pIdx]) do
 					rCnt[c.rank] = (rCnt[c.rank] or 0) + 1
@@ -1663,27 +1673,27 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 				end
 				for _, rc in pairs(rCnt) do if rc == 4 then thoi = thoi + bet * 2 end end
 				deltas[pIdx] = deltas[pIdx] + bet * (mults[pos] or 0) - thoi
-				if thoi > 0 then notes[pIdx] = " (Phạt -" .. FN.fmtChips(thoi) .. congTag .. ")" end
 			end
 		end
 
 		for pos, pIdx in ipairs(order) do
-			local delta = deltas[pIdx]
+			local rName = rankNames[pos] or "BÉT"
+			rankTags[pIdx] = rName
+			rankCols[pIdx] = rPalette[pos] or THEME.TextRed
 			if pIdx == 1 then
-				myDelta = delta
+				myDelta = deltas[1] or 0
 				if pos == 1 then title = "CHÚC MỪNG! BẠN VỀ NHẤT!"
-				elseif pos == nP then title = "BẠN VỀ BÉT — LÀM LẠI NHÉ!"
-				else title = "BẠN VỀ " .. rankNames[pos] .. "!" end
+				elseif pos == nP then title = "BẠN VỀ BÉT!"
+				else title = "BẠN VỀ " .. rName .. "!" end
 			end
-			lines[#lines + 1] = string.format("%d. %s — %s (%s%s Xu)%s", pos, rankNames[pos], SEAT_NAMES[pIdx], (delta >= 0) and "+" or "", FN.fmtChips(delta), notes[pIdx])
 		end
 	end
 
 	saveState.Chips = math.max(0, saveState.Chips + myDelta)
+	local refilled = false
 	if saveState.Chips <= 0 then
 		saveState.Chips = START_CHIPS
-		lines[#lines + 1] = ""
-		lines[#lines + 1] = "Bạn đã hết Xu — Hệ thống hoàn lại " .. FN.fmtChips(START_CHIPS) .. " Xu như ban đầu!"
+		refilled = true
 	end
 
 	if G.lastWinner == 1 then
@@ -1693,22 +1703,50 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 	else
 		saveState.Streak = 0
 	end
+
+	-- Clear center played cards & display compact CHƠI TIẾP / VỀ SẢNH right on felt
+	for _, ch in ipairs(centerCardsLayer:GetChildren()) do ch:Destroy() end
+	tableComboLbl.Visible = false
+
+	-- Stamp NHẤT / NHÌ / BA / BÉT + Xu directly on every player's seat!
+	FN.saveData(); FN.renderSeats(); FN.updateActionButtons()
 	for _, pIdx in ipairs(G.activePlayers) do
+		local d = deltas[pIdx] or 0
+		local sign = (d >= 0) and "+" or ""
+		local badgeText = (rankTags[pIdx] or "") .. " · " .. sign .. FN.fmtChips(d)
+		if pIdx == 1 then
+			myRankBadge.Text = badgeText .. " Xu"
+			myRankBadge.TextColor3 = rankCols[1] or THEME.TextGold
+			myRankStroke.Color = rankCols[1] or THEME.TextGold
+			myRankBadge.Visible = true
+		elseif seatUI[pIdx] then
+			seatUI[pIdx].act.Text = badgeText
+			seatUI[pIdx].act.TextColor3 = rankCols[pIdx] or THEME.TextGold
+			seatUI[pIdx].stroke.Color = rankCols[pIdx] or THEME.TextGold
+			seatUI[pIdx].stroke.Thickness = 2.4
+		end
 		if pIdx ~= G.lastWinner then FN.spawnCoinTransfer(pIdx, G.lastWinner, 0) end
 	end
-	if myDelta ~= 0 then FN.spawnFloatText(1, ((myDelta >= 0) and "+" or "") .. FN.fmtChips(myDelta) .. " Xu", (myDelta >= 0) and THEME.TextGold or THEME.TextRed) end
 
-	FN.saveData(); FN.renderSeats(); FN.updateActionButtons()
-	turnTimerPill.Visible = false
-	statusLbl.Text = title; statusLbl.TextColor3 = THEME.TextGold
-	resTtl.Text = title; resDetail.Text = table.concat(lines, "\n")
-
-	-- Showdown Reveal: open remaining AI cards on table for 1.5s before showing Result Modal!
+	-- Open remaining AI cards right beside their seats (100% unobstructed!)
 	FN.showRemainingAICards()
-	local endGen = G.roundGen
-	task.delay(1.5, function()
-		if G.roundGen == endGen and gameFrame.Visible then resOv.Visible = true end
-	end)
+
+	statusLbl.Text = refilled and (title .. " (Đã hoàn 50,000 Xu!)") or title
+	statusLbl.TextColor3 = THEME.TextGold
+	endBannerLbl.Text = refilled and "Hết Xu · Đã hoàn lại 50,000 Xu!" or title
+	endBannerLbl.TextColor3 = (G.lastWinner == 1) and THEME.TextGold or Color3.fromRGB(252, 132, 136)
+	endBar.Visible = true
+end
+function FN.findNextUnfinished(fromIdx)
+	local list = G.activePlayers
+	local pos = 1
+	for i, v in ipairs(list) do if v == fromIdx then pos = i; break end end
+	for step = 1, #list do
+		local idx = ((pos - 1 + step) % #list) + 1
+		local p = list[idx]
+		if not FN.isFinished(p) and #G.hands[p] > 0 then return p end
+	end
+	return nil
 end
 
 function FN.advanceTurn(lastActor)
@@ -1716,42 +1754,82 @@ function FN.advanceTurn(lastActor)
 	local endNeed = (saveState.Mode == 1 or saveState.Mode == 2) and 1 or math.max(1, #G.activePlayers - 1)
 	if #G.finished >= endNeed then FN.finishRound(nil, nil); return end
 
+	-- Count active players who haven't passed yet (or can interrupt with 4 Doi Thong)
 	local remainInTrick = {}
-	for _, i in ipairs(G.activePlayers) do if not FN.isFinished(i) and not G.passed[i] then remainInTrick[#remainInTrick + 1] = i end end
+	for _, i in ipairs(G.activePlayers) do
+		if not FN.isFinished(i) and #G.hands[i] > 0 and (not G.passed[i] or FN.canInterruptWith4Pairs(i)) then
+			remainInTrick[#remainInTrick + 1] = i
+		end
+	end
 
+	local nextTurn = nil
 	if #remainInTrick <= 1 then
-		local leader = (G.lastPlay and not FN.isFinished(G.lastPlay.owner)) and G.lastPlay.owner or ((#remainInTrick == 1) and remainInTrick[1] or FN.nextActivePlayer(lastActor))
-		G.lastPlay = nil; G.passed = { false, false, false, false }; G.chopChain = 0; G.lastChopVictim = nil; G.lastChopper = nil; G.turn = leader or 1
-		for pIdx = 2, 4 do
-			if not FN.isFinished(pIdx) then seatUI[pIdx].act.Text = "Vòng mới"; seatUI[pIdx].act.TextColor3 = THEME.TextCyan end
+		-- Trick ended! Pick leader cleanly among unfinished players ONLY!
+		local leader = nil
+		if G.lastPlay and not FN.isFinished(G.lastPlay.owner) and #G.hands[G.lastPlay.owner] > 0 then
+			leader = G.lastPlay.owner
+		elseif #remainInTrick == 1 and not FN.isFinished(remainInTrick[1]) and #G.hands[remainInTrick[1]] > 0 then
+			leader = remainInTrick[1]
+		else
+			leader = FN.findNextUnfinished(lastActor)
+		end
+		G.lastPlay = nil
+		G.passed = { false, false, false, false }
+		G.chopChain = 0; G.lastChopVictim = nil; G.lastChopper = nil
+		nextTurn = leader
+		for _, pIdx in ipairs(G.activePlayers) do
+			if pIdx ~= 1 and not FN.isFinished(pIdx) then
+				seatUI[pIdx].act.Text = "Vòng mới"; seatUI[pIdx].act.TextColor3 = THEME.TextCyan
+			end
 		end
 		FN.renderCenterTable()
 	else
-		local nxt = FN.nextActivePlayer(lastActor)
-		if not nxt then
-			G.lastPlay = nil; G.passed = { false, false, false, false }
-			for _, i in ipairs(G.activePlayers) do if not FN.isFinished(i) then nxt = i; break end end
+		nextTurn = FN.nextActivePlayer(lastActor)
+		if not nextTurn or FN.isFinished(nextTurn) or #G.hands[nextTurn] == 0 then
+			G.lastPlay = nil
+			G.passed = { false, false, false, false }
+			G.chopChain = 0; G.lastChopVictim = nil; G.lastChopper = nil
+			nextTurn = FN.findNextUnfinished(lastActor)
+			FN.renderCenterTable()
 		end
-		G.turn = nxt
 	end
 
-	G.turnTime = 15; G.lastTimerSec = 15
+	-- Final safety guard: never assign turn to a finished/empty player!
+	if not nextTurn or FN.isFinished(nextTurn) or #G.hands[nextTurn] == 0 then
+		FN.finishRound(nil, nil)
+		return
+	end
+
+	G.turn = nextTurn
 	FN.renderSeats(); FN.updateActionButtons()
 
 	if G.turn == 1 then
-		statusLbl.Text = (G.lastPlay == nil) and "Lượt của Bạn — Đi tự do!" or ("Lượt của Bạn — Chặn " .. G.lastPlay.label)
-		statusLbl.TextColor3 = THEME.TextGreen
+		if G.lastPlay == nil then
+			statusLbl.Text = "Lượt của Bạn — Đi tự do!"; statusLbl.TextColor3 = THEME.TextGreen
+		end
 	else
 		statusLbl.Text = "Lượt của " .. SEAT_NAMES[G.turn] .. "..."; statusLbl.TextColor3 = THEME.TextCyan
 		local gen, curAI = G.roundGen, G.turn
-		task.delay(0.52, function()
+		task.delay(0.50, function()
 			if G.roundGen ~= gen or G.gameOver or G.turn ~= curAI then return end
 			local ok, play = pcall(FN.pickAIPlay, curAI)
-			if ok and play then FN.executePlay(curAI, play) else FN.executePass(curAI) end
+			if ok and play then
+				FN.executePlay(curAI, play)
+			elseif G.lastPlay == nil then
+				-- Safety fallback: NEVER pass on a free lead! Play lowest single card!
+				local h = G.hands[curAI]
+				if h and #h > 0 then
+					local fallback = FN.classifyHand({ h[1] })
+					if fallback then FN.executePlay(curAI, fallback) else FN.finishRound(nil, nil) end
+				else
+					FN.advanceTurn(curAI)
+				end
+			else
+				FN.executePass(curAI)
+			end
 		end)
 	end
 end
-
 function FN.executePlay(pIdx, play)
 	local prevPlay = G.lastPlay
 	local _, isChop = FN.canBeat(play, prevPlay)
@@ -1807,7 +1885,7 @@ function FN.startNewMatch()
 	local myGen = G.roundGen
 	G.gameOver = false; G.selected = {}; G.lastPlay = nil; G.passed = { false, false, false, false }
 	G.finished = {}; G.chopBonus = { 0, 0, 0, 0 }; G.playedTwos = 0
-	chopBanner.Visible = false; resOv.Visible = false; G.chopChain = 0; G.lastChopVictim = nil; G.lastChopper = nil; G.turnTime = 15; G.lastTimerSec = 15
+	chopBanner.Visible = false; endBar.Visible = false; myRankBadge.Visible = false; G.chopChain = 0; G.lastChopVictim = nil; G.lastChopper = nil
 	for _, ch in ipairs(showdownLayer:GetChildren()) do ch:Destroy() end
 	for _, ch in ipairs(coinFxLayer:GetChildren()) do ch:Destroy() end
 
@@ -1867,8 +1945,7 @@ function FN.startNewMatch()
 		end
 
 		G.turn = firstP
-		G.turnTime = 15; G.lastTimerSec = 15
-	FN.renderSeats(); FN.updateActionButtons()
+		FN.renderSeats(); FN.updateActionButtons()
 
 		if G.turn == 1 then
 			statusLbl.Text = G.isFirstTurnOfFirstGame and ("Bạn có " .. G.startCardLabel .. " — Đánh mở màn!") or "Bạn về Nhất ván trước — Đi tự do!"
@@ -1923,7 +2000,7 @@ end)
 
 local function goLobby()
 	G.roundGen = G.roundGen + 1; G.gameOver = true; G.dealing = false
-	resOv.Visible = false; gameFrame.Visible = false; lobbyFrame.Visible = true
+	endBar.Visible = false; myRankBadge.Visible = false; gameFrame.Visible = false; lobbyFrame.Visible = true
 	FN.refreshLobbyUI()
 end
 
@@ -1940,33 +2017,6 @@ sfxBtn.MouseButton1Click:Connect(function()
 	FN.saveData()
 end)
 
--- 15-Second Turn Countdown Timer (auto-pass or auto-play lowest legal combo on timeout!)
-RunService.Heartbeat:Connect(function(dt)
-	if not screenGui or not screenGui.Parent then return end
-	if not backdrop.Visible or not gameFrame.Visible or G.gameOver or G.dealing then
-		turnTimerPill.Visible = false
-		return
-	end
-	turnTimerPill.Visible = (G.turn == 1)
-	if G.turn == 1 then
-		G.turnTime = math.max(0, G.turnTime - dt)
-		local sec = math.ceil(G.turnTime)
-		if sec ~= G.lastTimerSec then
-			G.lastTimerSec = sec
-			turnTimerPill.Text = tostring(sec) .. "s"
-			turnTimerPill.TextColor3 = (sec <= 3) and THEME.TextRed or ((sec <= 6) and THEME.TextGold or THEME.TextGreen)
-		end
-		if G.turnTime <= 0 then
-			if G.lastPlay ~= nil then
-				FN.executePass(1)
-			else
-				local must3S = G.isFirstTurnOfFirstGame and FN.handHasStartCard(G.hands[1])
-				local plays = FN.findValidPlays(G.hands[1], nil, must3S)
-				if #plays > 0 then FN.executePlay(1, plays[1]) end
-			end
-		end
-	end
-end)
 
 FN.refreshLobbyUI()
 end)
