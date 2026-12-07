@@ -1,5 +1,5 @@
 -- ============================================================
--- GAME BAI v5.3 - SUA LOGIC XET TUNG NHA + 4 DOI THONG + SIDE POT + TWEEN CHON BAI MUOT
+-- GAME BAI v5.4 - SUA TRANG THAI LUOT + HE SO NHA CAI XI DACH + 3 AT + VIEN VANG CHUAN GAME
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -632,7 +632,8 @@ function FN.makeCardView(parent, card, w, h, zBase, interactive)
 	if interactive then f.Text = ""; f.AutoButtonColor = false end
 	f.Parent = parent
 	addCorner(f, math.max(5, math.floor(w * 0.12)))
-	local st = addStroke(f, (card.rank == 13) and Color3.fromRGB(224, 174, 48) or Color3.fromRGB(168, 174, 188), (card.rank == 13) and 1.8 or 1.2)
+	local isSpec = (saveState.GameType == 1 and card.rank == 13) or (saveState.GameType ~= 1 and card.rank == 12)
+	local st = addStroke(f, isSpec and Color3.fromRGB(224, 174, 48) or Color3.fromRGB(168, 174, 188), isSpec and 1.8 or 1.2)
 	addGrad(f, Color3.fromRGB(255, 255, 252), Color3.fromRGB(234, 232, 224), 120)
 
 	local rLbl = Instance.new("TextLabel")
@@ -735,7 +736,7 @@ confirmOk.MouseButton1Click:Connect(function() local cb = confirmCb; confirmOv.V
 
 minBtn.MouseButton1Click:Connect(function() backdrop.Visible = false; floatBtn.Visible = true end)
 closeBtn.MouseButton1Click:Connect(function()
-	FN.showConfirm("THOÁT TIẾN LÊN", "Bạn có muốn đóng hoàn toàn game Tiến Lên Miền Nam không?", "THOÁT", function()
+	FN.showConfirm("THOÁT GAME BÀI", "Bạn có muốn đóng hoàn toàn Game Bài không?", "THOÁT", function()
 		FN.saveData(); screenGui:Destroy()
 	end)
 end)
@@ -1172,6 +1173,7 @@ betGoBtn.MouseButton1Click:Connect(function()
 	betOv.Visible = false
 	G.isFirstTurnOfFirstGame = true; G.lastWinner = nil
 	FN.startNewMatch()
+	if steppedDown then FN.flashChop("Chuyển về " .. steppedDown .. " cho đủ Xu!") end
 end)
 
 function FN.refreshLobbyUI()
@@ -1678,8 +1680,9 @@ function FN.updateHandSelectionVisual()
 			TweenService:Create(c._view, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 				Position = UDim2.fromOffset(dragCardState.startBaseX + (i - 1) * dragCardState.step, isS and 0 or 14),
 			}):Play()
-			c._stroke.Color = isS and THEME.TextGold or ((c.rank == 13) and Color3.fromRGB(224, 174, 48) or Color3.fromRGB(168, 174, 188))
-			c._stroke.Thickness = isS and 2.6 or ((c.rank == 13) and 1.8 or 1.2)
+			local isSp = (saveState.GameType == 1 and c.rank == 13) or (saveState.GameType ~= 1 and c.rank == 12)
+			c._stroke.Color = isS and THEME.TextGold or (isSp and Color3.fromRGB(224, 174, 48) or Color3.fromRGB(168, 174, 188))
+			c._stroke.Thickness = isS and 2.6 or (isSp and 1.8 or 1.2)
 		end
 	end
 	FN.updateActionButtons()
@@ -1713,8 +1716,24 @@ function FN.renderPlayerHand(visibleCount)
 	FN.updateActionButtons()
 end
 function FN.renderCenterTable()
-	for _, ch in ipairs(centerCardsLayer:GetChildren()) do ch:Destroy() end
-	if not G.lastPlay then tableComboLbl.Visible = false; return end
+	if not G.lastPlay then
+		for _, ch in ipairs(centerCardsLayer:GetChildren()) do ch:Destroy() end
+		tableComboLbl.Visible = false
+		return
+	end
+	-- Keep previous play slightly faded underneath for natural card-pile feel; clear older layers
+	for _, ch in ipairs(centerCardsLayer:GetChildren()) do
+		if ch:GetAttribute("OldPile") then
+			ch:Destroy()
+		else
+			ch:SetAttribute("OldPile", true)
+			ch.BackgroundTransparency = 0.35
+			FN.setCardZ(ch, 8)
+			TweenService:Create(ch, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = ch.Position + UDim2.fromOffset(-6, -8),
+			}):Play()
+		end
+	end
 	local cards = G.lastPlay.cards
 	local n = #cards
 	local cardW, cardH = 54, 76
@@ -1729,6 +1748,7 @@ function FN.renderCenterTable()
 		local targetX = startX + (i - 1) * step
 		cv.Position = UDim2.fromOffset(targetX + offX, 14 + offY)
 		cv.Size = UDim2.fromOffset(math.floor(cardW * 0.76), math.floor(cardH * 0.76))
+		cv.Rotation = math.random(-4, 4)
 		TweenService:Create(cv, TweenInfo.new(0.20, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 			Position = UDim2.fromOffset(targetX, 14),
 			Size = UDim2.fromOffset(cardW, cardH),
@@ -2075,6 +2095,10 @@ function FN.advanceTurn(lastActor)
 	if G.turn == 1 then
 		if G.lastPlay == nil then
 			statusLbl.Text = "Lượt của Bạn — Đi tự do!"; statusLbl.TextColor3 = THEME.TextGreen
+		elseif G.mustPlay4Pair then
+			statusLbl.Text = "Chặt không cần vòng: Đánh 4 Đôi thông hoặc Bỏ lượt!"; statusLbl.TextColor3 = THEME.TextGold
+		elseif #FN.findValidPlays(G.hands[1], G.lastPlay, false) > 0 then
+			statusLbl.Text = "Lượt của Bạn — Chặn " .. G.lastPlay.label; statusLbl.TextColor3 = THEME.TextGreen
 		end
 	else
 		statusLbl.Text = "Lượt của " .. SEAT_NAMES[G.turn] .. "..."; statusLbl.TextColor3 = THEME.TextCyan
@@ -2321,7 +2345,7 @@ function FN.caoShowdown()
 	FN.saveData()
 	myChipPill.Text = FN.fmtChips(saveState.Chips) .. " Xu"
 
-	if winner == 1 then FN.playSFX("win", 0.65) else FN.playSFX("play", 0.5) end
+	if winner == 1 then saveState.Streak = (saveState.Streak or 0) + 1; if saveState.Streak > (saveState.BestStreak or 0) then saveState.BestStreak = saveState.Streak end; FN.playSFX("win", 0.65) else saveState.Streak = 0; FN.playSFX("play", 0.5) end
 	for _, pIdx in ipairs(G.activePlayers) do
 		local isW = (pIdx == winner)
 		if pIdx == 1 then
@@ -2521,9 +2545,11 @@ function FN.evalXiDach(cards)
 	if n == 2 and aces == 2 then return 21, "XÌ BÀNG!", 4 end
 	if n == 2 and aces == 1 and sum == 10 then return 21, "XÌ DÁCH!", 3 end
 	local best = sum + aces
-	if aces > 0 then
-		if n <= 3 and best + 10 <= 21 then best = best + 10
-		elseif n <= 3 and best + 9 <= 21 then best = best + 9 end
+	if aces > 0 and n <= 3 then
+		for _ = 1, aces do
+			if best + 10 <= 21 then best = best + 10
+			elseif best + 9 <= 21 then best = best + 9 end
+		end
 	end
 	if best > 21 then return best, "QUẮC (" .. best .. ")", 0 end
 	if n >= 5 then return best, "NGŨ LINH (" .. best .. ")!", 2 end
@@ -2533,15 +2559,15 @@ end
 function FN.xdCompare(playerHand, dealerHand)
 	local pPts, pLbl, pTier = FN.evalXiDach(playerHand)
 	local dPts, dLbl, dTier = FN.evalXiDach(dealerHand)
+	local function tierMult(t) return (t == 4 or t == 2) and 2 or ((t == 3) and 1.5 or 1) end
 	if pTier == 0 and dTier == 0 then return 0, "HÒA"
-	elseif pTier == 0 then return -1, "QUẮC"
-	elseif dTier == 0 then return (pTier >= 2) and 2 or 1, "THẮNG"
-	elseif pTier > dTier then return (pTier == 4 or pTier == 2) and 2 or ((pTier == 3) and 1.5 or 1), pLbl
-	elseif dTier > pTier then return -1, "THUA"
+	elseif pTier == 0 then return -tierMult(dTier), "QUẮC"
+	elseif dTier == 0 then return tierMult(pTier), "THẮNG"
+	elseif pTier > dTier then return tierMult(pTier), pLbl
+	elseif dTier > pTier then return -tierMult(dTier), dLbl
 	elseif pTier == 2 and dTier == 2 then
-		-- Authentic Vietnamese Xi Dach: Lower Ngũ Linh points beats higher Ngũ Linh points!
 		if pPts < dPts then return 2, "NGŨ LINH NHỎ HƠN!"
-		elseif dPts < pPts then return -1, "THUA NGŨ LINH"
+		elseif dPts < pPts then return -2, "THUA NGŨ LINH"
 		else return 0, "HÒA NGŨ LINH" end
 	elseif pPts > dPts then return 1, "THẮNG"
 	elseif dPts > pPts then return -1, "THUA"
@@ -2806,7 +2832,7 @@ function FN.xdSettleAll()
 	FN.saveData()
 	myChipPill.Text = FN.fmtChips(saveState.Chips) .. " Xu"
 
-	if totalDelta > 0 then FN.playSFX("win", 0.65) else FN.playSFX("play", 0.55) end
+	if totalDelta > 0 then saveState.Streak = (saveState.Streak or 0) + 1; if saveState.Streak > (saveState.BestStreak or 0) then saveState.BestStreak = saveState.Streak end; FN.playSFX("win", 0.65) elseif totalDelta < 0 then saveState.Streak = 0; FN.playSFX("play", 0.55) end
 	local _, pLbl = FN.evalXiDach(G.hands[1])
 	local sign = (totalDelta >= 0) and "+" or ""
 	myRankBadge.Text = pLbl .. " · " .. sign .. FN.fmtChips(totalDelta) .. " Xu"
@@ -3046,6 +3072,7 @@ resNext.MouseButton1Click:Connect(function()
 	if saveState.Chips <= 0 then saveState.Chips = START_CHIPS end
 	local hl = HALLS[saveState.HallIdx] or HALLS[1]
 	-- If chips dropped below current table MinBet, auto step down to the highest affordable table!
+	local steppedDown = nil
 	if saveState.Chips < hl.MinBet then
 		local bestIdx = 1
 		for i = #HALLS, 1, -1 do
@@ -3054,6 +3081,7 @@ resNext.MouseButton1Click:Connect(function()
 		saveState.HallIdx = bestIdx
 		hl = HALLS[bestIdx]
 		saveState.Bet = hl.MinBet
+		steppedDown = hl.Name
 		FN.saveData()
 	end
 	if saveState.GameType == 3 and saveState.XdRole == 2 and saveState.Chips < hl.MinBet * 3 then
