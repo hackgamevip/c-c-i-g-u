@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v6.1 - CHI TIEN LEN + DON VI VND (TU 50,000 VND) + MAU PHONG MOI
+-- TIEN LEN MIEN NAM v6.2 - XOA THANH TRANG THAI + MAX 1 TY VND + DO HOA VIP SANG TRONG
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -33,16 +33,16 @@ local THEME = {
 	FontBody   = Enum.Font.GothamSemibold,
 }
 
--- 8 Ordered Casino Tables (Bàn Tập Sự -> Bàn Hoàng Gia, từ 50,000 VND tăng dần!)
+-- 8 Ordered Casino Tables (50,000 VND -> 1,000,000,000 VND!)
 local HALLS = {
-	{ Name = "BÀN TẬP SỰ",           MinBet = 50000,    MaxBet = 200000,   Step = 25000,   DefaultBet = 50000,    CardTop = Color3.fromRGB(24, 152, 98),  CardBot = Color3.fromRGB(10, 74, 48),  Felt = Color3.fromRGB(20, 108, 52), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 1,  suit = 1 } },
-	{ Name = "BÀN PHỔ THÔNG",        MinBet = 100000,   MaxBet = 500000,   Step = 50000,   DefaultBet = 100000,   CardTop = Color3.fromRGB(20, 134, 148), CardBot = Color3.fromRGB(10, 62, 76),  Felt = Color3.fromRGB(16, 94, 86),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 6,  suit = 3 } },
-	{ Name = "BÀN NHÀ GIÀU MỚI NỔI", MinBet = 250000,   MaxBet = 1000000,  Step = 50000,   DefaultBet = 250000,   CardTop = Color3.fromRGB(38, 118, 214), CardBot = Color3.fromRGB(16, 52, 118), Felt = Color3.fromRGB(18, 72, 122), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 8,  suit = 2 } },
-	{ Name = "BÀN ĐẠI GIA",          MinBet = 500000,   MaxBet = 2500000,  Step = 100000,  DefaultBet = 500000,   CardTop = Color3.fromRGB(116, 68, 208), CardBot = Color3.fromRGB(52, 26, 108), Felt = Color3.fromRGB(46, 36, 106), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 9,  suit = 4 } },
-	{ Name = "BÀN CAO THỦ",          MinBet = 1000000,  MaxBet = 5000000,  Step = 250000,  DefaultBet = 1000000,  CardTop = Color3.fromRGB(198, 48, 68),  CardBot = Color3.fromRGB(92, 18, 30),  Felt = Color3.fromRGB(106, 24, 38), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 10, suit = 3 } },
-	{ Name = "BÀN ĐẠI CAO THỦ",      MinBet = 2500000,  MaxBet = 10000000, Step = 500000,  DefaultBet = 2500000,  CardTop = Color3.fromRGB(204, 106, 32), CardBot = Color3.fromRGB(98, 42, 12),  Felt = Color3.fromRGB(78, 46, 22),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 11, suit = 2 } },
-	{ Name = "BÀN THẦN BÀI",         MinBet = 5000000,  MaxBet = 25000000, Step = 1000000, DefaultBet = 5000000,  CardTop = Color3.fromRGB(188, 138, 34), CardBot = Color3.fromRGB(84, 58, 12),  Felt = Color3.fromRGB(62, 50, 20),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 12, suit = 1 } },
-	{ Name = "BÀN HOÀNG GIA",        MinBet = 10000000, MaxBet = 50000000, Step = 2500000, DefaultBet = 10000000, CardTop = Color3.fromRGB(164, 28, 76),  CardBot = Color3.fromRGB(66, 10, 34),  Felt = Color3.fromRGB(82, 18, 46),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 13, suit = 4 } },
+	{ Name = "BÀN TẬP SỰ",           MinBet = 50000,     MaxBet = 250000,     Step = 25000,    DefaultBet = 50000,     CardTop = Color3.fromRGB(24, 152, 98),  CardBot = Color3.fromRGB(10, 74, 48),  Felt = Color3.fromRGB(20, 108, 52), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 1,  suit = 1 } },
+	{ Name = "BÀN PHỔ THÔNG",        MinBet = 250000,    MaxBet = 1000000,    Step = 50000,    DefaultBet = 250000,    CardTop = Color3.fromRGB(20, 134, 148), CardBot = Color3.fromRGB(10, 62, 76),  Felt = Color3.fromRGB(16, 94, 86),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 6,  suit = 3 } },
+	{ Name = "BÀN NHÀ GIÀU MỚI NỔI", MinBet = 1000000,   MaxBet = 5000000,    Step = 250000,   DefaultBet = 1000000,   CardTop = Color3.fromRGB(38, 118, 214), CardBot = Color3.fromRGB(16, 52, 118), Felt = Color3.fromRGB(18, 72, 122), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 8,  suit = 2 } },
+	{ Name = "BÀN ĐẠI GIA",          MinBet = 5000000,   MaxBet = 25000000,   Step = 1000000,  DefaultBet = 5000000,   CardTop = Color3.fromRGB(116, 68, 208), CardBot = Color3.fromRGB(52, 26, 108), Felt = Color3.fromRGB(46, 36, 106), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 9,  suit = 4 } },
+	{ Name = "BÀN CAO THỦ",          MinBet = 25000000,  MaxBet = 100000000,  Step = 5000000,  DefaultBet = 25000000,  CardTop = Color3.fromRGB(198, 48, 68),  CardBot = Color3.fromRGB(92, 18, 30),  Felt = Color3.fromRGB(106, 24, 38), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 10, suit = 3 } },
+	{ Name = "BÀN ĐẠI CAO THỦ",      MinBet = 100000000, MaxBet = 250000000,  Step = 10000000, DefaultBet = 100000000, CardTop = Color3.fromRGB(204, 106, 32), CardBot = Color3.fromRGB(98, 42, 12),  Felt = Color3.fromRGB(78, 46, 22),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 11, suit = 2 } },
+	{ Name = "BÀN THẦN BÀI",         MinBet = 250000000, MaxBet = 500000000,  Step = 25000000, DefaultBet = 250000000, CardTop = Color3.fromRGB(188, 138, 34), CardBot = Color3.fromRGB(84, 58, 12),  Felt = Color3.fromRGB(62, 50, 20),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 12, suit = 1 } },
+	{ Name = "BÀN HOÀNG GIA",        MinBet = 500000000, MaxBet = 1000000000, Step = 50000000, DefaultBet = 500000000, CardTop = Color3.fromRGB(164, 28, 76),  CardBot = Color3.fromRGB(66, 10, 34),  Felt = Color3.fromRGB(82, 18, 46),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 13, suit = 4 } },
 }
 
 local RANK_LABELS = { "3","4","5","6","7","8","9","10","J","Q","K","A","2" }
@@ -157,11 +157,11 @@ end
 
 -- Higher Bet = Stronger AI Tier!
 function FN.getBetTier(bet)
-	if bet >= 5000000 then
+	if bet >= 100000000 then
 		return 4, "Độc Cô Cầu Bại", Color3.fromRGB(255, 196, 72)
-	elseif bet >= 1000000 then
+	elseif bet >= 25000000 then
 		return 3, "Thần Bài", Color3.fromRGB(252, 108, 114)
-	elseif bet >= 250000 then
+	elseif bet >= 1000000 then
 		return 2, "Cao Thủ", Color3.fromRGB(248, 174, 68)
 	else
 		return 1, "Chuyên Nghiệp", THEME.TextGreen
@@ -205,7 +205,7 @@ function FN.loadData()
 			local d = HttpService:JSONDecode(readfile(SAVE_FILE))
 			if type(d) == "table" then
 				if type(d.HallIdx) == "number" then saveState.HallIdx = math.clamp(d.HallIdx, 1, #HALLS) end
-				if type(d.Bet) == "number" then saveState.Bet = math.clamp(math.floor(d.Bet), 50000, 50000000) end
+				if type(d.Bet) == "number" then saveState.Bet = math.clamp(math.floor(d.Bet), 50000, 1000000000) end
 				if type(d.Mode) == "number" then saveState.Mode = math.clamp(d.Mode, 1, 3) end
 				if type(d.PlayerCount) == "number" then saveState.PlayerCount = math.clamp(math.floor(d.PlayerCount), 2, 4) end
 				if type(d.Chips) == "number" then saveState.Chips = math.max(0, math.floor(d.Chips)) end
@@ -654,9 +654,9 @@ backdrop.Size = UDim2.fromScale(1, 1); backdrop.BackgroundColor3 = Color3.fromRG
 
 local mainFrame = Instance.new("Frame")
 mainFrame.Size = UDim2.fromOffset(840, 460); mainFrame.Position = UDim2.fromScale(0.5, 0.5); mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-mainFrame.BackgroundColor3 = Color3.fromRGB(10, 34, 28); mainFrame.BorderSizePixel = 0; mainFrame.ClipsDescendants = true; mainFrame.ZIndex = 2; mainFrame.Parent = backdrop
-addCorner(mainFrame, 14)
-addGrad(mainFrame, Color3.fromRGB(16, 54, 42), Color3.fromRGB(6, 20, 18), 145)
+mainFrame.BackgroundColor3 = Color3.fromRGB(8, 24, 30); mainFrame.BorderSizePixel = 0; mainFrame.ClipsDescendants = true; mainFrame.ZIndex = 2; mainFrame.Parent = backdrop
+addCorner(mainFrame, 16); addStroke(mainFrame, Color3.fromRGB(218, 178, 76), 1.6, 0.35)
+addGrad(mainFrame, Color3.fromRGB(12, 42, 44), Color3.fromRGB(5, 14, 20), 135)
 
 local uiScale = Instance.new("UIScale"); uiScale.Parent = mainFrame
 local function updateScale()
@@ -770,12 +770,18 @@ lobChipsLbl.TextColor3 = THEME.TextGold; lobChipsLbl.Font = THEME.FontBold; lobC
 
 
 
--- Clean Center Title (No white subtitle underneath!)
+-- Clean Center Title with Luxury Gold Wing Lines
 local lobTitle = Instance.new("TextLabel")
-lobTitle.Size = UDim2.new(1, 0, 0, 32); lobTitle.Position = UDim2.fromOffset(0, 68)
+lobTitle.Size = UDim2.new(1, 0, 0, 34); lobTitle.Position = UDim2.fromOffset(0, 66)
 lobTitle.BackgroundTransparency = 1; lobTitle.Text = "TIẾN LÊN MIỀN NAM"
-lobTitle.TextColor3 = THEME.TextGold; lobTitle.Font = THEME.FontBold; lobTitle.TextSize = 23; lobTitle.ZIndex = 8; lobTitle.Parent = lobbyFrame
-local ltSt = Instance.new("UIStroke"); ltSt.Color = Color3.fromRGB(16, 26, 22); ltSt.Thickness = 2.4; ltSt.Parent = lobTitle
+lobTitle.TextColor3 = THEME.TextGold; lobTitle.Font = THEME.FontBold; lobTitle.TextSize = 24; lobTitle.ZIndex = 8; lobTitle.Parent = lobbyFrame
+local ltSt = Instance.new("UIStroke"); ltSt.Color = Color3.fromRGB(16, 20, 18); ltSt.Thickness = 2.6; ltSt.Parent = lobTitle
+for _, wx in ipairs({ -224, 114 }) do
+	local wing = Instance.new("Frame")
+	wing.Size = UDim2.fromOffset(110, 2); wing.Position = UDim2.new(0.5, wx, 0, 82)
+	wing.BackgroundColor3 = THEME.TextGold; wing.BackgroundTransparency = 0.25; wing.BorderSizePixel = 0; wing.ZIndex = 8; wing.Parent = lobbyFrame
+	addGrad(wing, (wx < 0) and Color3.fromRGB(60, 48, 20) or THEME.TextGold, (wx < 0) and THEME.TextGold or Color3.fromRGB(60, 48, 20), 0)
+end
 
 -- 3-Slot Carousel for all 8 Tables + "<" and ">" Arrows!
 local carouselPage = 1 -- index of leftmost visible table (1..6)
@@ -1111,34 +1117,27 @@ gCoinIc.BackgroundTransparency = 1; gCoinIc.Image = ASSET.coin or ""; gCoinIc.ZI
 local gameBetLbl = Instance.new("TextLabel"); gameBetLbl.Size = UDim2.new(1, -32, 1, 0); gameBetLbl.Position = UDim2.fromOffset(28, 0)
 gameBetLbl.BackgroundTransparency = 1; gameBetLbl.Text = "1,000 VND · Cao Thủ"; gameBetLbl.TextColor3 = THEME.TextGold; gameBetLbl.Font = THEME.FontHead; gameBetLbl.TextSize = 10; gameBetLbl.TextXAlignment = Enum.TextXAlignment.Left; gameBetLbl.ZIndex = 36; gameBetLbl.Parent = gameInfoPill
 
--- Floating Top-Center Turn Status Pill
-local statusPill = Instance.new("Frame")
-statusPill.Size = UDim2.fromOffset(252, 28); statusPill.Position = UDim2.new(0.5, -126, 0, 11)
-statusPill.BackgroundColor3 = Color3.fromRGB(8, 18, 22); statusPill.BackgroundTransparency = 0.16; statusPill.BorderSizePixel = 0; statusPill.ZIndex = 35; statusPill.Parent = gameFrame
-addCorner(statusPill, 14); addStroke(statusPill, Color3.fromRGB(88, 146, 134), 1.2)
+-- Top-center status pill removed per user request; keep lightweight stub
+local statusLbl = { Text = "", TextColor3 = THEME.TextCyan }
 
-local statusLbl = Instance.new("TextLabel")
-statusLbl.Size = UDim2.new(1, -16, 1, 0); statusLbl.Position = UDim2.fromOffset(8, 0)
-statusLbl.BackgroundTransparency = 1; statusLbl.Text = "Đang chia bài..."
-statusLbl.TextColor3 = THEME.TextCyan; statusLbl.Font = THEME.FontHead; statusLbl.TextSize = 11; statusLbl.ZIndex = 36; statusLbl.Parent = statusPill
-
--- Large Oval Wood-Rimmed Casino Felt Table (inspired by classic Vietnamese Casino)
+-- Luxury Oval Mahogany & Gold-Inlaid Casino Felt Table
 local tableRail = Instance.new("Frame")
 tableRail.Size = UDim2.new(1, -24, 1, -148); tableRail.Position = UDim2.fromOffset(12, 46)
-tableRail.BackgroundColor3 = Color3.fromRGB(112, 60, 24); tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
-addCorner(tableRail, 152); addStroke(tableRail, Color3.fromRGB(48, 24, 10), 2.2)
-addGrad(tableRail, Color3.fromRGB(136, 76, 34), Color3.fromRGB(82, 42, 16), 90)
+tableRail.BackgroundColor3 = Color3.fromRGB(116, 62, 24); tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
+addCorner(tableRail, 152); addStroke(tableRail, Color3.fromRGB(218, 174, 72), 1.8, 0.35)
+addGrad(tableRail, Color3.fromRGB(152, 86, 38), Color3.fromRGB(68, 34, 14), 90)
 
 local tableFelt = Instance.new("TextButton")
 tableFelt.Size = UDim2.new(1, -22, 1, -22); tableFelt.Position = UDim2.fromOffset(11, 11)
 tableFelt.BackgroundColor3 = Color3.fromRGB(20, 108, 46); tableFelt.BorderSizePixel = 0; tableFelt.Text = ""; tableFelt.AutoButtonColor = false
 tableFelt.ClipsDescendants = true; tableFelt.ZIndex = 7; tableFelt.Parent = tableRail
-addCorner(tableFelt, 141); addStroke(tableFelt, Color3.fromRGB(202, 166, 98), 1.6, 0.25)
+addCorner(tableFelt, 141); addStroke(tableFelt, Color3.fromRGB(238, 198, 96), 2.0, 0.15)
+addGrad(tableFelt, Color3.fromRGB(255, 255, 255), Color3.fromRGB(172, 184, 178), 90)
 
 local feltInnerRing = Instance.new("Frame")
 feltInnerRing.Size = UDim2.new(1, -46, 1, -38); feltInnerRing.Position = UDim2.fromOffset(23, 19)
 feltInnerRing.BackgroundTransparency = 1; feltInnerRing.ZIndex = 8; feltInnerRing.Parent = tableFelt
-addCorner(feltInnerRing, 122); addStroke(feltInnerRing, Color3.fromRGB(54, 158, 82), 1.5, 0.55)
+addCorner(feltInnerRing, 122); addStroke(feltInnerRing, Color3.fromRGB(238, 198, 96), 1.2, 0.68)
 tableFelt.MouseButton1Click:Connect(function()
 	if G.gameOver or G.dealing then return end
 	local had = false
@@ -1162,11 +1161,11 @@ coinFxLayer.Size = UDim2.fromScale(1, 1); coinFxLayer.BackgroundTransparency = 1
 
 
 local tableComboLbl = Instance.new("TextLabel")
-tableComboLbl.Size = UDim2.fromOffset(220, 22); tableComboLbl.Position = UDim2.new(0.5, -110, 0.5, 48)
-tableComboLbl.BackgroundColor3 = Color3.fromRGB(8, 16, 18); tableComboLbl.BackgroundTransparency = 0.22; tableComboLbl.BorderSizePixel = 0
+tableComboLbl.Size = UDim2.fromOffset(226, 24); tableComboLbl.Position = UDim2.new(0.5, -113, 0.5, 48)
+tableComboLbl.BackgroundColor3 = Color3.fromRGB(8, 18, 20); tableComboLbl.BackgroundTransparency = 0.16; tableComboLbl.BorderSizePixel = 0
 tableComboLbl.Text = ""; tableComboLbl.TextColor3 = THEME.TextGold; tableComboLbl.Font = THEME.FontHead; tableComboLbl.TextSize = 11
 tableComboLbl.Visible = false; tableComboLbl.ZIndex = 14; tableComboLbl.Parent = tableFelt
-addCorner(tableComboLbl, 11)
+addCorner(tableComboLbl, 12); addStroke(tableComboLbl, THEME.TextGold, 1.2, 0.35)
 
 local chopBanner = Instance.new("TextLabel")
 chopBanner.Size = UDim2.fromOffset(310, 38); chopBanner.Position = UDim2.new(0.5, -155, 0.5, -74)
