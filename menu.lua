@@ -1,5 +1,5 @@
 -- ============================================================
--- GAME BAI v5.9 - HE SO X2 CHAT 4 DOI THONG + BAO LUAT CHEN LUOT + DONG BO XDRESOLVING
+-- GAME BAI v6.0 - BAN CASINO OVAL GO NAU + CHIP GIUA BAN + TU MO BAI + BO VIEN VANG
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -627,7 +627,7 @@ function FN.makeCardView(parent, card, w, h, zBase, interactive)
 	if interactive then f.Text = ""; f.AutoButtonColor = false end
 	f.Parent = parent
 	addCorner(f, math.max(5, math.floor(w * 0.12)))
-	local isSpec = (saveState.GameType == 1 and card.rank == 13) or (saveState.GameType ~= 1 and card.rank == 12)
+	local isSpec = (saveState.GameType == 1 and card.rank == 13)
 	local st = addStroke(f, isSpec and Color3.fromRGB(224, 174, 48) or Color3.fromRGB(168, 174, 188), isSpec and 1.8 or 1.2)
 	addGrad(f, Color3.fromRGB(255, 255, 252), Color3.fromRGB(234, 232, 224), 120)
 
@@ -1190,7 +1190,8 @@ end
 -- FULL-SCREEN LUXURY OVAL CASINO TABLE (IN-GAME)
 -- ============================================================
 local gameFrame = Instance.new("Frame")
-gameFrame.Size = UDim2.fromScale(1, 1); gameFrame.BackgroundTransparency = 1; gameFrame.Visible = false; gameFrame.ZIndex = 5; gameFrame.Parent = mainFrame
+gameFrame.Size = UDim2.fromScale(1, 1); gameFrame.BackgroundColor3 = Color3.fromRGB(10, 22, 38); gameFrame.BackgroundTransparency = 0; gameFrame.BorderSizePixel = 0; gameFrame.Visible = false; gameFrame.ZIndex = 5; gameFrame.Parent = mainFrame
+addGrad(gameFrame, Color3.fromRGB(14, 30, 52), Color3.fromRGB(7, 15, 28), 90)
 
 -- Minimal Floating Top-Left Back Button + Bet/Tier Pill
 local backLobbyBtn = makeBtn(gameFrame, "<", UDim2.fromOffset(32, 32), UDim2.fromOffset(12, 10), Color3.fromRGB(36, 56, 56), Color3.fromRGB(18, 30, 32), 16, { TextSize = 16, Stroke = THEME.TextGold, StrokeThick = 1.2, ZIndex = 40 })
@@ -1217,17 +1218,23 @@ statusLbl.Size = UDim2.new(1, -16, 1, 0); statusLbl.Position = UDim2.fromOffset(
 statusLbl.BackgroundTransparency = 1; statusLbl.Text = "Đang chia bài..."
 statusLbl.TextColor3 = THEME.TextCyan; statusLbl.Font = THEME.FontHead; statusLbl.TextSize = 11; statusLbl.ZIndex = 36; statusLbl.Parent = statusPill
 
--- Large Oval Casino Felt Table
+-- Large Oval Wood-Rimmed Casino Felt Table (inspired by classic Vietnamese Casino)
 local tableRail = Instance.new("Frame")
 tableRail.Size = UDim2.new(1, -24, 1, -148); tableRail.Position = UDim2.fromOffset(12, 46)
-tableRail.BackgroundColor3 = HALLS[1].Rail; tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
-addCorner(tableRail, 48); addStroke(tableRail, THEME.TextGold, 2.2)
+tableRail.BackgroundColor3 = Color3.fromRGB(112, 60, 24); tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
+addCorner(tableRail, 152); addStroke(tableRail, Color3.fromRGB(48, 24, 10), 2.2)
+addGrad(tableRail, Color3.fromRGB(136, 76, 34), Color3.fromRGB(82, 42, 16), 90)
 
 local tableFelt = Instance.new("TextButton")
-tableFelt.Size = UDim2.new(1, -16, 1, -16); tableFelt.Position = UDim2.fromOffset(8, 8)
-tableFelt.BackgroundColor3 = HALLS[1].Felt; tableFelt.BorderSizePixel = 0; tableFelt.Text = ""; tableFelt.AutoButtonColor = false
+tableFelt.Size = UDim2.new(1, -22, 1, -22); tableFelt.Position = UDim2.fromOffset(11, 11)
+tableFelt.BackgroundColor3 = Color3.fromRGB(20, 108, 46); tableFelt.BorderSizePixel = 0; tableFelt.Text = ""; tableFelt.AutoButtonColor = false
 tableFelt.ClipsDescendants = true; tableFelt.ZIndex = 7; tableFelt.Parent = tableRail
-addCorner(tableFelt, 40); addStroke(tableFelt, Color3.fromRGB(246, 210, 96), 1.3, 0.5)
+addCorner(tableFelt, 141); addStroke(tableFelt, Color3.fromRGB(202, 166, 98), 1.6, 0.25)
+
+local feltInnerRing = Instance.new("Frame")
+feltInnerRing.Size = UDim2.new(1, -46, 1, -38); feltInnerRing.Position = UDim2.fromOffset(23, 19)
+feltInnerRing.BackgroundTransparency = 1; feltInnerRing.ZIndex = 8; feltInnerRing.Parent = tableFelt
+addCorner(feltInnerRing, 122); addStroke(feltInnerRing, Color3.fromRGB(54, 158, 82), 1.5, 0.55)
 tableFelt.MouseButton1Click:Connect(function()
 	if G.gameOver or G.dealing then return end
 	local had = false
@@ -1289,18 +1296,23 @@ local function makeAISeat(pIdx, pos)
 	actLbl.BackgroundColor3 = Color3.fromRGB(18, 36, 40); actLbl.BorderSizePixel = 0; actLbl.Text = "Đang chờ"; actLbl.TextColor3 = THEME.TextMuted
 	actLbl.Font = THEME.FontHead; actLbl.TextSize = 9; actLbl.ZIndex = 16; actLbl.Parent = box; addCorner(actLbl, 6)
 
+	local miniCard = Instance.new("ImageLabel")
+	miniCard.Size = UDim2.fromOffset(20, 28)
+	miniCard.Position = (pIdx == 2) and UDim2.fromOffset(-24, 14) or ((pIdx == 4) and UDim2.fromOffset(160, 14) or UDim2.fromOffset(162, 14))
+	miniCard.BackgroundTransparency = 1; miniCard.Image = ASSET.card_back or ""; miniCard.Visible = false; miniCard.ZIndex = 16; miniCard.Parent = box
+
 	local xetBtn = makeBtn(tableFelt, "XÉT", UDim2.fromOffset(64, 22), pos + UDim2.fromOffset(46, 58), Color3.fromRGB(238, 162, 34), Color3.fromRGB(164, 96, 14), 11, { TextSize = 10, Stroke = THEME.TextGold, StrokeThick = 1.4, ZIndex = 26 })
 	xetBtn.Visible = false
 	local seatId = pIdx
 	xetBtn.MouseButton1Click:Connect(function()
 		if FN.xdSettleSingleSeat then FN.xdSettleSingleSeat(seatId) end
 	end)
-	seatUI[pIdx] = { box = box, stroke = st, cnt = cntLbl, act = actLbl, xetBtn = xetBtn }
+	seatUI[pIdx] = { box = box, stroke = st, cnt = cntLbl, act = actLbl, xetBtn = xetBtn, miniCard = miniCard }
 end
 
-makeAISeat(2, UDim2.new(1, -168, 0.5, -28))
+makeAISeat(2, UDim2.new(1, -180, 0.5, -28))
 makeAISeat(3, UDim2.new(0.5, -78, 0, 8))
-makeAISeat(4, UDim2.new(0, 12, 0.5, -28))
+makeAISeat(4, UDim2.new(0, 24, 0.5, -28))
 
 -- Player Floating Seat Pill (bottom-left on felt) + Bomb Alert + On-Table Buttons
 local mySeatPill = Instance.new("Frame")
@@ -1329,16 +1341,32 @@ btnCaoFold.Visible = false; btnCaoCall.Visible = false; btnCaoRaise.Visible = fa
 local btnXdHit    = makeBtn(tableFelt, "RÚT BÀI",    UDim2.fromOffset(124, 36), UDim2.new(0.5, -196, 1, -42), Color3.fromRGB(46, 204, 110), Color3.fromRGB(20, 130, 64), 18, { TextSize = 12, Stroke = THEME.TextGold, StrokeThick = 1.6, ZIndex = 20 })
 local btnXdDouble = makeBtn(tableFelt, "GẤP ĐÔI x2", UDim2.fromOffset(128, 36), UDim2.new(0.5, -64, 1, -42),  Color3.fromRGB(168, 56, 198), Color3.fromRGB(98, 26, 126), 18, { TextSize = 11, Stroke = THEME.TextGold, StrokeThick = 1.6, ZIndex = 20 })
 local btnXdStand, btnXdStandLbl = makeBtn(tableFelt, "DẰNG BÀI", UDim2.fromOffset(124, 36), UDim2.new(0.5, 72, 1, -42), Color3.fromRGB(224, 148, 38), Color3.fromRGB(148, 86, 16), 18, { TextSize = 12, ZIndex = 20 })
-local btnPeelAll  = makeBtn(tableFelt, "MỞ NHANH",   UDim2.fromOffset(132, 34), UDim2.new(0.5, -66, 1, -42),  Color3.fromRGB(246, 186, 46), Color3.fromRGB(178, 114, 16), 17, { TextSize = 12, TextColor = Color3.fromRGB(24, 18, 8), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 22 })
-btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false; btnPeelAll.Visible = false
+btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false
 
--- Center Pot / Score Pill for Cao To & Xi Dach
+-- Center Bet Pill & Casino Chip Pile (inspired by Image 3)
 local centerInfoPill = Instance.new("TextLabel")
-centerInfoPill.Size = UDim2.fromOffset(248, 30); centerInfoPill.Position = UDim2.new(0.5, -124, 0.5, -15)
-centerInfoPill.BackgroundColor3 = Color3.fromRGB(10, 22, 22); centerInfoPill.BackgroundTransparency = 0.16; centerInfoPill.BorderSizePixel = 0
-centerInfoPill.Text = ""; centerInfoPill.TextColor3 = THEME.TextGold; centerInfoPill.Font = THEME.FontBold; centerInfoPill.TextSize = 13
+centerInfoPill.Size = UDim2.fromOffset(220, 28); centerInfoPill.Position = UDim2.new(0.5, -110, 0.5, -48)
+centerInfoPill.BackgroundColor3 = Color3.fromRGB(10, 22, 20); centerInfoPill.BackgroundTransparency = 0.22; centerInfoPill.BorderSizePixel = 0
+centerInfoPill.Text = ""; centerInfoPill.TextColor3 = THEME.TextMain; centerInfoPill.Font = THEME.FontBold; centerInfoPill.TextSize = 13
 centerInfoPill.Visible = false; centerInfoPill.ZIndex = 16; centerInfoPill.Parent = tableFelt
-addCorner(centerInfoPill, 15); addStroke(centerInfoPill, THEME.TextGold, 1.5)
+addCorner(centerInfoPill, 14); addStroke(centerInfoPill, Color3.fromRGB(210, 178, 92), 1.2, 0.3)
+
+local centerChipPile = Instance.new("Frame")
+centerChipPile.Size = UDim2.fromOffset(100, 52); centerChipPile.Position = UDim2.new(0.5, -50, 0.5, -12)
+centerChipPile.BackgroundTransparency = 1; centerChipPile.Visible = false; centerChipPile.ZIndex = 15; centerChipPile.Parent = tableFelt
+do
+	local chipCoords = { {18, 8, 210, 44, 48}, {46, 4, 210, 44, 48}, {32, 18, 220, 154, 34}, {58, 16, 210, 44, 48}, {26, 26, 44, 134, 210} }
+	for ci, cd in ipairs(chipCoords) do
+		local ch = Instance.new("Frame")
+		ch.Size = UDim2.fromOffset(26, 26); ch.Position = UDim2.fromOffset(cd[1], cd[2])
+		ch.BackgroundColor3 = Color3.fromRGB(cd[3], cd[4], cd[5]); ch.BorderSizePixel = 0; ch.ZIndex = 15 + ci; ch.Parent = centerChipPile
+		addCorner(ch, 13); addStroke(ch, Color3.fromRGB(248, 244, 232), 2.0)
+		local inner = Instance.new("Frame")
+		inner.Size = UDim2.fromOffset(14, 14); inner.Position = UDim2.fromOffset(6, 6)
+		inner.BackgroundColor3 = Color3.fromRGB(252, 248, 238); inner.BorderSizePixel = 0; inner.ZIndex = 15 + ci; inner.Parent = ch
+		addCorner(inner, 7)
+	end
+end
 
 local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(152, 26), UDim2.new(0, 16, 1, -72), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 13, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
 bombAlertBtn.Visible = false
@@ -2275,39 +2303,20 @@ function FN.renderCaoPlayerHand(justFlippedIdx)
 				cv.Position = UDim2.fromOffset(xPos, 6)
 			end
 		else
-			local bk = Instance.new("ImageButton")
+			local bk = Instance.new("ImageLabel")
 			bk.Size = UDim2.fromOffset(cw, ch); bk.Position = UDim2.fromOffset(xPos, 6)
 			bk.BackgroundTransparency = 1; bk.Image = ASSET.card_back or ""; bk.ZIndex = 20 + i * 2; bk.Parent = handArea
-			addStroke(bk, THEME.TextGold, 1.8)
-			local idx = i
-			bk.MouseButton1Click:Connect(function()
-				FN.flipCardAnim(bk, idx, myGen, function(fi)
-					FN.renderCaoPlayerHand(fi)
-					if FN.allRevealed(#G.hands[1]) and not G.gameOver then
-						if G.caoWaitPeelAllIn then
-							G.caoWaitPeelAllIn = false
-							local gen = G.roundGen
-							task.delay(0.35, function()
-								if G.roundGen == gen and not G.gameOver then FN.caoNextTurn(G.activePlayers[#G.activePlayers]) end
-							end)
-						elseif G.turn == 1 then
-							FN.caoSetButtons(true)
-							statusLbl.Text = "Lượt của Bạn · Chọn Theo, Tố hoặc Úp bài"; statusLbl.TextColor3 = THEME.TextGreen
-						end
-					end
-				end)
-			end)
+
 		end
 	end
 
-	btnPeelAll.Visible = (not G.gameOver) and (not allOpen)
 	if allOpen or G.gameOver then
 		local _, _, lbl = FN.evalCaoHand(hand)
 		myRankBadge.Text = "Bài bạn: " .. lbl
 		myRankBadge.TextColor3 = THEME.TextGold; myRankStroke.Color = THEME.TextGold
 		myRankBadge.Visible = true
 	else
-		myRankBadge.Text = "Chạm lá úp để Nặn bài!"
+		myRankBadge.Text = "Đang mở bài..."
 		myRankBadge.TextColor3 = THEME.TextCyan; myRankStroke.Color = THEME.TextCyan
 		myRankBadge.Visible = true
 	end
@@ -2336,7 +2345,7 @@ end
 function FN.caoShowdown()
 	if G.gameOver then return end
 	G.gameOver = true; G.roundGen = G.roundGen + 1
-	FN.caoSetButtons(false); btnPeelAll.Visible = false
+	FN.caoSetButtons(false)
 	for i = 1, #G.hands[1] do G.revealed[i] = true end
 	FN.renderCaoPlayerHand()
 
@@ -2397,11 +2406,12 @@ function FN.caoShowdown()
 		if not isW then FN.spawnCoinTransfer(pIdx, winner, 0) end
 	end
 
-	centerInfoPill.Visible = false
-	local title = (winner == 1) and ("BẠN THẮNG POT " .. FN.fmtChips(pot) .. " XU!") or (SEAT_NAMES[winner] .. " THẮNG (" .. labels[winner] .. ")!")
+	centerInfoPill.Visible = false; centerChipPile.Visible = false
+	for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].miniCard.Visible = false end
+	local title = (winner == 1) and ("BẠN THẮNG CƯỢC " .. FN.fmtChips(pot) .. " XU!") or (SEAT_NAMES[winner] .. " THẮNG (" .. labels[winner] .. ")!")
 	local mySign = (myDelta >= 0) and "+" or ""
 	local sumBanner = (winner == 1)
-		and ("THẮNG POT " .. FN.fmtChips(pot) .. " XU (Lãi +" .. FN.fmtChips(myDelta) .. ")")
+		and ("THẮNG CƯỢC " .. FN.fmtChips(pot) .. " XU (Lãi +" .. FN.fmtChips(myDelta) .. ")")
 		or (SEAT_NAMES[winner] .. " thắng · Bạn " .. mySign .. FN.fmtChips(myDelta) .. " Xu")
 	statusLbl.Text = refilled and (title .. " · Hoàn 50,000 Xu!") or title
 	statusLbl.TextColor3 = THEME.TextGold
@@ -2438,8 +2448,9 @@ function FN.caoNextTurn(fromP)
 	if not nxt then FN.caoShowdown(); return end
 
 	G.turn = nxt
-	centerInfoPill.Text = "TỔNG POT: " .. FN.fmtChips(G.caoPot) .. " Xu"
+	centerInfoPill.Text = "Tổng cược: " .. FN.fmtChips(G.caoPot) .. " Xu"
 	centerInfoPill.Visible = true
+	centerChipPile.Visible = true
 	for _, p in ipairs(G.activePlayers) do
 		if p ~= 1 and seatUI[p] then
 			seatUI[p].stroke.Color = (p == G.turn) and THEME.TextGold or Color3.fromRGB(74, 116, 110)
@@ -2504,7 +2515,7 @@ function FN.startCaoToMatch()
 	local myGen = G.roundGen
 	G.gameOver = false; G.dealing = true; G.selected = {}; G.revealed = {}; G.flipping = {}
 	endBar.Visible = false; myRankBadge.Visible = false; chopBanner.Visible = false
-	bombAlertBtn.Visible = false; tableComboLbl.Visible = false; btnPeelAll.Visible = false
+	bombAlertBtn.Visible = false; tableComboLbl.Visible = false; centerChipPile.Visible = false
 	btnPass.Visible = false; btnPlay.Visible = false; btnSort.Visible = false
 	btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false; FN.caoSetButtons(false)
 	for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].xetBtn.Visible = false end
@@ -2518,7 +2529,7 @@ function FN.startCaoToMatch()
 	saveState.Bet = bet
 	G.aiTier = FN.getBetTier(bet)
 	local hl = HALLS[saveState.HallIdx] or HALLS[1]
-	tableRail.BackgroundColor3 = hl.Rail; tableFelt.BackgroundColor3 = hl.Felt
+	tableFelt.BackgroundColor3 = hl.Felt
 
 	local pc = saveState.PlayerCount or 4
 	if pc == 2 then G.activePlayers = { 1, 3 }
@@ -2554,6 +2565,7 @@ function FN.startCaoToMatch()
 	for _, p in ipairs(G.activePlayers) do isS[p] = true end
 	for p = 2, 4 do
 		seatUI[p].box.Visible = (isS[p] == true)
+		seatUI[p].miniCard.Visible = (isS[p] == true)
 		seatUI[p].cnt.Text = "3"
 		seatUI[p].act.Text = "Cược · " .. FN.fmtChips(bet)
 		seatUI[p].act.TextColor3 = THEME.TextMuted
@@ -2564,16 +2576,23 @@ function FN.startCaoToMatch()
 		if G.roundGen ~= myGen then return end
 		G.dealing = false
 		FN.renderCaoPlayerHand()
-		if G.caoAllIn[1] and not FN.allRevealed(#G.hands[1]) then
-			G.caoWaitPeelAllIn = true
-			G.turn = 1
-			centerInfoPill.Text = "TỔNG POT: " .. FN.fmtChips(G.caoPot) .. " Xu"
-			centerInfoPill.Visible = true
-			statusLbl.Text = "Bạn đã Tất Tay tiền sàn · Chạm lá úp để Nặn bài!"
-			statusLbl.TextColor3 = THEME.TextGold
-		else
+		centerInfoPill.Text = "Tổng cược: " .. FN.fmtChips(G.caoPot) .. " Xu"
+		centerInfoPill.Visible = true
+		centerChipPile.Visible = true
+		statusLbl.Text = "Đang mở bài..."
+		statusLbl.TextColor3 = THEME.TextGold
+		task.spawn(function()
+			for i = 1, #G.hands[1] do
+				task.wait(0.16)
+				if G.roundGen ~= myGen or G.gameOver then return end
+				G.revealed[i] = true
+				FN.playSFX("deal", 0.4)
+				FN.renderCaoPlayerHand(i)
+			end
+			task.wait(0.18)
+			if G.roundGen ~= myGen or G.gameOver then return end
 			FN.caoNextTurn(G.activePlayers[#G.activePlayers])
-		end
+		end)
 	end)
 end
 
@@ -2675,7 +2694,7 @@ function FN.xdSettleSingleSeat(pIdx)
 		return
 	end
 	G.xdSettled[pIdx] = true
-	seatUI[pIdx].xetBtn.Visible = false
+	seatUI[pIdx].xetBtn.Visible = false; seatUI[pIdx].miniCard.Visible = false
 	FN.xdShowSeatCards(pIdx)
 
 	local mult = FN.xdCompare(G.hands[pIdx], G.hands[1])
@@ -2701,13 +2720,12 @@ end
 
 function FN.xdUpdateButtons()
 	if G.gameOver or G.xdDoubled or G.xdResolving then
-		btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false; btnPeelAll.Visible = false
+		btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false
 		for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].xetBtn.Visible = false end
 		return
 	end
 	local ph = G.hands[1]
 	local allOpen = FN.allRevealed(#ph)
-	btnPeelAll.Visible = not allOpen
 	if not allOpen then
 		btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false
 		for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].xetBtn.Visible = false end
@@ -2756,19 +2774,10 @@ function FN.renderXiDachTable(revealAll, justFlippedIdx)
 				cv.Position = UDim2.fromOffset(xPos, 6)
 			end
 		else
-			local bk = Instance.new("ImageButton")
+			local bk = Instance.new("ImageLabel")
 			bk.Size = UDim2.fromOffset(cw, ch); bk.Position = UDim2.fromOffset(xPos, 6)
 			bk.BackgroundTransparency = 1; bk.Image = ASSET.card_back or ""; bk.ZIndex = 20 + i * 2; bk.Parent = handArea
-			addStroke(bk, THEME.TextGold, 1.8)
-			local idx = i
-			bk.MouseButton1Click:Connect(function()
-				FN.flipCardAnim(bk, idx, myGen, function(fi)
-					FN.renderXiDachTable(false, fi)
-					if FN.allRevealed(#G.hands[1]) then
-						FN.xdCheckInitialOrEnd()
-					end
-				end)
-			end)
+
 		end
 	end
 
@@ -2780,7 +2789,7 @@ function FN.renderXiDachTable(revealAll, justFlippedIdx)
 		myRankStroke.Color = (pPts > 21) and THEME.TextRed or THEME.TextGold
 		myRankBadge.Visible = true
 	else
-		myRankBadge.Text = "Chạm lá úp để Nặn bài!"
+		myRankBadge.Text = "Đang mở bài..."
 		myRankBadge.TextColor3 = THEME.TextCyan; myRankStroke.Color = THEME.TextCyan
 		myRankBadge.Visible = true
 	end
@@ -2842,7 +2851,7 @@ function FN.xdSettleAll()
 	if G.gameOver then return end
 	G.gameOver = true; G.roundGen = G.roundGen + 1
 	for i = 1, #G.hands[1] do G.revealed[i] = true end
-	for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].xetBtn.Visible = false end
+	for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].xetBtn.Visible = false; seatUI[p].miniCard.Visible = false end
 	FN.renderXiDachTable(true)
 	-- Skip seat 3 in showdownLayer when Tay Con so Dealer cards aren't drawn twice!
 	FN.showRemainingAICards((saveState.XdRole == 1) and 3 or nil)
@@ -2904,7 +2913,7 @@ end
 function FN.xdResolveAfterPlayer()
 	if G.xdResolving then return end
 	G.xdResolving = true
-	btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false; btnPeelAll.Visible = false
+	btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false
 	local gen = G.roundGen
 	if saveState.XdRole == 2 then FN.xdSettleAll(); return end
 	statusLbl.Text = "Các nhà và Nhà Cái đang rút bài..."; statusLbl.TextColor3 = THEME.TextCyan
@@ -2951,14 +2960,14 @@ function FN.startXiDachMatch()
 	G.xdDoubled = false
 	endBar.Visible = false; myRankBadge.Visible = false; chopBanner.Visible = false
 	bombAlertBtn.Visible = false; tableComboLbl.Visible = false; centerInfoPill.Visible = false
-	btnPass.Visible = false; btnPlay.Visible = false; btnSort.Visible = false; btnPeelAll.Visible = false
+	btnPass.Visible = false; btnPlay.Visible = false; btnSort.Visible = false; centerChipPile.Visible = false
 	FN.caoSetButtons(false)
 	for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].xetBtn.Visible = false end
 	for _, ch in ipairs(showdownLayer:GetChildren()) do ch:Destroy() end
 	for _, ch in ipairs(coinFxLayer:GetChildren()) do ch:Destroy() end
 
 	local hl = HALLS[saveState.HallIdx] or HALLS[1]
-	tableRail.BackgroundColor3 = hl.Rail; tableFelt.BackgroundColor3 = hl.Felt
+	tableFelt.BackgroundColor3 = hl.Felt
 
 	local deck, id = {}, 0
 	for r = 1, 13 do for s = 1, 4 do id = id + 1; deck[id] = { id = id, rank = r, suit = s } end end
@@ -2973,22 +2982,35 @@ function FN.startXiDachMatch()
 	local roleTxt = (saveState.XdRole == 2) and "Xì Dách · Làm Cái" or "Xì Dách · Tay Con"
 	gameBetLbl.Text = FN.fmtChips(G.xdCurBet) .. " Xu · " .. roleTxt
 	for _, p in ipairs({ 2, 3, 4 }) do
-		seatUI[p].box.Visible = true; seatUI[p].cnt.Text = "2"
+		seatUI[p].box.Visible = true; seatUI[p].miniCard.Visible = true; seatUI[p].cnt.Text = "2"
 		seatUI[p].act.Text = (saveState.XdRole == 1 and p == 3) and "Nhà Cái" or "Tay Con"
 		seatUI[p].act.TextColor3 = (saveState.XdRole == 1 and p == 3) and THEME.TextGold or THEME.TextCyan
 		seatUI[p].stroke.Color = Color3.fromRGB(74, 116, 110); seatUI[p].stroke.Thickness = 1.5
 	end
 
+	local myGen = G.roundGen
 	FN.playSFX("deal", 0.5)
 	FN.renderXiDachTable(false)
-	statusLbl.Text = "Chạm vào 2 lá úp để Nặn bài hoặc bấm MỞ NHANH!"; statusLbl.TextColor3 = THEME.TextGold
+	statusLbl.Text = "Đang mở bài..."; statusLbl.TextColor3 = THEME.TextGold
+	task.spawn(function()
+		for i = 1, #G.hands[1] do
+			task.wait(0.18)
+			if G.roundGen ~= myGen or G.gameOver then return end
+			G.revealed[i] = true
+			FN.playSFX("deal", 0.4)
+			FN.renderXiDachTable(false, i)
+		end
+		task.wait(0.16)
+		if G.roundGen == myGen and not G.gameOver then FN.xdCheckInitialOrEnd() end
+	end)
 end
 
 function FN.startNewMatch()
 	if saveState.GameType == 2 then FN.startCaoToMatch(); return end
 	if saveState.GameType == 3 then FN.startXiDachMatch(); return end
 	btnPass.Visible = true; btnPlay.Visible = true; btnSort.Visible = true
-	FN.caoSetButtons(false); btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false; btnPeelAll.Visible = false; centerInfoPill.Visible = false
+	FN.caoSetButtons(false); btnXdHit.Visible = false; btnXdDouble.Visible = false; btnXdStand.Visible = false; centerInfoPill.Visible = false; centerChipPile.Visible = false
+	for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].miniCard.Visible = false end
 	for _, p in ipairs({ 2, 3, 4 }) do seatUI[p].xetBtn.Visible = false end
 	G.roundGen = G.roundGen + 1
 	local myGen = G.roundGen
@@ -3003,7 +3025,7 @@ function FN.startNewMatch()
 	G.aiTier = tier
 
 	local hl = HALLS[saveState.HallIdx] or HALLS[1]
-	tableRail.BackgroundColor3 = hl.Rail; tableFelt.BackgroundColor3 = hl.Felt
+	tableFelt.BackgroundColor3 = hl.Felt
 
 	local pc = saveState.PlayerCount or 4
 	if pc == 2 then G.activePlayers = { 1, 3 }
@@ -3197,28 +3219,6 @@ btnCaoAllIn.MouseButton1Click:Connect(function()
 	myChipPill.Text = FN.fmtChips(saveState.Chips) .. " Xu"
 	FN.playSFX("chop", 0.65); FN.flashChop(((saveState.Chips == 0) and "TẤT TAY +" or "TỐ MAX +") .. FN.fmtChips(pay) .. " XU!")
 	FN.caoSetButtons(false); FN.caoNextTurn(1)
-end)
-
-btnPeelAll.MouseButton1Click:Connect(function()
-	if G.gameOver then return end
-	for i = 1, #G.hands[1] do G.revealed[i] = true end
-	FN.playSFX("deal", 0.5)
-	if saveState.GameType == 2 then
-		FN.renderCaoPlayerHand()
-		if G.caoWaitPeelAllIn then
-			G.caoWaitPeelAllIn = false
-			local gen = G.roundGen
-			task.delay(0.35, function()
-				if G.roundGen == gen and not G.gameOver then FN.caoNextTurn(G.activePlayers[#G.activePlayers]) end
-			end)
-		elseif G.turn == 1 then
-			FN.caoSetButtons(true)
-			statusLbl.Text = "Lượt của Bạn · Chọn Theo, Tố hoặc Úp bài"; statusLbl.TextColor3 = THEME.TextGreen
-		end
-	elseif saveState.GameType == 3 then
-		FN.renderXiDachTable(false)
-		FN.xdCheckInitialOrEnd()
-	end
 end)
 
 btnXdHit.MouseButton1Click:Connect(function()
