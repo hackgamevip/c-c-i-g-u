@@ -1,5 +1,5 @@
 -- ============================================================
--- GAME BAI v5.5 - SUA STEPPEDDOWN + 3 AT 21D + OLDPILE Z-ORDER + STATUS DESELECT + STREAK SAVE
+-- GAME BAI v5.7 - SIBLING ZINDEX OLDPILE + CAN BAI AI THEO AVATAR + NAN BAI ALL-IN + DONG BO POT
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -574,6 +574,7 @@ screenGui.Name = GUI_NAME
 screenGui.ResetOnSpawn = false
 screenGui.DisplayOrder = 2147483647
 screenGui.IgnoreGuiInset = true
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 pcall(function() screenGui.ScreenInsets = Enum.ScreenInsets.None end)
 screenGui.Parent = guiParent
 screenGui.Destroying:Connect(function() for _, c in ipairs(uisConns) do pcall(function() c:Disconnect() end) end end)
@@ -1355,26 +1356,26 @@ handArea.BackgroundTransparency = 1; handArea.ZIndex = 18; handArea.Parent = gam
 
 -- On-Table End-of-Round Controls (No blocking popup! Ranks show directly on each player's seat!)
 local endBar = Instance.new("Frame")
-endBar.Size = UDim2.fromOffset(336, 86); endBar.Position = UDim2.new(0.5, -168, 0.5, -36)
-endBar.BackgroundTransparency = 1; endBar.Visible = false; endBar.ZIndex = 32; endBar.Parent = tableFelt
+endBar.Size = UDim2.fromOffset(312, 80); endBar.Position = UDim2.new(0.5, -156, 1, -88)
+endBar.BackgroundTransparency = 1; endBar.Visible = false; endBar.ZIndex = 52; endBar.Parent = tableFelt
 
 local endBannerLbl = Instance.new("TextLabel")
 endBannerLbl.Size = UDim2.new(1, 0, 0, 26); endBannerLbl.Position = UDim2.fromOffset(0, 0)
-endBannerLbl.BackgroundColor3 = Color3.fromRGB(10, 24, 22); endBannerLbl.BackgroundTransparency = 0.16; endBannerLbl.BorderSizePixel = 0
-endBannerLbl.Text = ""; endBannerLbl.TextColor3 = THEME.TextGold; endBannerLbl.Font = THEME.FontBold; endBannerLbl.TextSize = 13
-endBannerLbl.ZIndex = 33; endBannerLbl.Parent = endBar
+endBannerLbl.BackgroundColor3 = Color3.fromRGB(10, 24, 22); endBannerLbl.BackgroundTransparency = 0.14; endBannerLbl.BorderSizePixel = 0
+endBannerLbl.Text = ""; endBannerLbl.TextColor3 = THEME.TextGold; endBannerLbl.Font = THEME.FontBold; endBannerLbl.TextSize = 12
+endBannerLbl.ZIndex = 53; endBannerLbl.Parent = endBar
 addCorner(endBannerLbl, 13); addStroke(endBannerLbl, THEME.TextGold, 1.5)
 
-local resLobby = makeBtn(endBar, "VỀ SẢNH",   UDim2.fromOffset(132, 38), UDim2.fromOffset(10, 38),  Color3.fromRGB(52, 74, 76), Color3.fromRGB(28, 42, 46), 19, { TextSize = 12, ZIndex = 33 })
-local resNext  = makeBtn(endBar, "CHƠI TIẾP", UDim2.fromOffset(176, 38), UDim2.fromOffset(150, 38), Color3.fromRGB(48, 206, 112), Color3.fromRGB(20, 132, 66), 19, { Icon = "play", IconSize = 14, IconPad = 20, TextSize = 13, Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 33 })
+local resLobby = makeBtn(endBar, "VỀ SẢNH",   UDim2.fromOffset(124, 38), UDim2.fromOffset(6, 34),   Color3.fromRGB(52, 74, 76), Color3.fromRGB(28, 42, 46), 19, { TextSize = 12, ZIndex = 53 })
+local resNext  = makeBtn(endBar, "CHƠI TIẾP", UDim2.fromOffset(168, 38), UDim2.fromOffset(138, 34), Color3.fromRGB(48, 206, 112), Color3.fromRGB(20, 132, 66), 19, { Icon = "play", IconSize = 14, IconPad = 20, TextSize = 13, Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 53 })
 
 -- Player's own On-Seat Rank Badge (displayed right above your Xu pill when round ends!)
 local myRankBadge = Instance.new("TextLabel")
-myRankBadge.Size = UDim2.fromOffset(196, 28); myRankBadge.Position = UDim2.new(0, 16, 1, -74)
+myRankBadge.Size = UDim2.fromOffset(196, 26); myRankBadge.Position = UDim2.new(0, 16, 1, -70)
 myRankBadge.BackgroundColor3 = Color3.fromRGB(16, 44, 34); myRankBadge.BorderSizePixel = 0
 myRankBadge.Text = ""; myRankBadge.TextColor3 = THEME.TextGold; myRankBadge.Font = THEME.FontBold; myRankBadge.TextSize = 11
-myRankBadge.Visible = false; myRankBadge.ZIndex = 33; myRankBadge.Parent = tableFelt
-addCorner(myRankBadge, 14)
+myRankBadge.Visible = false; myRankBadge.ZIndex = 52; myRankBadge.Parent = tableFelt
+addCorner(myRankBadge, 13)
 local myRankStroke = addStroke(myRankBadge, THEME.TextGold, 1.8)
 -- ============================================================
 -- RENDERING, DRAG-REORDER & DEALING ANIMATION
@@ -1428,9 +1429,9 @@ end
 function FN.showRemainingAICards(skipSeat)
 	for _, ch in ipairs(showdownLayer:GetChildren()) do ch:Destroy() end
 	local anchorPos = {
-		[2] = UDim2.new(1, -246, 0.5, 34),
-		[3] = UDim2.new(0.5, -110, 0, 68),
-		[4] = UDim2.new(0, 14, 0.5, 34),
+		[2] = UDim2.new(1, -230, 0.5, 28),
+		[3] = UDim2.new(0.5, -108, 0, 66),
+		[4] = UDim2.new(0, 14, 0.5, 28),
 	}
 	for _, pIdx in ipairs(G.activePlayers) do
 		if pIdx ~= 1 and pIdx ~= skipSeat and #G.hands[pIdx] > 0 then
@@ -1438,14 +1439,16 @@ function FN.showRemainingAICards(skipSeat)
 			local rCnt = {}
 			for _, c in ipairs(hand) do rCnt[c.rank] = (rCnt[c.rank] or 0) + 1 end
 			local row = Instance.new("Frame")
-			row.Size = UDim2.fromOffset(230, 52); row.Position = anchorPos[pIdx]
+			row.Size = UDim2.fromOffset(216, 46); row.Position = anchorPos[pIdx]
 			row.BackgroundTransparency = 1; row.ZIndex = 24; row.Parent = showdownLayer
 			local n = #hand
-			local cw, ch = 34, 48
-			local step = (n > 1) and math.min(18, math.floor((226 - cw) / (n - 1))) or 0
+			local cw, ch = 30, 44
+			local step = (n > 1) and math.min(17, math.floor((212 - cw) / (n - 1))) or 0
+			local totalW = cw + step * (n - 1)
+			local startX = (pIdx == 3) and math.floor((216 - totalW) / 2) or ((pIdx == 2) and (216 - totalW) or 0)
 			for i, c in ipairs(hand) do
 				local cv, st = FN.makeCardView(row, c, cw, ch, 24 + i * 2, false)
-				cv.Position = UDim2.fromOffset((i - 1) * step, 2)
+				cv.Position = UDim2.fromOffset(startX + (i - 1) * step, 1)
 				if saveState.GameType == 1 and (c.rank == 13 or rCnt[c.rank] == 4) then
 					st.Color = Color3.fromRGB(255, 58, 66)
 					st.Thickness = 2.4
@@ -2032,11 +2035,14 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 	end
 
 	-- Open remaining AI cards right beside their seats (100% unobstructed!)
+	btnPass.Visible = false; btnPlay.Visible = false; btnSort.Visible = false; bombAlertBtn.Visible = false
 	FN.showRemainingAICards()
 
+	local mySign = (myDelta >= 0) and "+" or ""
+	local tlSum = (rankTags[1] or "") .. " · " .. mySign .. FN.fmtChips(myDelta) .. " Xu"
 	statusLbl.Text = refilled and (title .. " (Đã hoàn 50,000 Xu!)") or title
 	statusLbl.TextColor3 = THEME.TextGold
-	endBannerLbl.Text = refilled and "Hết Xu · Đã hoàn lại 50,000 Xu!" or title
+	endBannerLbl.Text = refilled and "Hết Xu · Đã hoàn lại 50,000 Xu!" or tlSum
 	endBannerLbl.TextColor3 = (G.lastWinner == 1) and THEME.TextGold or Color3.fromRGB(252, 132, 136)
 	endBar.Visible = true
 end
@@ -2122,7 +2128,7 @@ function FN.advanceTurn(lastActor)
 	else
 		statusLbl.Text = "Lượt của " .. SEAT_NAMES[G.turn] .. "..."; statusLbl.TextColor3 = THEME.TextCyan
 		local gen, curAI = G.roundGen, G.turn
-		task.delay(0.50, function()
+		task.delay(0.72, function()
 			if G.roundGen ~= gen or G.gameOver or G.turn ~= curAI then return end
 			local ok, play = pcall(FN.pickAIPlay, curAI)
 			if ok and play then
@@ -2278,9 +2284,17 @@ function FN.renderCaoPlayerHand(justFlippedIdx)
 			bk.MouseButton1Click:Connect(function()
 				FN.flipCardAnim(bk, idx, myGen, function(fi)
 					FN.renderCaoPlayerHand(fi)
-					if FN.allRevealed(#G.hands[1]) and G.turn == 1 and not G.gameOver then
-						FN.caoSetButtons(true)
-						statusLbl.Text = "Lượt của Bạn · Chọn Theo, Tố hoặc Úp bài"; statusLbl.TextColor3 = THEME.TextGreen
+					if FN.allRevealed(#G.hands[1]) and not G.gameOver then
+						if G.caoWaitPeelAllIn then
+							G.caoWaitPeelAllIn = false
+							local gen = G.roundGen
+							task.delay(0.35, function()
+								if G.roundGen == gen and not G.gameOver then FN.caoNextTurn(G.activePlayers[#G.activePlayers]) end
+							end)
+						elseif G.turn == 1 then
+							FN.caoSetButtons(true)
+							statusLbl.Text = "Lượt của Bạn · Chọn Theo, Tố hoặc Úp bài"; statusLbl.TextColor3 = THEME.TextGreen
+						end
 					end
 				end)
 			end)
@@ -2382,10 +2396,14 @@ function FN.caoShowdown()
 	end
 
 	centerInfoPill.Visible = false
-	local title = (winner == 1) and ("BẠN THẮNG POT +" .. FN.fmtChips(pot) .. " XU!") or (SEAT_NAMES[winner] .. " THẮNG (" .. labels[winner] .. ")!")
+	local title = (winner == 1) and ("BẠN THẮNG POT " .. FN.fmtChips(pot) .. " XU!") or (SEAT_NAMES[winner] .. " THẮNG (" .. labels[winner] .. ")!")
+	local mySign = (myDelta >= 0) and "+" or ""
+	local sumBanner = (winner == 1)
+		and ("THẮNG POT " .. FN.fmtChips(pot) .. " XU (Lãi +" .. FN.fmtChips(myDelta) .. ")")
+		or (SEAT_NAMES[winner] .. " thắng · Bạn " .. mySign .. FN.fmtChips(myDelta) .. " Xu")
 	statusLbl.Text = refilled and (title .. " · Hoàn 50,000 Xu!") or title
 	statusLbl.TextColor3 = THEME.TextGold
-	endBannerLbl.Text = refilled and "Hết Xu · Đã hoàn 50,000 Xu!" or title
+	endBannerLbl.Text = refilled and "Hết Xu · Đã hoàn 50,000 Xu!" or sumBanner
 	endBannerLbl.TextColor3 = (winner == 1) and THEME.TextGold or Color3.fromRGB(252, 132, 136)
 	endBar.Visible = true
 end
@@ -2512,6 +2530,7 @@ function FN.startCaoToMatch()
 	G.caoFolded = { false, false, false, false }
 	G.caoActed  = { false, false, false, false }
 	G.caoAllIn  = { false, false, false, false }
+	G.caoWaitPeelAllIn = false
 	G.caoContrib = { 0, 0, 0, 0 }
 	G.caoCurBet = bet
 	G.caoPot = 0
@@ -2543,7 +2562,14 @@ function FN.startCaoToMatch()
 		if G.roundGen ~= myGen then return end
 		G.dealing = false
 		FN.renderCaoPlayerHand()
-		FN.caoNextTurn(G.activePlayers[#G.activePlayers])
+		if G.caoAllIn[1] and not FN.allRevealed(#G.hands[1]) then
+			G.caoWaitPeelAllIn = true
+			G.turn = 1
+			statusLbl.Text = "Bạn đã Tất Tay tiền sàn · Chạm lá úp để Nặn bài!"
+			statusLbl.TextColor3 = THEME.TextGold
+		else
+			FN.caoNextTurn(G.activePlayers[#G.activePlayers])
+		end
 	end)
 end
 
@@ -2614,9 +2640,9 @@ end
 
 function FN.xdShowSeatCards(pIdx)
 	local anchorPos = {
-		[2] = UDim2.new(1, -246, 0.5, 34),
-		[3] = UDim2.new(0.5, -110, 0, 68),
-		[4] = UDim2.new(0, 14, 0.5, 34),
+		[2] = UDim2.new(1, -230, 0.5, 28),
+		[3] = UDim2.new(0.5, -108, 0, 66),
+		[4] = UDim2.new(0, 14, 0.5, 28),
 	}
 	local old = showdownLayer:FindFirstChild("XDSeat_" .. pIdx)
 	if old then old:Destroy() end
@@ -2624,13 +2650,15 @@ function FN.xdShowSeatCards(pIdx)
 	if #hand == 0 then return end
 	local row = Instance.new("Frame")
 	row.Name = "XDSeat_" .. pIdx
-	row.Size = UDim2.fromOffset(220, 52); row.Position = anchorPos[pIdx]
+	row.Size = UDim2.fromOffset(216, 46); row.Position = anchorPos[pIdx]
 	row.BackgroundTransparency = 1; row.ZIndex = 24; row.Parent = showdownLayer
-	local cw, ch = 34, 48
-	local step = (#hand > 1) and math.min(20, math.floor((210 - cw) / (#hand - 1))) or 0
+	local cw, ch = 30, 44
+	local step = (#hand > 1) and math.min(18, math.floor((212 - cw) / (#hand - 1))) or 0
+	local totalW = cw + step * (#hand - 1)
+	local startX = (pIdx == 3) and math.floor((216 - totalW) / 2) or ((pIdx == 2) and (216 - totalW) or 0)
 	for i, c in ipairs(hand) do
 		local cv = FN.makeCardView(row, c, cw, ch, 24 + i * 2, false)
-		cv.Position = UDim2.fromOffset((i - 1) * step, 2)
+		cv.Position = UDim2.fromOffset(startX + (i - 1) * step, 1)
 	end
 end
 
@@ -2861,9 +2889,10 @@ function FN.xdSettleAll()
 	myRankStroke.Color = myRankBadge.TextColor3
 
 	local title = (totalDelta > 0) and ("BẠN THẮNG +" .. FN.fmtChips(totalDelta) .. " XU!") or ((totalDelta < 0) and ("BẠN THUA " .. FN.fmtChips(totalDelta) .. " XU!") or "HÒA TIỀN!")
+	local xdSum = ((saveState.XdRole == 2) and "Nhà Cái: " or "Tay Con: ") .. pLbl .. " · " .. sign .. FN.fmtChips(totalDelta) .. " Xu"
 	statusLbl.Text = refilled and (title .. " · Hoàn 50,000 Xu!") or title
 	statusLbl.TextColor3 = THEME.TextGold
-	endBannerLbl.Text = refilled and "Hết Xu · Đã hoàn 50,000 Xu!" or title
+	endBannerLbl.Text = refilled and "Hết Xu · Đã hoàn 50,000 Xu!" or xdSum
 	endBannerLbl.TextColor3 = (totalDelta >= 0) and THEME.TextGold or Color3.fromRGB(252, 132, 136)
 	endBar.Visible = true
 end
@@ -3170,7 +3199,13 @@ btnPeelAll.MouseButton1Click:Connect(function()
 	FN.playSFX("deal", 0.5)
 	if saveState.GameType == 2 then
 		FN.renderCaoPlayerHand()
-		if G.turn == 1 then
+		if G.caoWaitPeelAllIn then
+			G.caoWaitPeelAllIn = false
+			local gen = G.roundGen
+			task.delay(0.35, function()
+				if G.roundGen == gen and not G.gameOver then FN.caoNextTurn(G.activePlayers[#G.activePlayers]) end
+			end)
+		elseif G.turn == 1 then
 			FN.caoSetButtons(true)
 			statusLbl.Text = "Lượt của Bạn · Chọn Theo, Tố hoặc Úp bài"; statusLbl.TextColor3 = THEME.TextGreen
 		end
