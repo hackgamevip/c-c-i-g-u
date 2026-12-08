@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v6.2 - XOA THANH TRANG THAI + MAX 1 TY VND + DO HOA VIP SANG TRONG
+-- TIEN LEN MIEN NAM v6.3 - DO HOA HIEN DAI SANG TRONG VIP (GLASSMORPHISM + 3D CASINO TABLE)
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -626,7 +626,7 @@ function FN.makeCardView(parent, card, w, h, zBase, interactive)
 	addCorner(f, math.max(5, math.floor(w * 0.12)))
 	local isSpec = (saveState.GameType == 1 and card.rank == 13)
 	local st = addStroke(f, isSpec and Color3.fromRGB(224, 174, 48) or Color3.fromRGB(168, 174, 188), isSpec and 1.8 or 1.2)
-	addGrad(f, Color3.fromRGB(255, 255, 252), Color3.fromRGB(234, 232, 224), 120)
+	addGrad(f, Color3.fromRGB(255, 255, 255), Color3.fromRGB(236, 234, 226), 135)
 
 	local rLbl = Instance.new("TextLabel")
 	rLbl.Size = UDim2.fromOffset(math.floor(w * 0.56), math.floor(h * 0.26)); rLbl.Position = UDim2.fromOffset(4, 2)
@@ -654,9 +654,9 @@ backdrop.Size = UDim2.fromScale(1, 1); backdrop.BackgroundColor3 = Color3.fromRG
 
 local mainFrame = Instance.new("Frame")
 mainFrame.Size = UDim2.fromOffset(840, 460); mainFrame.Position = UDim2.fromScale(0.5, 0.5); mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-mainFrame.BackgroundColor3 = Color3.fromRGB(8, 24, 30); mainFrame.BorderSizePixel = 0; mainFrame.ClipsDescendants = true; mainFrame.ZIndex = 2; mainFrame.Parent = backdrop
-addCorner(mainFrame, 16); addStroke(mainFrame, Color3.fromRGB(218, 178, 76), 1.6, 0.35)
-addGrad(mainFrame, Color3.fromRGB(12, 42, 44), Color3.fromRGB(5, 14, 20), 135)
+mainFrame.BackgroundColor3 = Color3.fromRGB(10, 32, 38); mainFrame.BorderSizePixel = 0; mainFrame.ClipsDescendants = true; mainFrame.ZIndex = 2; mainFrame.Parent = backdrop
+addCorner(mainFrame, 18); addStroke(mainFrame, Color3.fromRGB(236, 194, 86), 1.8, 0.25)
+addGrad(mainFrame, Color3.fromRGB(18, 56, 54), Color3.fromRGB(6, 16, 24), 135)
 
 local uiScale = Instance.new("UIScale"); uiScale.Parent = mainFrame
 local function updateScale()
@@ -744,6 +744,11 @@ end))
 local lobbyFrame = Instance.new("Frame")
 lobbyFrame.Size = UDim2.fromScale(1, 1); lobbyFrame.BackgroundTransparency = 1; lobbyFrame.ZIndex = 5; lobbyFrame.Parent = mainFrame
 
+local lobbyGlow = Instance.new("Frame")
+lobbyGlow.Size = UDim2.fromOffset(720, 290); lobbyGlow.Position = UDim2.new(0.5, -360, 0, 128)
+lobbyGlow.BackgroundColor3 = Color3.fromRGB(36, 148, 108); lobbyGlow.BackgroundTransparency = 0.90; lobbyGlow.BorderSizePixel = 0; lobbyGlow.ZIndex = 5; lobbyGlow.Parent = lobbyFrame
+addCorner(lobbyGlow, 145)
+
 -- Top-Left Floating Player Profile & Gold VND Pill
 local profPill = Instance.new("Frame")
 profPill.Size = UDim2.fromOffset(226, 44); profPill.Position = UDim2.fromOffset(14, 10)
@@ -824,10 +829,25 @@ function FN.renderHallCarousel(slideDir)
 				}):Play()
 			end
 
+			local innerFrame = Instance.new("Frame")
+			innerFrame.Size = UDim2.new(1, -8, 1, -8); innerFrame.Position = UDim2.fromOffset(4, 4)
+			innerFrame.BackgroundTransparency = 1; innerFrame.ZIndex = 9; innerFrame.Parent = card
+			addCorner(innerFrame, 16); addStroke(innerFrame, Color3.fromRGB(255, 255, 255), 1.0, canAfford and 0.82 or 0.90)
+
+			local topAccent = Instance.new("Frame")
+			topAccent.Size = UDim2.fromOffset(72, 3); topAccent.Position = UDim2.new(0.5, -36, 0, 8)
+			topAccent.BackgroundColor3 = canAfford and THEME.TextGold or Color3.fromRGB(140, 148, 160); topAccent.BorderSizePixel = 0; topAccent.ZIndex = 10; topAccent.Parent = card
+			addCorner(topAccent, 2)
+
 			local shine = Instance.new("Frame")
-			shine.Size = UDim2.new(1, -16, 0, 108); shine.Position = UDim2.fromOffset(8, 8)
-			shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255); shine.BackgroundTransparency = canAfford and 0.88 or 0.94; shine.BorderSizePixel = 0; shine.ZIndex = 9; shine.Parent = card
+			shine.Size = UDim2.new(1, -16, 0, 114); shine.Position = UDim2.fromOffset(8, 10)
+			shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255); shine.BackgroundTransparency = canAfford and 0.87 or 0.94; shine.BorderSizePixel = 0; shine.ZIndex = 9; shine.Parent = card
 			addCorner(shine, 14)
+
+			local cardHalo = Instance.new("Frame")
+			cardHalo.Size = UDim2.fromOffset(124, 124); cardHalo.Position = UDim2.new(0.5, -62, 0, 56)
+			cardHalo.BackgroundColor3 = canAfford and Color3.fromRGB(255, 226, 130) or Color3.fromRGB(160, 174, 192); cardHalo.BackgroundTransparency = canAfford and 0.86 or 0.93; cardHalo.BorderSizePixel = 0; cardHalo.ZIndex = 9; cardHalo.Parent = card
+			addCorner(cardHalo, 62)
 
 			local hName = Instance.new("TextLabel")
 			hName.Size = UDim2.new(1, -16, 0, 30); hName.Position = UDim2.fromOffset(8, 18)
@@ -843,23 +863,29 @@ function FN.renderHallCarousel(slideDir)
 
 			local rngPill = Instance.new("Frame")
 			rngPill.Size = UDim2.new(1, -28, 0, 34); rngPill.Position = UDim2.new(0, 14, 1, -96)
-			rngPill.BackgroundColor3 = Color3.fromRGB(8, 18, 18); rngPill.BackgroundTransparency = 0.24; rngPill.BorderSizePixel = 0; rngPill.ZIndex = 11; rngPill.Parent = card
-			addCorner(rngPill, 10); addStroke(rngPill, canAfford and THEME.TextGold or Color3.fromRGB(110, 118, 128), 1.2, 0.35)
+			rngPill.BackgroundColor3 = Color3.fromRGB(6, 14, 18); rngPill.BackgroundTransparency = 0.18; rngPill.BorderSizePixel = 0; rngPill.ZIndex = 11; rngPill.Parent = card
+			addCorner(rngPill, 11); addStroke(rngPill, canAfford and THEME.TextGold or Color3.fromRGB(110, 118, 128), 1.3, 0.3)
 
 			local cI = Instance.new("ImageLabel"); cI.Size = UDim2.fromOffset(18, 18); cI.Position = UDim2.fromOffset(10, 8)
 			cI.BackgroundTransparency = 1; cI.Image = ASSET.coin or ""; cI.ZIndex = 12; cI.Parent = rngPill
 
 			local rL = Instance.new("TextLabel"); rL.Size = UDim2.new(1, -36, 1, 0); rL.Position = UDim2.fromOffset(32, 0)
 			rL.BackgroundTransparency = 1; rL.Text = FN.fmtChips(hl.MinBet) .. " - " .. FN.fmtChips(hl.MaxBet) .. " VND"
-			rL.TextColor3 = canAfford and THEME.TextGold or THEME.TextMuted; rL.Font = THEME.FontBold; rL.TextSize = 11; rL.TextXAlignment = Enum.TextXAlignment.Left; rL.ZIndex = 12; rL.Parent = rngPill
+			rL.TextColor3 = canAfford and THEME.TextGold or THEME.TextMuted; rL.Font = THEME.FontBold; rL.TextSize = 10; rL.TextXAlignment = Enum.TextXAlignment.Left; rL.ZIndex = 12; rL.Parent = rngPill
 
 			local cta = Instance.new("TextLabel")
 			cta.Size = UDim2.new(1, -28, 0, 40); cta.Position = UDim2.new(0, 14, 1, -50)
-			cta.BackgroundColor3 = canAfford and Color3.fromRGB(250, 206, 76) or Color3.fromRGB(48, 56, 62); cta.BorderSizePixel = 0
+			cta.BackgroundColor3 = canAfford and Color3.fromRGB(250, 206, 76) or Color3.fromRGB(44, 52, 60); cta.BorderSizePixel = 0
 			cta.Text = canAfford and "VÀO BÀN CHƠI" or ("CẦN " .. FN.fmtChips(hl.MinBet) .. " VND")
 			cta.TextColor3 = canAfford and Color3.fromRGB(26, 20, 8) or Color3.fromRGB(196, 204, 210); cta.Font = THEME.FontBold; cta.TextSize = 12; cta.ZIndex = 11; cta.Parent = card
-			addCorner(cta, 11)
-			if canAfford then addGrad(cta, Color3.fromRGB(255, 224, 108), Color3.fromRGB(224, 162, 34), 90) end
+			addCorner(cta, 12); addStroke(cta, canAfford and Color3.fromRGB(255, 240, 178) or Color3.fromRGB(92, 102, 114), 1.3, canAfford and 0.25 or 0.5)
+			if canAfford then
+				addGrad(cta, Color3.fromRGB(255, 228, 114), Color3.fromRGB(220, 156, 28), 90)
+				local ctaGloss = Instance.new("Frame")
+				ctaGloss.Size = UDim2.new(1, -8, 0.42, 0); ctaGloss.Position = UDim2.fromOffset(4, 2)
+				ctaGloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255); ctaGloss.BackgroundTransparency = 0.78; ctaGloss.BorderSizePixel = 0; ctaGloss.ZIndex = 12; ctaGloss.Parent = cta
+				addCorner(ctaGloss, 8)
+			end
 
 			local hIdx = idx
 			card.MouseButton1Click:Connect(function()
@@ -1120,24 +1146,43 @@ gameBetLbl.BackgroundTransparency = 1; gameBetLbl.Text = "1,000 VND · Cao Thủ
 -- Top-center status pill removed per user request; keep lightweight stub
 local statusLbl = { Text = "", TextColor3 = THEME.TextCyan }
 
--- Luxury Oval Mahogany & Gold-Inlaid Casino Felt Table
+-- Luxury 3D Oval Mahogany & Champagne-Gold Casino Felt Table
+local tableShadow = Instance.new("Frame")
+tableShadow.Size = UDim2.new(1, -20, 1, -144); tableShadow.Position = UDim2.fromOffset(10, 52)
+tableShadow.BackgroundColor3 = Color3.fromRGB(2, 6, 10); tableShadow.BackgroundTransparency = 0.45; tableShadow.BorderSizePixel = 0; tableShadow.ZIndex = 5; tableShadow.Parent = gameFrame
+addCorner(tableShadow, 156)
+
 local tableRail = Instance.new("Frame")
 tableRail.Size = UDim2.new(1, -24, 1, -148); tableRail.Position = UDim2.fromOffset(12, 46)
-tableRail.BackgroundColor3 = Color3.fromRGB(116, 62, 24); tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
-addCorner(tableRail, 152); addStroke(tableRail, Color3.fromRGB(218, 174, 72), 1.8, 0.35)
-addGrad(tableRail, Color3.fromRGB(152, 86, 38), Color3.fromRGB(68, 34, 14), 90)
+tableRail.BackgroundColor3 = Color3.fromRGB(122, 64, 24); tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
+addCorner(tableRail, 152); addStroke(tableRail, Color3.fromRGB(244, 204, 96), 2.0, 0.22)
+do
+	local rg = Instance.new("UIGradient")
+	rg.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(168, 96, 44)),
+		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(118, 62, 24)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(62, 30, 12)),
+	})
+	rg.Rotation = 90; rg.Parent = tableRail
+end
 
 local tableFelt = Instance.new("TextButton")
-tableFelt.Size = UDim2.new(1, -22, 1, -22); tableFelt.Position = UDim2.fromOffset(11, 11)
+tableFelt.Size = UDim2.new(1, -24, 1, -24); tableFelt.Position = UDim2.fromOffset(12, 12)
 tableFelt.BackgroundColor3 = Color3.fromRGB(20, 108, 46); tableFelt.BorderSizePixel = 0; tableFelt.Text = ""; tableFelt.AutoButtonColor = false
 tableFelt.ClipsDescendants = true; tableFelt.ZIndex = 7; tableFelt.Parent = tableRail
-addCorner(tableFelt, 141); addStroke(tableFelt, Color3.fromRGB(238, 198, 96), 2.0, 0.15)
-addGrad(tableFelt, Color3.fromRGB(255, 255, 255), Color3.fromRGB(172, 184, 178), 90)
+addCorner(tableFelt, 140); addStroke(tableFelt, Color3.fromRGB(244, 208, 108), 2.2, 0.12)
+addGrad(tableFelt, Color3.fromRGB(255, 255, 255), Color3.fromRGB(162, 176, 170), 90)
 
 local feltInnerRing = Instance.new("Frame")
 feltInnerRing.Size = UDim2.new(1, -46, 1, -38); feltInnerRing.Position = UDim2.fromOffset(23, 19)
 feltInnerRing.BackgroundTransparency = 1; feltInnerRing.ZIndex = 8; feltInnerRing.Parent = tableFelt
-addCorner(feltInnerRing, 122); addStroke(feltInnerRing, Color3.fromRGB(238, 198, 96), 1.2, 0.68)
+addCorner(feltInnerRing, 122); addStroke(feltInnerRing, Color3.fromRGB(244, 208, 108), 1.3, 0.65)
+
+local feltWatermark = Instance.new("TextLabel")
+feltWatermark.Size = UDim2.fromOffset(320, 32); feltWatermark.Position = UDim2.new(0.5, -160, 0.5, -16)
+feltWatermark.BackgroundTransparency = 1; feltWatermark.Text = "TIẾN LÊN MIỀN NAM"
+feltWatermark.TextColor3 = Color3.fromRGB(255, 232, 148); feltWatermark.TextTransparency = 0.88
+feltWatermark.Font = THEME.FontBold; feltWatermark.TextSize = 20; feltWatermark.ZIndex = 8; feltWatermark.Parent = tableFelt
 tableFelt.MouseButton1Click:Connect(function()
 	if G.gameOver or G.dealing then return end
 	local had = false
@@ -1178,9 +1223,12 @@ addCorner(chopBanner, 12); addStroke(chopBanner, THEME.TextGold, 2.2)
 local seatUI = {}
 local function makeAISeat(pIdx, pos)
 	local box = Instance.new("Frame"); box.Size = UDim2.fromOffset(156, 56); box.Position = pos
-	box.BackgroundColor3 = Color3.fromRGB(10, 22, 24); box.BackgroundTransparency = 0.14; box.BorderSizePixel = 0; box.ZIndex = 15; box.Parent = tableFelt
+	box.BackgroundColor3 = Color3.fromRGB(8, 20, 24); box.BackgroundTransparency = 0.16; box.BorderSizePixel = 0; box.ZIndex = 15; box.Parent = tableFelt
 	addCorner(box, 28)
-	local st = addStroke(box, Color3.fromRGB(74, 116, 110), 1.5)
+	local st = addStroke(box, Color3.fromRGB(96, 148, 136), 1.6)
+	local sGloss = Instance.new("Frame"); sGloss.Size = UDim2.new(1, -18, 0.42, 0); sGloss.Position = UDim2.fromOffset(9, 2)
+	sGloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255); sGloss.BackgroundTransparency = 0.92; sGloss.BorderSizePixel = 0; sGloss.ZIndex = 15; sGloss.Parent = box
+	addCorner(sGloss, 14)
 
 	local av = Instance.new("ImageLabel"); av.Size = UDim2.fromOffset(44, 44); av.Position = UDim2.fromOffset(6, 6)
 	av.BackgroundTransparency = 1; av.Image = ASSET[SEAT_AVATARS[pIdx]] or ""; av.ZIndex = 16; av.Parent = box
