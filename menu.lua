@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v6.3 - DO HOA HIEN DAI SANG TRONG VIP (GLASSMORPHISM + 3D CASINO TABLE)
+-- TIEN LEN MIEN NAM v6.4 - BAN CHOI HAI HOA SANG TRONG + XOA MYRANKBADGE TRUNG
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1126,8 +1126,13 @@ end
 -- FULL-SCREEN LUXURY OVAL CASINO TABLE (IN-GAME)
 -- ============================================================
 local gameFrame = Instance.new("Frame")
-gameFrame.Size = UDim2.fromScale(1, 1); gameFrame.BackgroundColor3 = Color3.fromRGB(10, 22, 38); gameFrame.BackgroundTransparency = 0; gameFrame.BorderSizePixel = 0; gameFrame.Visible = false; gameFrame.ZIndex = 5; gameFrame.Parent = mainFrame
-addGrad(gameFrame, Color3.fromRGB(14, 30, 52), Color3.fromRGB(7, 15, 28), 90)
+gameFrame.Size = UDim2.fromScale(1, 1); gameFrame.BackgroundColor3 = Color3.fromRGB(8, 22, 30); gameFrame.BackgroundTransparency = 0; gameFrame.BorderSizePixel = 0; gameFrame.Visible = false; gameFrame.ZIndex = 5; gameFrame.Parent = mainFrame
+addGrad(gameFrame, Color3.fromRGB(14, 40, 44), Color3.fromRGB(6, 14, 22), 135)
+
+local roomGlow = Instance.new("Frame")
+roomGlow.Size = UDim2.fromOffset(760, 280); roomGlow.Position = UDim2.new(0.5, -380, 0, 58)
+roomGlow.BackgroundColor3 = Color3.fromRGB(28, 118, 78); roomGlow.BackgroundTransparency = 0.88; roomGlow.BorderSizePixel = 0; roomGlow.ZIndex = 5; roomGlow.Parent = gameFrame
+addCorner(roomGlow, 140)
 
 -- Minimal Floating Top-Left Back Button + Bet/Tier Pill
 local backLobbyBtn = makeBtn(gameFrame, "<", UDim2.fromOffset(32, 32), UDim2.fromOffset(12, 10), Color3.fromRGB(36, 56, 56), Color3.fromRGB(18, 30, 32), 16, { TextSize = 16, Stroke = THEME.TextGold, StrokeThick = 1.2, ZIndex = 40 })
@@ -1146,43 +1151,48 @@ gameBetLbl.BackgroundTransparency = 1; gameBetLbl.Text = "1,000 VND · Cao Thủ
 -- Top-center status pill removed per user request; keep lightweight stub
 local statusLbl = { Text = "", TextColor3 = THEME.TextCyan }
 
--- Luxury 3D Oval Mahogany & Champagne-Gold Casino Felt Table
+-- Harmonious Luxury 3D Oval Walnut & Gold-Bezel Casino Table
 local tableShadow = Instance.new("Frame")
-tableShadow.Size = UDim2.new(1, -20, 1, -144); tableShadow.Position = UDim2.fromOffset(10, 52)
-tableShadow.BackgroundColor3 = Color3.fromRGB(2, 6, 10); tableShadow.BackgroundTransparency = 0.45; tableShadow.BorderSizePixel = 0; tableShadow.ZIndex = 5; tableShadow.Parent = gameFrame
-addCorner(tableShadow, 156)
+tableShadow.Size = UDim2.new(1, -18, 1, -142); tableShadow.Position = UDim2.fromOffset(9, 53)
+tableShadow.BackgroundColor3 = Color3.fromRGB(2, 6, 10); tableShadow.BackgroundTransparency = 0.42; tableShadow.BorderSizePixel = 0; tableShadow.ZIndex = 5; tableShadow.Parent = gameFrame
+addCorner(tableShadow, 148)
 
 local tableRail = Instance.new("Frame")
 tableRail.Size = UDim2.new(1, -24, 1, -148); tableRail.Position = UDim2.fromOffset(12, 46)
-tableRail.BackgroundColor3 = Color3.fromRGB(122, 64, 24); tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
-addCorner(tableRail, 152); addStroke(tableRail, Color3.fromRGB(244, 204, 96), 2.0, 0.22)
+tableRail.BackgroundColor3 = Color3.fromRGB(114, 58, 22); tableRail.BorderSizePixel = 0; tableRail.ZIndex = 6; tableRail.Parent = gameFrame
+addCorner(tableRail, 144); addStroke(tableRail, Color3.fromRGB(38, 18, 8), 2.4)
 do
 	local rg = Instance.new("UIGradient")
 	rg.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(168, 96, 44)),
-		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(118, 62, 24)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(62, 30, 12)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(158, 90, 40)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(112, 58, 22)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(58, 28, 12)),
 	})
 	rg.Rotation = 90; rg.Parent = tableRail
 end
 
 local tableFelt = Instance.new("TextButton")
-tableFelt.Size = UDim2.new(1, -24, 1, -24); tableFelt.Position = UDim2.fromOffset(12, 12)
+tableFelt.Size = UDim2.new(1, -26, 1, -26); tableFelt.Position = UDim2.fromOffset(13, 13)
 tableFelt.BackgroundColor3 = Color3.fromRGB(20, 108, 46); tableFelt.BorderSizePixel = 0; tableFelt.Text = ""; tableFelt.AutoButtonColor = false
 tableFelt.ClipsDescendants = true; tableFelt.ZIndex = 7; tableFelt.Parent = tableRail
-addCorner(tableFelt, 140); addStroke(tableFelt, Color3.fromRGB(244, 208, 108), 2.2, 0.12)
-addGrad(tableFelt, Color3.fromRGB(255, 255, 255), Color3.fromRGB(162, 176, 170), 90)
+addCorner(tableFelt, 131); addStroke(tableFelt, Color3.fromRGB(232, 192, 92), 1.8, 0.18)
+addGrad(tableFelt, Color3.fromRGB(255, 255, 255), Color3.fromRGB(168, 182, 176), 90)
+
+local feltCenterGlow = Instance.new("Frame")
+feltCenterGlow.Size = UDim2.fromOffset(420, 190); feltCenterGlow.Position = UDim2.new(0.5, -210, 0.5, -95)
+feltCenterGlow.BackgroundColor3 = Color3.fromRGB(255, 255, 255); feltCenterGlow.BackgroundTransparency = 0.90; feltCenterGlow.BorderSizePixel = 0; feltCenterGlow.ZIndex = 8; feltCenterGlow.Parent = tableFelt
+addCorner(feltCenterGlow, 95)
 
 local feltInnerRing = Instance.new("Frame")
-feltInnerRing.Size = UDim2.new(1, -46, 1, -38); feltInnerRing.Position = UDim2.fromOffset(23, 19)
+feltInnerRing.Size = UDim2.new(1, -44, 1, -36); feltInnerRing.Position = UDim2.fromOffset(22, 18)
 feltInnerRing.BackgroundTransparency = 1; feltInnerRing.ZIndex = 8; feltInnerRing.Parent = tableFelt
-addCorner(feltInnerRing, 122); addStroke(feltInnerRing, Color3.fromRGB(244, 208, 108), 1.3, 0.65)
+addCorner(feltInnerRing, 114); addStroke(feltInnerRing, Color3.fromRGB(232, 192, 92), 1.1, 0.72)
 
 local feltWatermark = Instance.new("TextLabel")
 feltWatermark.Size = UDim2.fromOffset(320, 32); feltWatermark.Position = UDim2.new(0.5, -160, 0.5, -16)
 feltWatermark.BackgroundTransparency = 1; feltWatermark.Text = "TIẾN LÊN MIỀN NAM"
-feltWatermark.TextColor3 = Color3.fromRGB(255, 232, 148); feltWatermark.TextTransparency = 0.88
-feltWatermark.Font = THEME.FontBold; feltWatermark.TextSize = 20; feltWatermark.ZIndex = 8; feltWatermark.Parent = tableFelt
+feltWatermark.TextColor3 = Color3.fromRGB(255, 232, 148); feltWatermark.TextTransparency = 0.89
+feltWatermark.Font = THEME.FontBold; feltWatermark.TextSize = 19; feltWatermark.ZIndex = 8; feltWatermark.Parent = tableFelt
 tableFelt.MouseButton1Click:Connect(function()
 	if G.gameOver or G.dealing then return end
 	local had = false
@@ -1293,14 +1303,9 @@ addCorner(endBannerLbl, 13); addStroke(endBannerLbl, THEME.TextGold, 1.5)
 local resLobby = makeBtn(endBar, "VỀ SẢNH",   UDim2.fromOffset(124, 38), UDim2.fromOffset(6, 34),   Color3.fromRGB(52, 74, 76), Color3.fromRGB(28, 42, 46), 19, { TextSize = 12, ZIndex = 53 })
 local resNext  = makeBtn(endBar, "CHƠI TIẾP", UDim2.fromOffset(168, 38), UDim2.fromOffset(138, 34), Color3.fromRGB(48, 206, 112), Color3.fromRGB(20, 132, 66), 19, { Icon = "play", IconSize = 14, IconPad = 20, TextSize = 13, Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 53 })
 
--- Player's own On-Seat Rank Badge (displayed right above your VND pill when round ends!)
-local myRankBadge = Instance.new("TextLabel")
-myRankBadge.Size = UDim2.fromOffset(196, 26); myRankBadge.Position = UDim2.new(0, 16, 1, -70)
-myRankBadge.BackgroundColor3 = Color3.fromRGB(16, 44, 34); myRankBadge.BorderSizePixel = 0
-myRankBadge.Text = ""; myRankBadge.TextColor3 = THEME.TextGold; myRankBadge.Font = THEME.FontBold; myRankBadge.TextSize = 11
-myRankBadge.Visible = false; myRankBadge.ZIndex = 52; myRankBadge.Parent = tableFelt
-addCorner(myRankBadge, 13)
-local myRankStroke = addStroke(myRankBadge, THEME.TextGold, 1.8)
+-- Redundant bottom-left rank badge removed per user request; keep lightweight stub
+local myRankBadge = { Text = "", TextColor3 = THEME.TextGold, Visible = false }
+local myRankStroke = { Color = THEME.TextGold }
 -- ============================================================
 -- RENDERING, DRAG-REORDER & DEALING ANIMATION
 -- ============================================================
