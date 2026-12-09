@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v6.4 - BAN CHOI HAI HOA SANG TRONG + XOA MYRANKBADGE TRUNG
+-- TIEN LEN MIEN NAM v6.6 - GOI Y BAI + DEM NGUOC LUOT + VON CUU TRO SANH
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -168,14 +168,6 @@ function FN.getBetTier(bet)
 	end
 end
 
-function FN.getRankTitle(chips)
-	if chips >= 1000000 then return "Vua Tiến Lên", Color3.fromRGB(255, 214, 72)
-	elseif chips >= 300000 then return "Thần Bài", Color3.fromRGB(252, 114, 122)
-	elseif chips >= 100000 then return "Đại Gia", Color3.fromRGB(204, 152, 252)
-	elseif chips >= 30000 then return "Cao Thủ", THEME.TextCyan
-	else return "Tân Thủ", THEME.TextGreen end
-end
-
 function FN.playSFX(name, vol)
 	if not saveState.SoundOn then return end
 	local uri = ASSET["sfx_" .. name]
@@ -215,7 +207,6 @@ function FN.loadData()
 			end
 		end
 	end)
-	if saveState.Chips < 50000 then saveState.Chips = START_CHIPS end
 end
 FN.loadData()
 
@@ -235,6 +226,8 @@ local G = {
 	gameOver = false,
 	dealing = false,
 	roundGen = 0,
+	turnGen = 0,
+	hintIdx = 0,
 	chopBonus = { 0, 0, 0, 0 },
 	playedTwos = 0,
 	aiTier = 2,
@@ -719,8 +712,16 @@ local confirmCancel = makeBtn(confirmBox, "HUỶ", UDim2.fromOffset(136, 36), UD
 local confirmOk, confirmOkLbl = makeBtn(confirmBox, "ĐỒNG Ý", UDim2.fromOffset(136, 36), UDim2.new(1, -160, 1, -48), Color3.fromRGB(214, 58, 66), Color3.fromRGB(138, 28, 36), 10, { TextSize = 12, ZIndex = 82 })
 local confirmCb = nil
 
-function FN.showConfirm(title, msg, okText, cb)
-	confirmTtl.Text = title; confirmMsg.Text = msg; confirmOkLbl.Text = okText or "ĐỒNG Ý"; confirmCb = cb; confirmOv.Visible = true
+function FN.showConfirm(title, msg, okText, cb, singleBtn)
+	confirmTtl.Text = title; confirmMsg.Text = msg; confirmOkLbl.Text = okText or "ĐỒNG Ý"; confirmCb = cb
+	if singleBtn then
+		confirmCancel.Visible = false
+		confirmOk.Size = UDim2.fromOffset(180, 36); confirmOk.Position = UDim2.new(0.5, -90, 1, -48)
+	else
+		confirmCancel.Visible = true
+		confirmOk.Size = UDim2.fromOffset(136, 36); confirmOk.Position = UDim2.new(1, -160, 1, -48)
+	end
+	confirmOv.Visible = true
 end
 confirmCancel.MouseButton1Click:Connect(function() confirmOv.Visible = false; confirmCb = nil end)
 confirmOv.MouseButton1Click:Connect(function() confirmOv.Visible = false; confirmCb = nil end)
@@ -772,6 +773,22 @@ local lobChipsLbl = Instance.new("TextLabel")
 lobChipsLbl.Size = UDim2.new(1, -72, 0, 18); lobChipsLbl.Position = UDim2.fromOffset(66, 22)
 lobChipsLbl.BackgroundTransparency = 1; lobChipsLbl.Text = "50,000 VND"
 lobChipsLbl.TextColor3 = THEME.TextGold; lobChipsLbl.Font = THEME.FontBold; lobChipsLbl.TextSize = 12; lobChipsLbl.TextXAlignment = Enum.TextXAlignment.Left; lobChipsLbl.ZIndex = 11; lobChipsLbl.Parent = profPill
+
+local reliefBtn = makeBtn(lobbyFrame, "NHẬN +500K", UDim2.fromOffset(140, 34), UDim2.fromOffset(248, 15), Color3.fromRGB(46, 204, 110), Color3.fromRGB(20, 130, 64), 17, { TextSize = 11, Stroke = THEME.TextGold, StrokeThick = 1.4, ZIndex = 12 })
+reliefBtn.Visible = false
+reliefBtn.MouseButton1Click:Connect(function()
+	if saveState.Chips >= HALLS[1].MinBet then return end
+	saveState.Chips = saveState.Chips + START_CHIPS
+	FN.playSFX("win", 0.5)
+	FN.saveData()
+	FN.refreshLobbyUI()
+	pageIndLbl.Text = "Đã nhận vốn cứu trợ +" .. FN.fmtChips(START_CHIPS) .. " VND!"
+	pageIndLbl.TextColor3 = THEME.TextGreen
+	task.delay(2.0, function()
+		pageIndLbl.TextColor3 = THEME.TextMuted
+		pageIndLbl.Text = "Bàn " .. carouselPage .. " - " .. math.min(#HALLS, carouselPage + 2) .. " / " .. #HALLS
+	end)
+end)
 
 
 
@@ -1116,7 +1133,7 @@ betGoBtn.MouseButton1Click:Connect(function()
 end)
 
 function FN.refreshLobbyUI()
-	if saveState.Chips <= 0 then saveState.Chips = START_CHIPS; FN.saveData() end
+	reliefBtn.Visible = (saveState.Chips < HALLS[1].MinBet)
 	lobChipsLbl.Text = FN.fmtChips(saveState.Chips) .. " VND"
 	sfxLbl.Text = saveState.SoundOn and "LOA" or "TẮT"
 	sfxBtn.BackgroundColor3 = saveState.SoundOn and Color3.fromRGB(36, 114, 86) or Color3.fromRGB(96, 44, 52)
@@ -1278,7 +1295,29 @@ myChipPill.BackgroundTransparency = 1; myChipPill.Text = "50,000 VND"; myChipPil
 
 local btnPass, btnPassLbl, btnPassStroke = makeBtn(tableFelt, "BỎ LƯỢT",  UDim2.fromOffset(132, 34), UDim2.new(0.5, -142, 1, -40), Color3.fromRGB(184, 50, 62), Color3.fromRGB(114, 24, 34), 17, { Icon = "pass", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
 local btnPlay, btnPlayLbl = makeBtn(tableFelt, "ĐÁNH BÀI", UDim2.fromOffset(138, 34), UDim2.new(0.5, 6, 1, -40),    Color3.fromRGB(46, 204, 110), Color3.fromRGB(20, 130, 64), 17, { Icon = "play", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
+local btnHint, btnHintLbl = makeBtn(tableFelt, "GỢI Ý",    UDim2.fromOffset(96, 30),  UDim2.new(1, -230, 1, -38),   Color3.fromRGB(232, 152, 34), Color3.fromRGB(168, 92, 14), 15, { TextSize = 10, ZIndex = 20 })
 local btnSort             = makeBtn(tableFelt, "XẾP BÀI",  UDim2.fromOffset(106, 30), UDim2.new(1, -124, 1, -38),   Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 148), 15, { TextSize = 10, ZIndex = 20 })
+
+local turnTimerPill = Instance.new("Frame")
+turnTimerPill.Size = UDim2.fromOffset(92, 22); turnTimerPill.Position = UDim2.new(0.5, -46, 1, -68)
+turnTimerPill.BackgroundColor3 = Color3.fromRGB(8, 20, 22); turnTimerPill.BackgroundTransparency = 0.14; turnTimerPill.BorderSizePixel = 0; turnTimerPill.Visible = false; turnTimerPill.ZIndex = 20; turnTimerPill.Parent = tableFelt
+addCorner(turnTimerPill, 11)
+local turnTimerStroke = addStroke(turnTimerPill, THEME.TextGold, 1.3, 0.2)
+
+local turnTimerTrack = Instance.new("Frame")
+turnTimerTrack.Size = UDim2.new(1, -40, 0, 6); turnTimerTrack.Position = UDim2.fromOffset(8, 8)
+turnTimerTrack.BackgroundColor3 = Color3.fromRGB(22, 38, 42); turnTimerTrack.BorderSizePixel = 0; turnTimerTrack.ZIndex = 21; turnTimerTrack.Parent = turnTimerPill
+addCorner(turnTimerTrack, 3)
+
+local turnTimerFill = Instance.new("Frame")
+turnTimerFill.Size = UDim2.fromScale(1, 1)
+turnTimerFill.BackgroundColor3 = THEME.TextGreen; turnTimerFill.BorderSizePixel = 0; turnTimerFill.ZIndex = 22; turnTimerFill.Parent = turnTimerTrack
+addCorner(turnTimerFill, 3)
+
+local turnTimerLbl = Instance.new("TextLabel")
+turnTimerLbl.Size = UDim2.fromOffset(28, 22); turnTimerLbl.Position = UDim2.new(1, -30, 0, 0)
+turnTimerLbl.BackgroundTransparency = 1; turnTimerLbl.Text = "18s"
+turnTimerLbl.TextColor3 = THEME.TextGold; turnTimerLbl.Font = THEME.FontBold; turnTimerLbl.TextSize = 10; turnTimerLbl.ZIndex = 22; turnTimerLbl.Parent = turnTimerPill
 
 local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(152, 26), UDim2.new(0, 16, 1, -72), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 13, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
 bombAlertBtn.Visible = false
@@ -1444,6 +1483,71 @@ function FN.updateBombAlert()
 	end
 end
 
+function FN.getHintPlays()
+	local must3S = G.isFirstTurnOfFirstGame and (G.lastPlay == nil) and FN.handHasStartCard(G.hands[1])
+	local valid = FN.findValidPlays(G.hands[1], G.lastPlay, must3S)
+	if G.mustPlay4Pair then
+		local only4 = {}
+		for _, p in ipairs(valid) do if p.kind == "SEQ4" then only4[#only4 + 1] = p end end
+		valid = only4
+	end
+	table.sort(valid, function(a, b)
+		local ca, cb = a.isChop and 1 or 0, b.isChop and 1 or 0
+		if ca ~= cb then return ca < cb end
+		if #a.cards ~= #b.cards then return #a.cards < #b.cards end
+		return a.highKey < b.highKey
+	end)
+	return valid
+end
+
+function FN.stopTurnTimer()
+	G.turnGen = (G.turnGen or 0) + 1
+	turnTimerPill.Visible = false
+end
+
+function FN.startPlayerTurnTimer()
+	G.turnGen = (G.turnGen or 0) + 1
+	local myTGen = G.turnGen
+	local myRGen = G.roundGen
+	local DURATION = 18
+	turnTimerPill.Visible = true
+	task.spawn(function()
+		for sec = DURATION, 0, -1 do
+			if not screenGui or not screenGui.Parent or G.turnGen ~= myTGen or G.roundGen ~= myRGen or G.gameOver or G.dealing or G.turn ~= 1 then
+				return
+			end
+			turnTimerLbl.Text = sec .. "s"
+			turnTimerFill.Size = UDim2.new(math.max(0.02, sec / DURATION), 0, 1, 0)
+			if sec <= 5 then
+				turnTimerLbl.TextColor3 = THEME.TextRed
+				turnTimerFill.BackgroundColor3 = THEME.TextRed
+				turnTimerStroke.Color = THEME.TextRed
+			else
+				turnTimerLbl.TextColor3 = THEME.TextGold
+				turnTimerFill.BackgroundColor3 = THEME.TextGreen
+				turnTimerStroke.Color = THEME.TextGold
+			end
+			if sec == 0 then break end
+			task.wait(1)
+		end
+		if not screenGui or not screenGui.Parent or G.turnGen ~= myTGen or G.roundGen ~= myRGen or G.gameOver or G.dealing or G.turn ~= 1 then
+			return
+		end
+		turnTimerPill.Visible = false
+		if G.lastPlay ~= nil then
+			FN.executePass(1)
+		else
+			local hints = FN.getHintPlays()
+			if #hints > 0 then
+				FN.executePlay(1, hints[1])
+			elseif #G.hands[1] > 0 then
+				local fb = FN.classifyHand({ G.hands[1][1] })
+				if fb then FN.executePlay(1, fb) end
+			end
+		end
+	end)
+end
+
 function FN.updateActionButtons()
 	local isMyTurn = (not G.gameOver) and (not G.dealing) and (G.turn == 1) and (not FN.isFinished(1))
 	local sel = FN.getSelectedCards()
@@ -1452,10 +1556,14 @@ function FN.updateActionButtons()
 	local canPlay = isMyTurn and (cl ~= nil) and (not must3S or FN.handHasStartCard(sel)) and (not G.mustPlay4Pair or cl.kind == "SEQ4") and FN.canBeat(cl, G.lastPlay)
 	local canPass = isMyTurn and (G.lastPlay ~= nil)
 
+	local hintList = isMyTurn and FN.getHintPlays() or {}
+	local canHint = (#hintList > 0)
 	btnPlay.BackgroundTransparency = canPlay and 0 or 0.55
 	btnPlayLbl.TextTransparency = canPlay and 0 or 0.45
 	btnPass.BackgroundTransparency = canPass and 0 or 0.55
 	btnPassLbl.TextTransparency = canPass and 0 or 0.45
+	btnHint.BackgroundTransparency = canHint and 0 or 0.55
+	btnHintLbl.TextTransparency = canHint and 0 or 0.45
 	FN.updateBombAlert()
 
 	local noBeat = false
@@ -1929,12 +2037,8 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 		end
 	end
 
+	FN.stopTurnTimer()
 	saveState.Chips = math.max(0, saveState.Chips + myDelta)
-	local refilled = false
-	if saveState.Chips <= 0 then
-		saveState.Chips = START_CHIPS
-		refilled = true
-	end
 
 	if G.lastWinner == 1 then
 		saveState.Streak = (saveState.Streak or 0) + 1
@@ -1969,14 +2073,14 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 	end
 
 	-- Open remaining AI cards right beside their seats (100% unobstructed!)
-	btnPass.Visible = false; btnPlay.Visible = false; btnSort.Visible = false; bombAlertBtn.Visible = false
+	btnPass.Visible = false; btnPlay.Visible = false; btnHint.Visible = false; btnSort.Visible = false; bombAlertBtn.Visible = false
 	FN.showRemainingAICards()
 
 	local mySign = (myDelta >= 0) and "+" or ""
 	local tlSum = (rankTags[1] or "") .. " · " .. mySign .. FN.fmtChips(myDelta) .. " VND"
-	statusLbl.Text = refilled and (title .. " (Đã hoàn 500,000 VND!)") or title
+	statusLbl.Text = title
 	statusLbl.TextColor3 = THEME.TextGold
-	endBannerLbl.Text = refilled and "Hết VND · Đã hoàn lại 500,000 VND!" or tlSum
+	endBannerLbl.Text = tlSum
 	endBannerLbl.TextColor3 = (G.lastWinner == 1) and THEME.TextGold or Color3.fromRGB(252, 132, 136)
 	endBar.Visible = true
 end
@@ -2049,9 +2153,11 @@ function FN.advanceTurn(lastActor)
 	end
 
 	G.turn = nextTurn
+	G.hintIdx = 0
 	FN.renderSeats(); FN.updateActionButtons()
 
 	if G.turn == 1 then
+		FN.startPlayerTurnTimer()
 		if G.lastPlay == nil then
 			statusLbl.Text = "Lượt của Bạn — Đi tự do!"; statusLbl.TextColor3 = THEME.TextGreen
 		elseif G.mustPlay4Pair then
@@ -2083,6 +2189,7 @@ function FN.advanceTurn(lastActor)
 	end
 end
 function FN.executePlay(pIdx, play)
+	if pIdx == 1 then FN.stopTurnTimer() end
 	local prevPlay = G.lastPlay
 	local _, isChop = FN.canBeat(play, prevPlay)
 	play.owner = pIdx; G.isFirstTurnOfFirstGame = false; G.mustPlay4Pair = false; G.declined4Pair = { false, false, false, false }
@@ -2126,6 +2233,7 @@ function FN.executePlay(pIdx, play)
 end
 
 function FN.executePass(pIdx)
+	if pIdx == 1 then FN.stopTurnTimer() end
 	G.passed[pIdx] = true
 	if G.mustPlay4Pair then G.declined4Pair[pIdx] = true; G.mustPlay4Pair = false end
 	if pIdx == 1 then G.selected = {}; FN.renderPlayerHand()
@@ -2135,7 +2243,8 @@ end
 
 
 function FN.startNewMatch()
-	btnPass.Visible = true; btnPlay.Visible = true; btnSort.Visible = true
+	FN.stopTurnTimer()
+	btnPass.Visible = true; btnPlay.Visible = true; btnHint.Visible = true; btnSort.Visible = true
 	G.roundGen = G.roundGen + 1
 	local myGen = G.roundGen
 	G.gameOver = false; G.selected = {}; G.lastPlay = nil; G.passed = { false, false, false, false }
@@ -2144,7 +2253,6 @@ function FN.startNewMatch()
 	for _, ch in ipairs(showdownLayer:GetChildren()) do ch:Destroy() end
 	for _, ch in ipairs(coinFxLayer:GetChildren()) do ch:Destroy() end
 
-	if saveState.Chips <= 0 then saveState.Chips = START_CHIPS; FN.saveData() end
 	local tier = FN.getBetTier(saveState.Bet)
 	G.aiTier = tier
 
@@ -2200,9 +2308,11 @@ function FN.startNewMatch()
 		end
 
 		G.turn = firstP
+		G.hintIdx = 0
 		FN.renderSeats(); FN.updateActionButtons()
 
 		if G.turn == 1 then
+			FN.startPlayerTurnTimer()
 			statusLbl.Text = G.isFirstTurnOfFirstGame and ("Bạn có " .. G.startCardLabel .. " — Đánh mở màn!") or "Bạn về Nhất ván trước — Đi tự do!"
 			statusLbl.TextColor3 = THEME.TextGold
 		else
@@ -2234,6 +2344,17 @@ bombAlertBtn.MouseButton1Click:Connect(function()
 	FN.updateHandSelectionVisual()
 end)
 
+btnHint.MouseButton1Click:Connect(function()
+	if G.gameOver or G.dealing or G.turn ~= 1 then return end
+	local hints = FN.getHintPlays()
+	if #hints == 0 then return end
+	G.hintIdx = (G.hintIdx % #hints) + 1
+	local chosen = hints[G.hintIdx]
+	G.selected = {}
+	for _, c in ipairs(chosen.cards) do G.selected[c.id] = true end
+	FN.updateHandSelectionVisual()
+end)
+
 btnSort.MouseButton1Click:Connect(function()
 	if G.gameOver or G.dealing then return end
 	G.sortMode = (G.sortMode == 1) and 2 or 1
@@ -2261,7 +2382,7 @@ btnPlay.MouseButton1Click:Connect(function()
 end)
 
 local function goLobby()
-	G.roundGen = G.roundGen + 1; G.gameOver = true; G.dealing = false
+	G.roundGen = G.roundGen + 1; G.gameOver = true; G.dealing = false; FN.stopTurnTimer()
 	endBar.Visible = false; myRankBadge.Visible = false; gameFrame.Visible = false; lobbyFrame.Visible = true
 	FN.refreshLobbyUI()
 end
@@ -2271,20 +2392,16 @@ backLobbyBtn.MouseButton1Click:Connect(function()
 end)
 resLobby.MouseButton1Click:Connect(goLobby)
 resNext.MouseButton1Click:Connect(function()
-	if saveState.Chips < 50000 then saveState.Chips = START_CHIPS end
 	local hl = HALLS[saveState.HallIdx] or HALLS[1]
-	-- If chips dropped below current table MinBet, auto step down to the highest affordable table!
-	local steppedDown = nil
 	if saveState.Chips < hl.MinBet then
-		local bestIdx = 1
-		for i = #HALLS, 1, -1 do
-			if saveState.Chips >= HALLS[i].MinBet then bestIdx = i; break end
-		end
-		saveState.HallIdx = bestIdx
-		hl = HALLS[bestIdx]
-		saveState.Bet = hl.MinBet
-		steppedDown = hl.Name
-		FN.saveData()
+		FN.showConfirm(
+			"KHÔNG ĐỦ TIỀN CƯỢC",
+			"Bạn cần tối thiểu " .. FN.fmtChips(hl.MinBet) .. " VND để chơi tiếp tại " .. hl.Name .. " (hiện có " .. FN.fmtChips(saveState.Chips) .. " VND).",
+			"VỀ SẢNH",
+			goLobby,
+			true
+		)
+		return
 	end
 	local maxBet = FN.getEffectiveMaxBet(hl)
 	if saveState.Bet > maxBet then
@@ -2292,7 +2409,6 @@ resNext.MouseButton1Click:Connect(function()
 		FN.saveData()
 	end
 	FN.startNewMatch()
-	if steppedDown then FN.flashChop("Chuyển về " .. steppedDown .. " cho đủ VND!") end
 end)
 
 sfxBtn.MouseButton1Click:Connect(function()
