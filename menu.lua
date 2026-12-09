@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v6.6 - GOI Y BAI + DEM NGUOC LUOT + VON CUU TRO SANH
+-- TIEN LEN MIEN NAM v6.6.1 - FIX LOI TOPKEY TRONG GOI Y BAI
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1495,7 +1495,7 @@ function FN.getHintPlays()
 		local ca, cb = a.isChop and 1 or 0, b.isChop and 1 or 0
 		if ca ~= cb then return ca < cb end
 		if #a.cards ~= #b.cards then return #a.cards < #b.cards end
-		return a.highKey < b.highKey
+		return (a.topKey or 0) < (b.topKey or 0)
 	end)
 	return valid
 end
