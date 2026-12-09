@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v6.7 - BO DEM GIO + TRU TIEN KHI THOAT GIUA VAN
+-- TIEN LEN MIEN NAM v6.8 - XOA NHAN BO BAI + XOA GOI Y + GHE RONG + CHONG BAI CU 3 LUOT
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -227,7 +227,6 @@ local G = {
 	dealing = false,
 	roundGen = 0,
 	inMatch = false,
-	hintIdx = 0,
 	chopBonus = { 0, 0, 0, 0 },
 	playedTwos = 0,
 	aiTier = 2,
@@ -1228,7 +1227,7 @@ tableFelt.MouseButton1Click:Connect(function()
 end)
 
 local centerCardsLayer = Instance.new("Frame")
-centerCardsLayer.Size = UDim2.fromOffset(420, 102); centerCardsLayer.Position = UDim2.new(0.5, -210, 0.5, -46)
+centerCardsLayer.Size = UDim2.fromOffset(440, 128); centerCardsLayer.Position = UDim2.new(0.5, -220, 0.5, -58)
 centerCardsLayer.BackgroundTransparency = 1; centerCardsLayer.ZIndex = 12; centerCardsLayer.Parent = tableFelt
 
 local dealLayer = Instance.new("Frame")
@@ -1242,12 +1241,8 @@ coinFxLayer.Size = UDim2.fromScale(1, 1); coinFxLayer.BackgroundTransparency = 1
 
 
 
-local tableComboLbl = Instance.new("TextLabel")
-tableComboLbl.Size = UDim2.fromOffset(226, 24); tableComboLbl.Position = UDim2.new(0.5, -113, 0.5, 48)
-tableComboLbl.BackgroundColor3 = Color3.fromRGB(8, 18, 20); tableComboLbl.BackgroundTransparency = 0.16; tableComboLbl.BorderSizePixel = 0
-tableComboLbl.Text = ""; tableComboLbl.TextColor3 = THEME.TextGold; tableComboLbl.Font = THEME.FontHead; tableComboLbl.TextSize = 11
-tableComboLbl.Visible = false; tableComboLbl.ZIndex = 14; tableComboLbl.Parent = tableFelt
-addCorner(tableComboLbl, 12); addStroke(tableComboLbl, THEME.TextGold, 1.2, 0.35)
+-- Center combo pill removed per user request; keep lightweight stub
+local tableComboLbl = { Text = "", Visible = false }
 
 local chopBanner = Instance.new("TextLabel")
 chopBanner.Size = UDim2.fromOffset(310, 38); chopBanner.Position = UDim2.new(0.5, -155, 0.5, -74)
@@ -1260,7 +1255,7 @@ addCorner(chopBanner, 12); addStroke(chopBanner, THEME.TextGold, 2.2)
 local seatUI = {}
 local function makeAISeat(pIdx, pos)
 	local box = Instance.new("Frame"); box.Size = UDim2.fromOffset(156, 56); box.Position = pos
-	box.BackgroundColor3 = Color3.fromRGB(8, 20, 24); box.BackgroundTransparency = 0.16; box.BorderSizePixel = 0; box.ZIndex = 15; box.Parent = tableFelt
+	box.BackgroundColor3 = Color3.fromRGB(8, 20, 24); box.BackgroundTransparency = 0.16; box.BorderSizePixel = 0; box.ZIndex = 15; box.Parent = tableRail
 	addCorner(box, 28)
 	local st = addStroke(box, Color3.fromRGB(96, 148, 136), 1.6)
 	local sGloss = Instance.new("Frame"); sGloss.Size = UDim2.new(1, -18, 0.42, 0); sGloss.Position = UDim2.fromOffset(9, 2)
@@ -1287,9 +1282,9 @@ local function makeAISeat(pIdx, pos)
 	seatUI[pIdx] = { box = box, stroke = st, cnt = cntLbl, act = actLbl }
 end
 
-makeAISeat(2, UDim2.new(1, -180, 0.5, -28))
-makeAISeat(3, UDim2.new(0.5, -78, 0, 8))
-makeAISeat(4, UDim2.new(0, 24, 0.5, -28))
+makeAISeat(2, UDim2.new(1, -160, 0.5, -28))
+makeAISeat(3, UDim2.new(0.5, -78, 0, -4))
+makeAISeat(4, UDim2.new(0, 4, 0.5, -28))
 
 -- Player Floating Seat Pill (bottom-left on felt) + Bomb Alert + On-Table Buttons
 local mySeatPill = Instance.new("Frame")
@@ -1305,7 +1300,6 @@ myChipPill.BackgroundTransparency = 1; myChipPill.Text = "50,000 VND"; myChipPil
 
 local btnPass, btnPassLbl, btnPassStroke = makeBtn(tableFelt, "BỎ LƯỢT",  UDim2.fromOffset(132, 34), UDim2.new(0.5, -142, 1, -40), Color3.fromRGB(184, 50, 62), Color3.fromRGB(114, 24, 34), 17, { Icon = "pass", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
 local btnPlay, btnPlayLbl = makeBtn(tableFelt, "ĐÁNH BÀI", UDim2.fromOffset(138, 34), UDim2.new(0.5, 6, 1, -40),    Color3.fromRGB(46, 204, 110), Color3.fromRGB(20, 130, 64), 17, { Icon = "play", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
-local btnHint, btnHintLbl = makeBtn(tableFelt, "GỢI Ý",    UDim2.fromOffset(96, 30),  UDim2.new(1, -230, 1, -38),   Color3.fromRGB(232, 152, 34), Color3.fromRGB(168, 92, 14), 15, { TextSize = 10, ZIndex = 20 })
 local btnSort             = makeBtn(tableFelt, "XẾP BÀI",  UDim2.fromOffset(106, 30), UDim2.new(1, -124, 1, -38),   Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 148), 15, { TextSize = 10, ZIndex = 20 })
 
 local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(152, 26), UDim2.new(0, 16, 1, -72), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 13, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
@@ -1386,9 +1380,9 @@ end
 function FN.showRemainingAICards(skipSeat)
 	for _, ch in ipairs(showdownLayer:GetChildren()) do ch:Destroy() end
 	local anchorPos = {
-		[2] = UDim2.new(1, -230, 0.5, 28),
-		[3] = UDim2.new(0.5, -108, 0, 66),
-		[4] = UDim2.new(0, 14, 0.5, 28),
+		[2] = UDim2.new(1, -218, 0.5, 28),
+		[3] = UDim2.new(0.5, -108, 0, 50),
+		[4] = UDim2.new(0, 2, 0.5, 28),
 	}
 	for _, pIdx in ipairs(G.activePlayers) do
 		if pIdx ~= 1 and pIdx ~= skipSeat and #G.hands[pIdx] > 0 then
@@ -1472,23 +1466,6 @@ function FN.updateBombAlert()
 	end
 end
 
-function FN.getHintPlays()
-	local must3S = G.isFirstTurnOfFirstGame and (G.lastPlay == nil) and FN.handHasStartCard(G.hands[1])
-	local valid = FN.findValidPlays(G.hands[1], G.lastPlay, must3S)
-	if G.mustPlay4Pair then
-		local only4 = {}
-		for _, p in ipairs(valid) do if p.kind == "SEQ4" then only4[#only4 + 1] = p end end
-		valid = only4
-	end
-	table.sort(valid, function(a, b)
-		local ca, cb = a.isChop and 1 or 0, b.isChop and 1 or 0
-		if ca ~= cb then return ca < cb end
-		if #a.cards ~= #b.cards then return #a.cards < #b.cards end
-		return (a.topKey or 0) < (b.topKey or 0)
-	end)
-	return valid
-end
-
 function FN.updateActionButtons()
 	local isMyTurn = (not G.gameOver) and (not G.dealing) and (G.turn == 1) and (not FN.isFinished(1))
 	local sel = FN.getSelectedCards()
@@ -1497,14 +1474,10 @@ function FN.updateActionButtons()
 	local canPlay = isMyTurn and (cl ~= nil) and (not must3S or FN.handHasStartCard(sel)) and (not G.mustPlay4Pair or cl.kind == "SEQ4") and FN.canBeat(cl, G.lastPlay)
 	local canPass = isMyTurn and (G.lastPlay ~= nil)
 
-	local hintList = isMyTurn and FN.getHintPlays() or {}
-	local canHint = (#hintList > 0)
 	btnPlay.BackgroundTransparency = canPlay and 0 or 0.55
 	btnPlayLbl.TextTransparency = canPlay and 0 or 0.45
 	btnPass.BackgroundTransparency = canPass and 0 or 0.55
 	btnPassLbl.TextTransparency = canPass and 0 or 0.45
-	btnHint.BackgroundTransparency = canHint and 0 or 0.55
-	btnHintLbl.TextTransparency = canHint and 0 or 0.45
 	FN.updateBombAlert()
 
 	local noBeat = false
@@ -1712,46 +1685,57 @@ function FN.renderCenterTable()
 		tableComboLbl.Visible = false
 		return
 	end
-	-- Keep previous play slightly faded underneath for natural card-pile feel; clear older layers
+	-- Keep up to 3 previous plays faded & fanned underneath before hiding older cards
 	local prevCards = {}
 	for _, ch in ipairs(centerCardsLayer:GetChildren()) do
-		if ch:GetAttribute("OldPile") then
+		local age = (ch:GetAttribute("OldAge") or 0) + 1
+		if age > 3 then
 			ch:Destroy()
 		else
+			ch:SetAttribute("OldAge", age)
 			prevCards[#prevCards + 1] = ch
 		end
 	end
-	table.sort(prevCards, function(a, b) return a.ZIndex < b.ZIndex end)
+	table.sort(prevCards, function(a, b)
+		local aa, ab = a:GetAttribute("OldAge") or 1, b:GetAttribute("OldAge") or 1
+		if aa ~= ab then return aa > ab end
+		return a.ZIndex < b.ZIndex
+	end)
+	local nudgeX = math.random(-14, 14)
 	for idx, ch in ipairs(prevCards) do
-		ch:SetAttribute("OldPile", true)
-		ch.BackgroundTransparency = 0.45
+		local age = ch:GetAttribute("OldAge") or 1
+		local bgT = (age == 1) and 0.22 or ((age == 2) and 0.44 or 0.64)
+		local subT = (age == 1) and 0.30 or ((age == 2) and 0.52 or 0.72)
+		ch.BackgroundTransparency = bgT
 		FN.setCardZ(ch, math.max(1, idx * 2 - 1))
 		for _, sub in ipairs(ch:GetChildren()) do
-			if sub:IsA("TextLabel") then sub.TextTransparency = 0.55
-			elseif sub:IsA("ImageLabel") then sub.ImageTransparency = 0.55
-			elseif sub:IsA("UIStroke") then sub.Transparency = 0.55 end
+			if sub:IsA("TextLabel") then sub.TextTransparency = subT
+			elseif sub:IsA("ImageLabel") then sub.ImageTransparency = subT
+			elseif sub:IsA("UIStroke") then sub.Transparency = subT end
 		end
+		local dx = (age == 1) and nudgeX or ((age == 2) and -8 or 8)
 		TweenService:Create(ch, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Position = ch.Position + UDim2.fromOffset(-6, -8),
+			Position = ch.Position + UDim2.fromOffset(dx, -6),
 		}):Play()
 	end
 	local cards = G.lastPlay.cards
 	local n = #cards
 	local cardW, cardH = 54, 76
-	local step = (n > 1) and math.min(34, math.floor((380 - cardW) / (n - 1))) or 0
+	local step = (n > 1) and math.min(34, math.floor((400 - cardW) / (n - 1))) or 0
 	local totalW = cardW + step * (n - 1)
-	local startX = math.floor((420 - totalW) / 2)
+	local startX = math.floor((440 - totalW) / 2)
 	local owner = G.lastPlay.owner or 1
 	local offX = (owner == 2) and 140 or ((owner == 4) and -140 or 0)
 	local offY = (owner == 1) and 90 or ((owner == 3) and -70 or 0)
 	for i, c in ipairs(cards) do
-		local cv = FN.makeCardView(centerCardsLayer, c, cardW, cardH, 28 + i * 2, false)
+		local cv = FN.makeCardView(centerCardsLayer, c, cardW, cardH, 80 + i * 2, false)
+		cv:SetAttribute("OldAge", 0)
 		local targetX = startX + (i - 1) * step
-		cv.Position = UDim2.fromOffset(targetX + offX, 14 + offY)
+		cv.Position = UDim2.fromOffset(targetX + offX, 32 + offY)
 		cv.Size = UDim2.fromOffset(math.floor(cardW * 0.76), math.floor(cardH * 0.76))
 		cv.Rotation = math.random(-4, 4)
 		TweenService:Create(cv, TweenInfo.new(0.20, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-			Position = UDim2.fromOffset(targetX, 14),
+			Position = UDim2.fromOffset(targetX, 32),
 			Size = UDim2.fromOffset(cardW, cardH),
 		}):Play()
 	end
@@ -2014,7 +1998,7 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 	end
 
 	-- Open remaining AI cards right beside their seats (100% unobstructed!)
-	btnPass.Visible = false; btnPlay.Visible = false; btnHint.Visible = false; btnSort.Visible = false; bombAlertBtn.Visible = false
+	btnPass.Visible = false; btnPlay.Visible = false; btnSort.Visible = false; bombAlertBtn.Visible = false
 	FN.showRemainingAICards()
 
 	local mySign = (myDelta >= 0) and "+" or ""
@@ -2094,7 +2078,6 @@ function FN.advanceTurn(lastActor)
 	end
 
 	G.turn = nextTurn
-	G.hintIdx = 0
 	FN.renderSeats(); FN.updateActionButtons()
 
 	if G.turn == 1 then
@@ -2182,7 +2165,7 @@ end
 
 function FN.startNewMatch()
 	G.inMatch = true
-	btnPass.Visible = true; btnPlay.Visible = true; btnHint.Visible = true; btnSort.Visible = true
+	btnPass.Visible = true; btnPlay.Visible = true; btnSort.Visible = true
 	G.roundGen = G.roundGen + 1
 	local myGen = G.roundGen
 	G.gameOver = false; G.selected = {}; G.lastPlay = nil; G.passed = { false, false, false, false }
@@ -2246,7 +2229,6 @@ function FN.startNewMatch()
 		end
 
 		G.turn = firstP
-		G.hintIdx = 0
 		FN.renderSeats(); FN.updateActionButtons()
 
 		if G.turn == 1 then
@@ -2278,17 +2260,6 @@ bombAlertBtn.MouseButton1Click:Connect(function()
 	if G.gameOver or G.dealing or not curBestBomb then return end
 	G.selected = {}
 	for _, c in ipairs(curBestBomb.cards) do G.selected[c.id] = true end
-	FN.updateHandSelectionVisual()
-end)
-
-btnHint.MouseButton1Click:Connect(function()
-	if G.gameOver or G.dealing or G.turn ~= 1 then return end
-	local hints = FN.getHintPlays()
-	if #hints == 0 then return end
-	G.hintIdx = (G.hintIdx % #hints) + 1
-	local chosen = hints[G.hintIdx]
-	G.selected = {}
-	for _, c in ipairs(chosen.cards) do G.selected[c.id] = true end
 	FN.updateHandSelectionVisual()
 end)
 
