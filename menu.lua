@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.1 - XOA SO GOC DUOI LA BAI
+-- TIEN LEN MIEN NAM v7.2 - BO MAU VANG LA 2 + AVT HIEN TEN TIEN SO LA BAI
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -140,6 +140,20 @@ function FN.fmtChips(v)
 	return neg .. out
 end
 
+function FN.fmtShortVND(v)
+	local n = math.floor(v or 0)
+	local absN = math.abs(n)
+	local sign = (n < 0) and "-" or ""
+	if absN >= 1000000000 then
+		local s = string.format("%.2f", absN / 1000000000):gsub("%.?0+$", "")
+		return sign .. s .. "B VND"
+	elseif absN >= 1000000 then
+		local s = string.format("%.1f", absN / 1000000):gsub("%.?0+$", "")
+		return sign .. s .. "M VND"
+	end
+	return FN.fmtChips(n) .. " VND"
+end
+
 -- Higher Bet = Stronger AI Tier!
 function FN.getBetTier(bet)
 	if bet >= 100000000 then
@@ -196,6 +210,8 @@ local G = {
 	dealing = false,
 	roundGen = 0,
 	inMatch = false,
+	aiChips = { 0, 0, 0, 0 },
+	aiHallIdx = 0,
 	chopBonus = { 0, 0, 0, 0 },
 	playedTwos = 0,
 	aiTier = 2,
@@ -595,20 +611,15 @@ function FN.makeCardView(parent, card, w, h, zBase, interactive)
 	if interactive then f.Text = ""; f.AutoButtonColor = false end
 	f.Parent = parent
 	addCorner(f, math.max(5, math.floor(w * 0.12)))
-	local isSpec = (card.rank == 13)
-	local st = addStroke(f, isSpec and Color3.fromRGB(238, 188, 56) or Color3.fromRGB(164, 170, 184), isSpec and 1.9 or 1.2)
-	if isSpec then
-		addGrad(f, Color3.fromRGB(255, 253, 240), Color3.fromRGB(246, 232, 194), 135)
-	else
-		addGrad(f, Color3.fromRGB(255, 255, 253), Color3.fromRGB(234, 231, 222), 135)
-	end
+	local st = addStroke(f, Color3.fromRGB(164, 170, 184), 1.2)
+	addGrad(f, Color3.fromRGB(255, 255, 253), Color3.fromRGB(234, 231, 222), 135)
 
 	if w >= 48 then
 		local inB = Instance.new("Frame")
 		inB.Size = UDim2.new(1, -6, 1, -6); inB.Position = UDim2.fromOffset(3, 3)
 		inB.BackgroundTransparency = 1; inB.ZIndex = zBase + 1; inB.Parent = f
 		addCorner(inB, math.max(3, math.floor(w * 0.08)))
-		addStroke(inB, isSpec and Color3.fromRGB(232, 186, 68) or Color3.fromRGB(210, 206, 196), 0.9, isSpec and 0.45 or 0.65)
+		addStroke(inB, Color3.fromRGB(210, 206, 196), 0.9, 0.65)
 	end
 
 	local rLbl = Instance.new("TextLabel")
@@ -1291,60 +1302,79 @@ addCorner(chopBanner, 12); addStroke(chopBanner, THEME.TextGold, 2.2)
 -- 3 Modern Circular Avatar AI Seats
 local seatUI = {}
 local function makeAISeat(pIdx, pos)
-	local box = Instance.new("Frame"); box.Size = UDim2.fromOffset(156, 56); box.Position = pos
-	box.BackgroundColor3 = Color3.fromRGB(8, 20, 24); box.BackgroundTransparency = 0.16; box.BorderSizePixel = 0; box.ZIndex = 15; box.Parent = tableRail
-	addCorner(box, 28)
+	local box = Instance.new("Frame"); box.Size = UDim2.fromOffset(166, 64); box.Position = pos
+	box.BackgroundColor3 = Color3.fromRGB(8, 20, 24); box.BackgroundTransparency = 0.14; box.BorderSizePixel = 0; box.ZIndex = 15; box.Parent = tableRail
+	addCorner(box, 26)
 	local st = addStroke(box, Color3.fromRGB(112, 168, 154), 1.7)
 	addGrad(box, Color3.fromRGB(20, 44, 48), Color3.fromRGB(8, 18, 22), 90)
 	local halo = Instance.new("Frame"); halo.Size = UDim2.new(1, 10, 1, 10); halo.Position = UDim2.fromOffset(-5, -5)
 	halo.BackgroundColor3 = Color3.fromRGB(255, 212, 74); halo.BackgroundTransparency = 0.78; halo.BorderSizePixel = 0; halo.Visible = false; halo.ZIndex = 14; halo.Parent = box
-	addCorner(halo, 33)
-	local sGloss = Instance.new("Frame"); sGloss.Size = UDim2.new(1, -18, 0.42, 0); sGloss.Position = UDim2.fromOffset(9, 2)
+	addCorner(halo, 31)
+	local sGloss = Instance.new("Frame"); sGloss.Size = UDim2.new(1, -18, 0.38, 0); sGloss.Position = UDim2.fromOffset(9, 2)
 	sGloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255); sGloss.BackgroundTransparency = 0.92; sGloss.BorderSizePixel = 0; sGloss.ZIndex = 15; sGloss.Parent = box
 	addCorner(sGloss, 14)
 
-	local av = Instance.new("ImageLabel"); av.Size = UDim2.fromOffset(44, 44); av.Position = UDim2.fromOffset(6, 6)
+	local av = Instance.new("ImageLabel"); av.Size = UDim2.fromOffset(44, 44); av.Position = UDim2.fromOffset(7, 10)
 	av.BackgroundTransparency = 1; av.Image = ASSET[SEAT_AVATARS[pIdx]] or ""; av.ZIndex = 16; av.Parent = box
 
-	local cntBg = Instance.new("Frame"); cntBg.Size = UDim2.fromOffset(22, 22); cntBg.Position = UDim2.fromOffset(34, 30)
+	local cntBg = Instance.new("Frame"); cntBg.Size = UDim2.fromOffset(22, 22); cntBg.Position = UDim2.fromOffset(35, 36)
 	cntBg.BackgroundColor3 = Color3.fromRGB(22, 46, 98); cntBg.BorderSizePixel = 0; cntBg.ZIndex = 18; cntBg.Parent = box
 	addCorner(cntBg, 11); addStroke(cntBg, THEME.TextGold, 1.3)
 
 	local cntLbl = Instance.new("TextLabel"); cntLbl.Size = UDim2.fromScale(1, 1); cntLbl.BackgroundTransparency = 1
 	cntLbl.Text = "0"; cntLbl.TextColor3 = Color3.fromRGB(255, 255, 255); cntLbl.Font = THEME.FontBold; cntLbl.TextSize = 10; cntLbl.ZIndex = 19; cntLbl.Parent = cntBg
 
-	local nLbl = Instance.new("TextLabel"); nLbl.Size = UDim2.new(1, -66, 0, 18); nLbl.Position = UDim2.fromOffset(58, 7)
-	nLbl.BackgroundTransparency = 1; nLbl.Text = SEAT_NAMES[pIdx]; nLbl.TextColor3 = THEME.TextMain; nLbl.Font = THEME.FontHead; nLbl.TextSize = 11; nLbl.TextXAlignment = Enum.TextXAlignment.Left; nLbl.ZIndex = 16; nLbl.Parent = box
+	local nLbl = Instance.new("TextLabel"); nLbl.Size = UDim2.new(1, -66, 0, 16); nLbl.Position = UDim2.fromOffset(59, 4)
+	nLbl.BackgroundTransparency = 1; nLbl.Text = SEAT_NAMES[pIdx]; nLbl.TextColor3 = THEME.TextMain; nLbl.Font = THEME.FontBold; nLbl.TextSize = 11; nLbl.TextXAlignment = Enum.TextXAlignment.Left; nLbl.ZIndex = 16; nLbl.Parent = box
 
-	local actLbl = Instance.new("TextLabel"); actLbl.Size = UDim2.new(1, -66, 0, 18); actLbl.Position = UDim2.fromOffset(58, 27)
-	actLbl.BackgroundColor3 = Color3.fromRGB(18, 36, 40); actLbl.BorderSizePixel = 0; actLbl.Text = "Đang chờ"; actLbl.TextColor3 = THEME.TextMuted
+	local cIc = Instance.new("ImageLabel"); cIc.Size = UDim2.fromOffset(12, 12); cIc.Position = UDim2.fromOffset(59, 22)
+	cIc.BackgroundTransparency = 1; cIc.Image = ASSET.coin or ""; cIc.ZIndex = 16; cIc.Parent = box
+
+	local chipLbl = Instance.new("TextLabel"); chipLbl.Size = UDim2.new(1, -78, 0, 15); chipLbl.Position = UDim2.fromOffset(74, 20)
+	chipLbl.BackgroundTransparency = 1; chipLbl.Text = "500,000 VND"; chipLbl.TextColor3 = THEME.TextGold; chipLbl.Font = THEME.FontBold; chipLbl.TextSize = 9; chipLbl.TextXAlignment = Enum.TextXAlignment.Left; chipLbl.ZIndex = 16; chipLbl.Parent = box
+
+	local actLbl = Instance.new("TextLabel"); actLbl.Size = UDim2.new(1, -66, 0, 18); actLbl.Position = UDim2.fromOffset(59, 39)
+	actLbl.BackgroundColor3 = Color3.fromRGB(16, 34, 38); actLbl.BorderSizePixel = 0; actLbl.Text = "Đang chờ"; actLbl.TextColor3 = THEME.TextMuted
 	actLbl.Font = THEME.FontHead; actLbl.TextSize = 9; actLbl.ZIndex = 16; actLbl.Parent = box; addCorner(actLbl, 6)
 
-	seatUI[pIdx] = { box = box, stroke = st, cnt = cntLbl, act = actLbl, halo = halo }
+	seatUI[pIdx] = { box = box, stroke = st, cnt = cntLbl, chip = chipLbl, act = actLbl, halo = halo }
 end
 
-makeAISeat(2, UDim2.new(1, -160, 0.5, -28))
-makeAISeat(3, UDim2.new(0.5, -78, 0, -4))
-makeAISeat(4, UDim2.new(0, 4, 0.5, -28))
+makeAISeat(2, UDim2.new(1, -170, 0.5, -32))
+makeAISeat(3, UDim2.new(0.5, -83, 0, -6))
+makeAISeat(4, UDim2.new(0, 4, 0.5, -32))
 
 -- Player Floating Seat Pill (bottom-left on felt) + Bomb Alert + On-Table Buttons
 local mySeatPill = Instance.new("Frame")
-mySeatPill.Size = UDim2.fromOffset(152, 34); mySeatPill.Position = UDim2.new(0, 16, 1, -40)
+mySeatPill.Size = UDim2.fromOffset(174, 44); mySeatPill.Position = UDim2.new(0, 14, 1, -48)
 mySeatPill.BackgroundColor3 = Color3.fromRGB(14, 38, 36); mySeatPill.BackgroundTransparency = 0.10; mySeatPill.BorderSizePixel = 0; mySeatPill.ZIndex = 18; mySeatPill.Parent = tableFelt
-addCorner(mySeatPill, 17); addStroke(mySeatPill, Color3.fromRGB(252, 212, 86), 1.6, 0.14)
+addCorner(mySeatPill, 22); addStroke(mySeatPill, Color3.fromRGB(252, 212, 86), 1.6, 0.14)
 addGrad(mySeatPill, Color3.fromRGB(22, 54, 52), Color3.fromRGB(8, 20, 22), 90)
 
-local myAv = Instance.new("ImageLabel"); myAv.Size = UDim2.fromOffset(28, 28); myAv.Position = UDim2.fromOffset(3, 3)
+local myAv = Instance.new("ImageLabel"); myAv.Size = UDim2.fromOffset(34, 34); myAv.Position = UDim2.fromOffset(5, 5)
 myAv.BackgroundTransparency = 1; myAv.Image = ASSET.av_you or ""; myAv.ZIndex = 19; myAv.Parent = mySeatPill
 
-local myChipPill = Instance.new("TextLabel"); myChipPill.Size = UDim2.new(1, -38, 1, 0); myChipPill.Position = UDim2.fromOffset(36, 0)
-myChipPill.BackgroundTransparency = 1; myChipPill.Text = "50,000 VND"; myChipPill.TextColor3 = THEME.TextGold; myChipPill.Font = THEME.FontBold; myChipPill.TextSize = 11; myChipPill.TextXAlignment = Enum.TextXAlignment.Left; myChipPill.ZIndex = 19; myChipPill.Parent = mySeatPill
+local myCntBg = Instance.new("Frame"); myCntBg.Size = UDim2.fromOffset(18, 18); myCntBg.Position = UDim2.fromOffset(25, 23)
+myCntBg.BackgroundColor3 = Color3.fromRGB(22, 46, 98); myCntBg.BorderSizePixel = 0; myCntBg.ZIndex = 20; myCntBg.Parent = mySeatPill
+addCorner(myCntBg, 9); addStroke(myCntBg, THEME.TextGold, 1.2)
+
+local myCntLbl = Instance.new("TextLabel"); myCntLbl.Size = UDim2.fromScale(1, 1); myCntLbl.BackgroundTransparency = 1
+myCntLbl.Text = "0"; myCntLbl.TextColor3 = Color3.fromRGB(255, 255, 255); myCntLbl.Font = THEME.FontBold; myCntLbl.TextSize = 9; myCntLbl.ZIndex = 21; myCntLbl.Parent = myCntBg
+
+local myNameLbl = Instance.new("TextLabel"); myNameLbl.Size = UDim2.new(1, -52, 0, 16); myNameLbl.Position = UDim2.fromOffset(47, 4)
+myNameLbl.BackgroundTransparency = 1; myNameLbl.Text = SEAT_NAMES[1]; myNameLbl.TextColor3 = THEME.TextMain; myNameLbl.Font = THEME.FontBold; myNameLbl.TextSize = 10; myNameLbl.TextXAlignment = Enum.TextXAlignment.Left; myNameLbl.TextTruncate = Enum.TextTruncate.AtEnd; myNameLbl.ZIndex = 19; myNameLbl.Parent = mySeatPill
+
+local myCoinIc = Instance.new("ImageLabel"); myCoinIc.Size = UDim2.fromOffset(12, 12); myCoinIc.Position = UDim2.fromOffset(47, 23)
+myCoinIc.BackgroundTransparency = 1; myCoinIc.Image = ASSET.coin or ""; myCoinIc.ZIndex = 19; myCoinIc.Parent = mySeatPill
+
+local myChipPill = Instance.new("TextLabel"); myChipPill.Size = UDim2.new(1, -66, 0, 16); myChipPill.Position = UDim2.fromOffset(62, 21)
+myChipPill.BackgroundTransparency = 1; myChipPill.Text = "50,000 VND"; myChipPill.TextColor3 = THEME.TextGold; myChipPill.Font = THEME.FontBold; myChipPill.TextSize = 10; myChipPill.TextXAlignment = Enum.TextXAlignment.Left; myChipPill.ZIndex = 19; myChipPill.Parent = mySeatPill
 
 local btnPass, btnPassLbl, btnPassStroke = makeBtn(tableFelt, "BỎ LƯỢT",  UDim2.fromOffset(132, 34), UDim2.new(0.5, -142, 1, -40), Color3.fromRGB(184, 50, 62), Color3.fromRGB(114, 24, 34), 17, { Icon = "pass", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
 local btnPlay, btnPlayLbl = makeBtn(tableFelt, "ĐÁNH BÀI", UDim2.fromOffset(138, 34), UDim2.new(0.5, 6, 1, -40),    Color3.fromRGB(46, 204, 110), Color3.fromRGB(20, 130, 64), 17, { Icon = "play", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
 local btnSort             = makeBtn(tableFelt, "XẾP BÀI",  UDim2.fromOffset(106, 30), UDim2.new(1, -124, 1, -38),   Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 148), 15, { TextSize = 10, ZIndex = 20 })
 
-local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(152, 26), UDim2.new(0, 16, 1, -72), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 13, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
+local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(174, 26), UDim2.new(0, 14, 1, -78), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 13, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
 bombAlertBtn.Visible = false
 local curBestBomb = nil
 
@@ -1689,9 +1719,8 @@ function FN.updateHandSelectionVisual()
 			TweenService:Create(c._view, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 				Position = UDim2.fromOffset(dragCardState.startBaseX + (i - 1) * dragCardState.step, isS and 0 or 14),
 			}):Play()
-			local isSp = (saveState.GameType == 1 and c.rank == 13) or (saveState.GameType ~= 1 and c.rank == 12)
-			c._stroke.Color = isS and THEME.TextGold or (isSp and Color3.fromRGB(224, 174, 48) or Color3.fromRGB(168, 174, 188))
-			c._stroke.Thickness = isS and 2.6 or (isSp and 1.8 or 1.2)
+			c._stroke.Color = isS and THEME.TextGold or Color3.fromRGB(164, 170, 184)
+			c._stroke.Thickness = isS and 2.6 or 1.2
 		end
 	end
 	FN.updateActionButtons()
@@ -1789,7 +1818,8 @@ function FN.renderCenterTable()
 end
 
 function FN.renderSeats()
-	myChipPill.Text = FN.fmtChips(saveState.Chips) .. " VND"
+	myChipPill.Text = FN.fmtShortVND(saveState.Chips)
+	myCntLbl.Text = tostring(#G.hands[1])
 	local _, tierName = FN.getBetTier(saveState.Bet)
 	local mTag = (saveState.Mode == 1) and "Đếm Lá" or ((saveState.Mode == 2) and "Nhất Ăn Tất" or "Tiến Lên Miền Nam")
 	gameBetLbl.Text = FN.fmtChips(saveState.Bet) .. " VND · " .. mTag
@@ -1800,6 +1830,7 @@ function FN.renderSeats()
 		ui.box.Visible = (isSeated[pIdx] == true)
 		if ui.box.Visible then
 		ui.cnt.Text = tostring(#G.hands[pIdx])
+		if ui.chip then ui.chip.Text = FN.fmtShortVND(G.aiChips[pIdx] or 0) end
 		local active = (not G.gameOver) and (not G.dealing) and (G.turn == pIdx)
 		ui.stroke.Color = active and Color3.fromRGB(255, 224, 96) or Color3.fromRGB(82, 128, 120)
 		ui.stroke.Thickness = active and 2.6 or 1.5
@@ -1849,6 +1880,7 @@ function FN.playDealAnimation(gen, onDone)
 				task.delay(0.16, function() if fly and fly.Parent then fly:Destroy() end end)
 				if p ~= 1 then seatUI[p].cnt.Text = tostring(round) end
 			end
+			myCntLbl.Text = tostring(round)
 			FN.renderPlayerHand(round)
 			task.wait(0.05)
 		end
@@ -2009,6 +2041,9 @@ function FN.finishRound(toiTrangWinner, toiTrangReason)
 
 	G.inMatch = false
 	saveState.Chips = math.max(0, saveState.Chips + myDelta)
+	for pIdx = 2, 4 do
+		G.aiChips[pIdx] = math.max(0, (G.aiChips[pIdx] or 0) + (deltas[pIdx] or 0))
+	end
 
 	if G.lastWinner == 1 then
 		saveState.Streak = (saveState.Streak or 0) + 1
@@ -2220,6 +2255,12 @@ function FN.startNewMatch()
 
 	local hl = HALLS[saveState.HallIdx] or HALLS[1]
 	tableFelt.BackgroundColor3 = hl.Felt
+	for pIdx = 2, 4 do
+		if G.aiHallIdx ~= saveState.HallIdx or (G.aiChips[pIdx] or 0) < hl.MinBet then
+			G.aiChips[pIdx] = math.max(hl.MinBet * 5, math.floor((math.random(8, 28) * hl.MinBet) / hl.Step) * hl.Step)
+		end
+	end
+	G.aiHallIdx = saveState.HallIdx
 
 	local pc = saveState.PlayerCount or 4
 	if pc == 2 then G.activePlayers = { 1, 3 }
