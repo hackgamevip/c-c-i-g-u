@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v9.7 - NUT BAM CARTOON 2 TANG + FIX NUT MENU NOI TRON DEP
+-- SNAKE ARCADE v9.8 - XOA THANH HUD TREN + BANG TAM DUNG (CHOI TIEP / VE SANH) + BAN CO RONG HON
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -4365,40 +4365,12 @@ UI.profileBtn.MouseButton1Click:Connect(openLevelRewards)
 -- ============================================================
 -- 2. MAN HINH CHOI GAME TO HON (17x13, CELL=26) + HO TRO TAY TRAI / PHAI
 -- ============================================================
-local COLS, ROWS, CELL = 17, 13, 26
+local COLS, ROWS, CELL = 17, 14, 26
 
 function SEC.run5()
-	local hudBar = Instance.new("Frame")
-	hudBar.Size = UDim2.fromOffset(700, 38)
-	hudBar.BackgroundColor3 = Color3.fromRGB(22, 26, 46)
-	hudBar.BorderSizePixel = 0
-	hudBar.Parent = gamePage
-	addCorner(hudBar, 12)
-	addStroke(hudBar, Color3.fromRGB(84, 70, 158), 1.8)
-
-	local liveScoreLbl = Instance.new("TextLabel")
-	liveScoreLbl.Size = UDim2.fromOffset(462, 38)
-	liveScoreLbl.Position = UDim2.fromOffset(12, 0)
-	liveScoreLbl.BackgroundTransparency = 1
-	liveScoreLbl.Text = "Điểm: 0  |  +0 Xu  |  +0 KC"
-	liveScoreLbl.TextColor3 = THEME.TextGold
-	liveScoreLbl.Font = THEME.FontHead
-	liveScoreLbl.TextSize = 13
-	liveScoreLbl.TextXAlignment = Enum.TextXAlignment.Left
-	liveScoreLbl.Parent = hudBar
-	addTextOutline(liveScoreLbl, 1.4, THEME.Outline)
-	UI.liveScoreLbl = liveScoreLbl
-
-	local pauseBtn, pauseLbl = makeArcadeBtn(hudBar, "II", UDim2.fromOffset(42, 30), UDim2.new(1, -214, 0, 4), Color3.fromRGB(54, 156, 210), Color3.fromRGB(32, 92, 178), 8, { TextSize = 12, Depth = 3, Stroke = 1.8 })
-	UI.pauseBtn = pauseBtn
-	UI.pauseLbl = pauseLbl
-
-	UI.restartBtn = makeArcadeBtn(hudBar, "Lại", UDim2.fromOffset(74, 30), UDim2.new(1, -168, 0, 4), Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 8, { TextSize = 12, Depth = 3, Stroke = 1.8 })
-	UI.lobbyBtn   = makeArcadeBtn(hudBar, "Sảnh", UDim2.fromOffset(82, 30), UDim2.new(1, -88, 0, 4), Color3.fromRGB(154, 82, 214), Color3.fromRGB(100, 38, 172), 8, { TextSize = 12, Depth = 3, Stroke = 1.8 })
-
 	local board = Instance.new("Frame")
 	board.Size = UDim2.fromOffset(COLS * CELL, ROWS * CELL)
-	board.Position = UDim2.fromOffset(0, 46)
+	board.Position = UDim2.fromOffset(0, 10)
 	board.BackgroundColor3 = Color3.fromRGB(13, 17, 30)
 	board.BorderSizePixel = 0
 	board.ClipsDescendants = true
@@ -4504,15 +4476,85 @@ function SEC.run5()
 	UI.goReplayBtn = makeArcadeBtn(gameOverCard, "CHƠI LẠI", UDim2.fromOffset(152, 40), UDim2.fromOffset(16, 170), Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 11, { TextSize = 13, ZIndex = 22, Depth = 4 })
 	UI.goLobbyBtn  = makeArcadeBtn(gameOverCard, "VỀ SẢNH", UDim2.fromOffset(152, 40), UDim2.fromOffset(178, 170), Color3.fromRGB(154, 82, 214), Color3.fromRGB(100, 38, 172), 11, { TextSize = 13, ZIndex = 22, Depth = 4 })
 
+	-- BANG THONG BAO TAM DUNG (CHOI TIEP / VE SANH / CHOI LAI)
+	local pauseCard = Instance.new("Frame")
+	pauseCard.Size = UDim2.fromOffset(316, 198)
+	pauseCard.Position = UDim2.fromScale(0.5, 0.5)
+	pauseCard.AnchorPoint = Vector2.new(0.5, 0.5)
+	pauseCard.BackgroundColor3 = Color3.fromRGB(20, 22, 40)
+	pauseCard.BorderSizePixel = 0
+	pauseCard.Visible = false
+	pauseCard.ZIndex = 20
+	pauseCard.Parent = board
+	addCorner(pauseCard, 16)
+	addStroke(pauseCard, Color3.fromRGB(76, 152, 232), 2.6)
+	UI.pauseCard = pauseCard
+
+	local pauseTitle = Instance.new("TextLabel")
+	pauseTitle.Size = UDim2.new(1, 0, 0, 32)
+	pauseTitle.Position = UDim2.fromOffset(0, 12)
+	pauseTitle.BackgroundTransparency = 1
+	pauseTitle.Text = "TẠM DỪNG"
+	pauseTitle.TextColor3 = THEME.TextGold
+	pauseTitle.Font = THEME.FontHead
+	pauseTitle.TextSize = 20
+	pauseTitle.ZIndex = 21
+	pauseTitle.Parent = pauseCard
+	addTextOutline(pauseTitle, 2, THEME.Outline)
+
+	local pauseStats = Instance.new("TextLabel")
+	pauseStats.Size = UDim2.new(1, -20, 0, 40)
+	pauseStats.Position = UDim2.fromOffset(10, 46)
+	pauseStats.BackgroundTransparency = 1
+	pauseStats.Text = "Điểm hiện tại: 0\nThưởng: +0 Xu  |  +0 KC"
+	pauseStats.TextColor3 = THEME.TextMain
+	pauseStats.Font = THEME.FontBody
+	pauseStats.TextSize = 12
+	pauseStats.ZIndex = 21
+	pauseStats.Parent = pauseCard
+	UI.pauseStats = pauseStats
+
+	UI.pauseResumeBtn = makeArcadeBtn(pauseCard, "CHƠI TIẾP", UDim2.fromOffset(136, 42), UDim2.fromOffset(16, 96), Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 11, { TextSize = 13, ZIndex = 22, Depth = 4 })
+	UI.pauseLobbyBtn  = makeArcadeBtn(pauseCard, "VỀ SẢNH", UDim2.fromOffset(136, 42), UDim2.fromOffset(164, 96), Color3.fromRGB(154, 82, 214), Color3.fromRGB(100, 38, 172), 11, { TextSize = 13, ZIndex = 22, Depth = 4 })
+	UI.pauseReplayBtn = makeArcadeBtn(pauseCard, "CHƠI LẠI TỪ ĐẦU", UDim2.fromOffset(284, 34), UDim2.fromOffset(16, 148), Color3.fromRGB(54, 156, 210), Color3.fromRGB(32, 92, 178), 10, { TextSize = 12, ZIndex = 22, Depth = 3 })
+
 	local sidePanel = Instance.new("Frame")
-	sidePanel.Size = UDim2.fromOffset(248, 338)
-	sidePanel.Position = UDim2.fromOffset(452, 46)
+	sidePanel.Size = UDim2.fromOffset(248, 364)
+	sidePanel.Position = UDim2.fromOffset(452, 10)
 	sidePanel.BackgroundTransparency = 1
 	sidePanel.Parent = gamePage
 	UI.sidePanel = sidePanel
 
+	-- Hang diem gon + nut Tam dung (II) o dau bang dieu khien ben canh
+	local miniScoreBox = Instance.new("Frame")
+	miniScoreBox.Size = UDim2.fromOffset(198, 34)
+	miniScoreBox.Position = UDim2.fromOffset(0, 0)
+	miniScoreBox.BackgroundColor3 = Color3.fromRGB(20, 24, 44)
+	miniScoreBox.BorderSizePixel = 0
+	miniScoreBox.Parent = sidePanel
+	addCorner(miniScoreBox, 10)
+	addStroke(miniScoreBox, Color3.fromRGB(84, 70, 158), 1.8)
+
+	local liveScoreLbl = Instance.new("TextLabel")
+	liveScoreLbl.Size = UDim2.new(1, -14, 1, 0)
+	liveScoreLbl.Position = UDim2.fromOffset(8, 0)
+	liveScoreLbl.BackgroundTransparency = 1
+	liveScoreLbl.Text = "Điểm: 0 | +0 Xu | +0 KC"
+	liveScoreLbl.TextColor3 = THEME.TextGold
+	liveScoreLbl.Font = THEME.FontHead
+	liveScoreLbl.TextSize = 11
+	liveScoreLbl.TextXAlignment = Enum.TextXAlignment.Left
+	liveScoreLbl.Parent = miniScoreBox
+	addTextOutline(liveScoreLbl, 1.3, THEME.Outline)
+	UI.liveScoreLbl = liveScoreLbl
+
+	local pauseBtn, pauseLbl = makeArcadeBtn(sidePanel, "II", UDim2.fromOffset(44, 34), UDim2.fromOffset(204, 0), Color3.fromRGB(54, 156, 210), Color3.fromRGB(32, 92, 178), 10, { TextSize = 13, Depth = 3, Stroke = 1.8 })
+	UI.pauseBtn = pauseBtn
+	UI.pauseLbl = pauseLbl
+
 	local buffBox = Instance.new("Frame")
-	buffBox.Size = UDim2.fromOffset(248, 114)
+	buffBox.Size = UDim2.fromOffset(248, 102)
+	buffBox.Position = UDim2.fromOffset(0, 42)
 	buffBox.BackgroundColor3 = Color3.fromRGB(20, 24, 44)
 	buffBox.BorderSizePixel = 0
 	buffBox.Parent = sidePanel
@@ -4571,8 +4613,8 @@ function SEC.run5()
 	UI.buffStatusLbl = buffStatusLbl
 
 	local dpadFrame = Instance.new("Frame")
-	dpadFrame.Size = UDim2.fromOffset(248, 214)
-	dpadFrame.Position = UDim2.fromOffset(0, 124)
+	dpadFrame.Size = UDim2.fromOffset(248, 212)
+	dpadFrame.Position = UDim2.fromOffset(0, 152)
 	dpadFrame.BackgroundColor3 = Color3.fromRGB(20, 24, 44)
 	dpadFrame.BorderSizePixel = 0
 	dpadFrame.Active = true
@@ -4604,11 +4646,11 @@ SEC.run5()
 
 applyGameLayout = function()
 	if state.Settings.LeftHanded then
-		UI.sidePanel.Position = UDim2.fromOffset(0, 46)
-		UI.board.Position = UDim2.fromOffset(258, 46)
+		UI.sidePanel.Position = UDim2.fromOffset(0, 10)
+		UI.board.Position = UDim2.fromOffset(258, 10)
 	else
-		UI.board.Position = UDim2.fromOffset(0, 46)
-		UI.sidePanel.Position = UDim2.fromOffset(452, 46)
+		UI.board.Position = UDim2.fromOffset(0, 10)
+		UI.sidePanel.Position = UDim2.fromOffset(452, 10)
 	end
 end
 applyGameLayout()
@@ -5096,6 +5138,7 @@ local function endRun(reasonText)
 	)
 	UI.revCoinLbl.Text = "HỒI SINH 300"
 	UI.revGemLbl.Text  = "HỒI SINH 10"
+	UI.pauseCard.Visible = false
 	UI.gameOverCard.Visible = true
 end
 
@@ -5135,6 +5178,7 @@ local function reviveRun(useGems)
 	Game.stepTimer = 0
 	Game.paused = false
 	UI.pauseLbl.Text = "II"
+	UI.pauseCard.Visible = false
 	UI.gameOverCard.Visible = false
 	Game.playing = true
 	syncSnakeNodes()
@@ -5187,6 +5231,7 @@ local function openLobby()
 	settleRun()
 	Game.playing = false
 	Game.paused = false
+	UI.pauseCard.Visible = false
 	gamePage.Visible = false
 	lobbyPage.Visible = true
 	rebuildLobbyPreview()
@@ -5644,21 +5689,41 @@ UI.lobbyBuyBtn.MouseButton1Click:Connect(function()
 		end)
 	end
 end)
-UI.restartBtn.MouseButton1Click:Connect(startNewRun)
+local function setGamePaused(val)
+	if not Game.playing then
+		Game.paused = false
+		UI.pauseLbl.Text = "II"
+		UI.pauseCard.Visible = false
+		return
+	end
+	Game.paused = val
+	UI.pauseLbl.Text = val and "▶" or "II"
+	if val then
+		UI.pauseStats.Text = string.format(
+			"Điểm hiện tại: %d\nThưởng tạm tính: +%d Xu  |  +%d KC",
+			Game.runScore, Game.runCoins, Game.runGems
+		)
+		UI.pauseCard.Visible = not UI.gameOverCard.Visible
+	else
+		UI.pauseCard.Visible = false
+	end
+end
+
 UI.goReplayBtn.MouseButton1Click:Connect(startNewRun)
+UI.pauseReplayBtn.MouseButton1Click:Connect(startNewRun)
 UI.revCoinBtn.MouseButton1Click:Connect(function() reviveRun(false) end)
 UI.revGemBtn.MouseButton1Click:Connect(function() reviveRun(true) end)
-UI.lobbyBtn.MouseButton1Click:Connect(openLobby)
 UI.goLobbyBtn.MouseButton1Click:Connect(openLobby)
+UI.pauseLobbyBtn.MouseButton1Click:Connect(openLobby)
+UI.pauseResumeBtn.MouseButton1Click:Connect(function() setGamePaused(false) end)
 
 UI.pauseBtn.MouseButton1Click:Connect(function()
 	if not Game.playing then return end
-	Game.paused = not Game.paused
-	UI.pauseLbl.Text = Game.paused and "▶" or "II"
+	setGamePaused(not Game.paused)
 end)
 
 local function minimizeMenu()
-	if Game.playing then Game.paused = true UI.pauseLbl.Text = "▶" end
+	if Game.playing then setGamePaused(true) end
 	local tw = TweenService:Create(uiScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.05 })
 	tw:Play()
 	tw.Completed:Connect(function()
@@ -5706,9 +5771,8 @@ track(UserInputService.InputBegan:Connect(function(input, gp)
 		queueTurn(-1, 0) flashDpadStroke(UI.dLeftStroke)
 	elseif input.KeyCode == Enum.KeyCode.Right or input.KeyCode == Enum.KeyCode.D then
 		queueTurn(1, 0) flashDpadStroke(UI.dRightStroke)
-	elseif input.KeyCode == Enum.KeyCode.Space and Game.playing then
-		Game.paused = not Game.paused
-		UI.pauseLbl.Text = Game.paused and "▶" or "II"
+	elseif (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.P) and Game.playing then
+		setGamePaused(not Game.paused)
 	end
 end))
 
@@ -5731,5 +5795,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v9.7 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v9.8 ERROR]: " .. tostring(_err))
 end
