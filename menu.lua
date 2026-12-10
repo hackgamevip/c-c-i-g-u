@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.8 - MAT BAI TRANG SU SAC NET + TOI UU DO HOA CASINO VIP
+-- TIEN LEN MIEN NAM v7.9 - FIX CHU BANNER BI TOI + BAI MO TRONG BAN + HALO LUOT NGUOI CHOI + AVATAR ROBLOX
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1436,12 +1436,10 @@ local tableComboLbl = { Text = "", Visible = false }
 
 local chopBanner = Instance.new("TextLabel")
 chopBanner.Size = UDim2.fromOffset(316, 40); chopBanner.Position = UDim2.new(0.5, -158, 0.5, -74)
-chopBanner.BackgroundColor3 = Color3.fromRGB(204, 38, 52); chopBanner.BorderSizePixel = 0
+chopBanner.BackgroundColor3 = Color3.fromRGB(168, 28, 38); chopBanner.BorderSizePixel = 0
 chopBanner.Text = ""; chopBanner.TextColor3 = Color3.fromRGB(255, 238, 134); chopBanner.Font = THEME.FontBold; chopBanner.TextSize = 16
 chopBanner.Visible = false; chopBanner.ZIndex = 35; chopBanner.Parent = tableFelt
 addCorner(chopBanner, 14); addStroke(chopBanner, THEME.TextGold, 2.4)
-addGrad(chopBanner, Color3.fromRGB(224, 54, 62), Color3.fromRGB(122, 16, 26), 90)
-local chopTxtSt = Instance.new("UIStroke"); chopTxtSt.Color = Color3.fromRGB(36, 8, 12); chopTxtSt.Thickness = 2.0; chopTxtSt.Parent = chopBanner
 
 -- 3 Modern Circular Avatar AI Seats
 local seatUI = {}
@@ -1494,8 +1492,12 @@ makeAISeat(4, UDim2.new(0, 4, 0.5, -32))
 local mySeatPill = Instance.new("Frame")
 mySeatPill.Size = UDim2.fromOffset(174, 44); mySeatPill.Position = UDim2.new(0, 14, 1, -48)
 mySeatPill.BackgroundColor3 = Color3.fromRGB(14, 38, 36); mySeatPill.BackgroundTransparency = 0.10; mySeatPill.BorderSizePixel = 0; mySeatPill.ZIndex = 18; mySeatPill.Parent = tableFelt
-addCorner(mySeatPill, 22); addStroke(mySeatPill, Color3.fromRGB(252, 212, 86), 1.6, 0.14)
+addCorner(mySeatPill, 22)
+local mySeatStroke = addStroke(mySeatPill, Color3.fromRGB(252, 212, 86), 1.6, 0.14)
 addGrad(mySeatPill, Color3.fromRGB(22, 54, 52), Color3.fromRGB(8, 20, 22), 90)
+local myHalo = Instance.new("Frame"); myHalo.Size = UDim2.new(1, 10, 1, 10); myHalo.Position = UDim2.fromOffset(-5, -5)
+myHalo.BackgroundColor3 = Color3.fromRGB(255, 212, 74); myHalo.BackgroundTransparency = 0.78; myHalo.BorderSizePixel = 0; myHalo.Visible = false; myHalo.ZIndex = 17; myHalo.Parent = mySeatPill
+addCorner(myHalo, 27)
 
 local myAv = Instance.new("ImageLabel"); myAv.Size = UDim2.fromOffset(34, 34); myAv.Position = UDim2.fromOffset(5, 5)
 myAv.BackgroundColor3 = Color3.fromRGB(16, 38, 42); myAv.BackgroundTransparency = 0; myAv.BorderSizePixel = 0
@@ -1527,7 +1529,7 @@ bombAlertBtn.Visible = false
 local curBestBomb = nil
 
 local handDock = Instance.new("Frame")
-handDock.Size = UDim2.new(1, -64, 0, 86); handDock.Position = UDim2.new(0, 32, 1, -90)
+handDock.Size = UDim2.new(1, -48, 0, 92); handDock.Position = UDim2.new(0, 24, 1, -96)
 handDock.BackgroundColor3 = Color3.fromRGB(10, 24, 24); handDock.BackgroundTransparency = 0.42; handDock.BorderSizePixel = 0; handDock.ZIndex = 16; handDock.Parent = gameFrame
 addCorner(handDock, 22); addStroke(handDock, Color3.fromRGB(238, 198, 96), 1.2, 0.68)
 addGrad(handDock, Color3.fromRGB(22, 48, 44), Color3.fromRGB(6, 14, 18), 90)
@@ -1546,7 +1548,7 @@ endBannerLbl.Size = UDim2.new(1, 0, 0, 26); endBannerLbl.Position = UDim2.fromOf
 endBannerLbl.BackgroundColor3 = Color3.fromRGB(10, 24, 22); endBannerLbl.BackgroundTransparency = 0.14; endBannerLbl.BorderSizePixel = 0
 endBannerLbl.Text = ""; endBannerLbl.TextColor3 = THEME.TextGold; endBannerLbl.Font = THEME.FontBold; endBannerLbl.TextSize = 12
 endBannerLbl.ZIndex = 53; endBannerLbl.Parent = endBar
-addCorner(endBannerLbl, 13); addStroke(endBannerLbl, THEME.TextGold, 1.8); addGrad(endBannerLbl, Color3.fromRGB(24, 58, 52), Color3.fromRGB(8, 22, 22), 90)
+addCorner(endBannerLbl, 13); addStroke(endBannerLbl, THEME.TextGold, 1.8)
 
 local resLobby = makeBtn(endBar, "VỀ SẢNH",   UDim2.fromOffset(124, 38), UDim2.fromOffset(6, 34),   Color3.fromRGB(52, 74, 76), Color3.fromRGB(28, 42, 46), 19, { TextSize = 12, ZIndex = 53 })
 local resNext  = makeBtn(endBar, "CHƠI TIẾP", UDim2.fromOffset(168, 38), UDim2.fromOffset(138, 34), Color3.fromRGB(48, 206, 112), Color3.fromRGB(20, 132, 66), 19, { Icon = "play", IconSize = 14, IconPad = 20, TextSize = 13, Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 53 })
@@ -1618,9 +1620,9 @@ end
 function FN.showRemainingAICards(skipSeat)
 	for _, ch in ipairs(showdownLayer:GetChildren()) do ch:Destroy() end
 	local anchorPos = {
-		[2] = UDim2.new(1, -234, 0.5, 38),
-		[3] = UDim2.new(0.5, -108, 0, 58),
-		[4] = UDim2.new(0, 18, 0.5, 38),
+		[2] = UDim2.new(1, -254, 0.5, 34),
+		[3] = UDim2.new(0.5, -108, 0, 62),
+		[4] = UDim2.new(0, 38, 0.5, 34),
 	}
 	for _, pIdx in ipairs(G.activePlayers) do
 		if pIdx ~= 1 and pIdx ~= skipSeat and #G.hands[pIdx] > 0 then
@@ -2040,6 +2042,11 @@ end
 function FN.renderSeats()
 	myChipPill.Text = FN.fmtShortVND(saveState.Chips)
 	myCntLbl.Text = tostring(#G.hands[1])
+	local myActive = (not G.gameOver) and (not G.dealing) and (G.turn == 1)
+	myHalo.Visible = myActive
+	mySeatStroke.Color = myActive and Color3.fromRGB(255, 224, 96) or Color3.fromRGB(218, 180, 74)
+	mySeatStroke.Thickness = myActive and 2.5 or 1.5
+	mySeatStroke.Transparency = myActive and 0.05 or 0.25
 	local _, tierName = FN.getBetTier(saveState.Bet)
 	local mTag = (saveState.Mode == 1) and "Đếm Lá" or ((saveState.Mode == 2) and "Nhất Ăn Tất" or "Tiến Lên Miền Nam")
 	gameBetLbl.Text = FN.fmtChips(saveState.Bet) .. " VND · " .. mTag
@@ -2712,11 +2719,19 @@ function FN.loadRobloxAvatars()
 			if pick and seatUI[seatIdx] then
 				SEAT_NAMES[seatIdx] = pick.name
 				if seatUI[seatIdx].nameLbl then seatUI[seatIdx].nameLbl.Text = pick.name end
-				local okT, url = pcall(function()
-					return Players:GetUserThumbnailAsync(pick.id, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
-				end)
-				if okT and type(url) == "string" and #url > 0 and seatUI[seatIdx].av then
-					seatUI[seatIdx].av.Image = url
+				local thumbUrl = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(pick.id) .. "&w=150&h=150"
+				for _ = 1, 2 do
+					local okT, url, ready = pcall(function()
+						return Players:GetUserThumbnailAsync(pick.id, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+					end)
+					if okT and ready and type(url) == "string" and #url > 0 then
+						thumbUrl = url
+						break
+					end
+					task.wait(0.25)
+				end
+				if seatUI[seatIdx].av then
+					seatUI[seatIdx].av.Image = thumbUrl
 				end
 			end
 		end
