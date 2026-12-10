@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.7 - NANG CAP DO HOA CASINO VIP 3D (BONG BAI + NUT NOI + BAN GO CAO CAP + KHAY BAI)
+-- TIEN LEN MIEN NAM v7.8 - MAT BAI TRANG SU SAC NET + TOI UU DO HOA CASINO VIP
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -712,32 +712,19 @@ function FN.makeCardView(parent, card, w, h, zBase, interactive)
 	local isRed = (card.suit == 3 or card.suit == 4)
 	local txtCol = isRed and Color3.fromRGB(214, 30, 42) or Color3.fromRGB(24, 28, 38)
 	local f = Instance.new(interactive and "TextButton" or "Frame")
-	f.Size = UDim2.fromOffset(w, h); f.BackgroundColor3 = Color3.fromRGB(252, 251, 246); f.BorderSizePixel = 0; f.ZIndex = zBase
+	f.Size = UDim2.fromOffset(w, h); f.BackgroundColor3 = Color3.fromRGB(255, 255, 255); f.BorderSizePixel = 0; f.ZIndex = zBase
 	if interactive then f.Text = ""; f.AutoButtonColor = false end
 	f.Parent = parent
 	addCorner(f, math.max(5, math.floor(w * 0.12)))
-	local st = addStroke(f, Color3.fromRGB(164, 170, 184), 1.2)
-	addGrad(f, Color3.fromRGB(255, 255, 253), Color3.fromRGB(234, 231, 222), 135)
+	local st = addStroke(f, Color3.fromRGB(148, 156, 172), 1.35)
+	addGrad(f, Color3.fromRGB(255, 255, 255), Color3.fromRGB(246, 244, 238), 160)
 
-	if w >= 44 then
-		local sh = Instance.new("Frame")
-		sh.Name = "CardShadow"
-		sh.Size = UDim2.new(1, 2, 1, 3); sh.Position = UDim2.fromOffset(2, 3)
-		sh.BackgroundColor3 = Color3.fromRGB(4, 10, 14); sh.BackgroundTransparency = 0.72; sh.BorderSizePixel = 0
-		sh.ZIndex = math.max(1, zBase - 1); sh.Parent = f
-		addCorner(sh, math.max(5, math.floor(w * 0.12)))
-	end
 	if w >= 48 then
 		local inB = Instance.new("Frame")
 		inB.Size = UDim2.new(1, -6, 1, -6); inB.Position = UDim2.fromOffset(3, 3)
 		inB.BackgroundTransparency = 1; inB.ZIndex = zBase + 1; inB.Parent = f
 		addCorner(inB, math.max(3, math.floor(w * 0.08)))
-		addStroke(inB, Color3.fromRGB(214, 208, 196), 0.9, 0.58)
-		local sheen = Instance.new("Frame")
-		sheen.Size = UDim2.new(1, -6, 0.28, 0); sheen.Position = UDim2.fromOffset(3, 2)
-		sheen.BackgroundColor3 = Color3.fromRGB(255, 255, 255); sheen.BackgroundTransparency = 0.76; sheen.BorderSizePixel = 0
-		sheen.ZIndex = zBase + 1; sheen.Parent = f
-		addCorner(sheen, math.max(3, math.floor(w * 0.08)))
+		addStroke(inB, Color3.fromRGB(224, 220, 212), 0.85, 0.52)
 	end
 
 	local rLbl = Instance.new("TextLabel")
@@ -1018,11 +1005,6 @@ function FN.renderHallCarousel(slideDir)
 			innerFrame.Size = UDim2.new(1, -8, 1, -8); innerFrame.Position = UDim2.fromOffset(4, 4)
 			innerFrame.BackgroundTransparency = 1; innerFrame.ZIndex = 9; innerFrame.Parent = card
 			addCorner(innerFrame, 16); addStroke(innerFrame, Color3.fromRGB(255, 255, 255), 1.0, canAfford and 0.82 or 0.90)
-
-			local cardSh = Instance.new("Frame")
-			cardSh.Size = UDim2.new(1, 4, 1, 6); cardSh.Position = UDim2.fromOffset(0, 4)
-			cardSh.BackgroundColor3 = Color3.fromRGB(2, 6, 10); cardSh.BackgroundTransparency = 0.56; cardSh.BorderSizePixel = 0; cardSh.ZIndex = 7; cardSh.Parent = card
-			addCorner(cardSh, 22)
 
 			local topAccent = Instance.new("Frame")
 			topAccent.Size = UDim2.fromOffset(72, 3); topAccent.Position = UDim2.new(0.5, -36, 0, 8)
