@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.5 - XEP BAI + CHUYEN 3 BAN/TRANG + 12 BAN TOI 100 TY
+-- TIEN LEN MIEN NAM v7.7 - NANG CAP DO HOA CASINO VIP 3D (BONG BAI + NUT NOI + BAN GO CAO CAP + KHAY BAI)
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -36,10 +36,10 @@ local THEME = {
 local HALLS = {
 	{ Name = "BÀN TẬP SỰ",           MinBet = 50000,     MaxBet = 250000,     Step = 25000,    DefaultBet = 50000,     CardTop = Color3.fromRGB(24, 152, 98),  CardBot = Color3.fromRGB(10, 74, 48),  Felt = Color3.fromRGB(20, 108, 52), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 1,  suit = 1 } },
 	{ Name = "BÀN PHỔ THÔNG",        MinBet = 250000,    MaxBet = 1000000,    Step = 50000,    DefaultBet = 250000,    CardTop = Color3.fromRGB(20, 134, 148), CardBot = Color3.fromRGB(10, 62, 76),  Felt = Color3.fromRGB(16, 94, 86),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 6,  suit = 3 } },
-	{ Name = "BÀN NHÀ GIÀU MỚI NỔI", MinBet = 1000000,   MaxBet = 5000000,    Step = 250000,   DefaultBet = 1000000,   CardTop = Color3.fromRGB(38, 118, 214), CardBot = Color3.fromRGB(16, 52, 118), Felt = Color3.fromRGB(18, 72, 122), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 8,  suit = 2 } },
-	{ Name = "BÀN ĐẠI GIA",          MinBet = 5000000,   MaxBet = 25000000,   Step = 1000000,  DefaultBet = 5000000,   CardTop = Color3.fromRGB(116, 68, 208), CardBot = Color3.fromRGB(52, 26, 108), Felt = Color3.fromRGB(46, 36, 106), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 9,  suit = 4 } },
-	{ Name = "BÀN CAO THỦ",          MinBet = 25000000,  MaxBet = 100000000,  Step = 5000000,  DefaultBet = 25000000,  CardTop = Color3.fromRGB(198, 48, 68),  CardBot = Color3.fromRGB(92, 18, 30),  Felt = Color3.fromRGB(106, 24, 38), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 10, suit = 3 } },
-	{ Name = "BÀN ĐẠI CAO THỦ",      MinBet = 100000000, MaxBet = 250000000,  Step = 10000000, DefaultBet = 100000000, CardTop = Color3.fromRGB(204, 106, 32), CardBot = Color3.fromRGB(98, 42, 12),  Felt = Color3.fromRGB(78, 46, 22),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 11, suit = 2 } },
+	{ Name = "BÀN CAO THỦ",          MinBet = 1000000,   MaxBet = 5000000,    Step = 250000,   DefaultBet = 1000000,   CardTop = Color3.fromRGB(198, 48, 68),  CardBot = Color3.fromRGB(92, 18, 30),  Felt = Color3.fromRGB(106, 24, 38), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 8,  suit = 2 } },
+	{ Name = "BÀN ĐẠI CAO THỦ",      MinBet = 5000000,   MaxBet = 25000000,   Step = 1000000,  DefaultBet = 5000000,   CardTop = Color3.fromRGB(204, 106, 32), CardBot = Color3.fromRGB(98, 42, 12),  Felt = Color3.fromRGB(78, 46, 22),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 9,  suit = 4 } },
+	{ Name = "BÀN NHÀ GIÀU MỚI NỔI", MinBet = 25000000,  MaxBet = 100000000,  Step = 5000000,  DefaultBet = 25000000,  CardTop = Color3.fromRGB(38, 118, 214), CardBot = Color3.fromRGB(16, 52, 118), Felt = Color3.fromRGB(18, 72, 122), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 10, suit = 3 } },
+	{ Name = "BÀN ĐẠI GIA",          MinBet = 100000000, MaxBet = 250000000,  Step = 10000000, DefaultBet = 100000000, CardTop = Color3.fromRGB(116, 68, 208), CardBot = Color3.fromRGB(52, 26, 108), Felt = Color3.fromRGB(46, 36, 106), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 11, suit = 2 } },
 	{ Name = "BÀN THẦN BÀI",         MinBet = 250000000, MaxBet = 500000000,  Step = 25000000, DefaultBet = 250000000, CardTop = Color3.fromRGB(188, 138, 34), CardBot = Color3.fromRGB(84, 58, 12),  Felt = Color3.fromRGB(62, 50, 20),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 12, suit = 1 } },
 	{ Name = "BÀN HOÀNG GIA",        MinBet = 500000000,   MaxBet = 1000000000,   Step = 50000000,   DefaultBet = 500000000,   CardTop = Color3.fromRGB(164, 28, 76),  CardBot = Color3.fromRGB(66, 10, 34),  Felt = Color3.fromRGB(82, 18, 46),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 13, suit = 4 } },
 	{ Name = "BÀN TỶ PHÚ",           MinBet = 1000000000,  MaxBet = 5000000000,   Step = 250000000,  DefaultBet = 1000000000,  CardTop = Color3.fromRGB(16, 146, 122), CardBot = Color3.fromRGB(8, 56, 52),   Felt = Color3.fromRGB(14, 88, 74),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 11, suit = 4 } },
@@ -654,9 +654,20 @@ local function makeBtn(parent, text, size, pos, cTop, cBot, radius, opts)
 
 	local gloss = Instance.new("Frame")
 	gloss.Size = UDim2.new(1, -6, 0.44, 0); gloss.Position = UDim2.fromOffset(3, 2)
-	gloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255); gloss.BackgroundTransparency = 0.84; gloss.BorderSizePixel = 0
+	gloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255); gloss.BackgroundTransparency = 0.80; gloss.BorderSizePixel = 0
 	gloss.ZIndex = btn.ZIndex + 1; gloss.Parent = btn
 	addCorner(gloss, math.max(3, (radius or 10) - 2))
+
+	local topRim = Instance.new("Frame")
+	topRim.Size = UDim2.new(1, -14, 0, 1); topRim.Position = UDim2.fromOffset(7, 1)
+	topRim.BackgroundColor3 = Color3.fromRGB(255, 255, 255); topRim.BackgroundTransparency = 0.56; topRim.BorderSizePixel = 0
+	topRim.ZIndex = btn.ZIndex + 1; topRim.Parent = btn
+
+	local botLip = Instance.new("Frame")
+	botLip.Size = UDim2.new(1, -8, 0, 3); botLip.Position = UDim2.new(0, 4, 1, -4)
+	botLip.BackgroundColor3 = Color3.fromRGB(4, 8, 12); botLip.BackgroundTransparency = 0.68; botLip.BorderSizePixel = 0
+	botLip.ZIndex = btn.ZIndex + 1; botLip.Parent = btn
+	addCorner(botLip, 2)
 
 	local textLeft = 0
 	if opts.Icon and ASSET[opts.Icon] then
@@ -691,7 +702,9 @@ function FN.setCardZ(cardView, z)
 	if not cardView then return end
 	cardView.ZIndex = z
 	for _, ch in ipairs(cardView:GetChildren()) do
-		if ch:IsA("GuiObject") then ch.ZIndex = z + 1 end
+		if ch:IsA("GuiObject") then
+			ch.ZIndex = (ch.Name == "CardShadow") and math.max(1, z - 1) or (z + 1)
+		end
 	end
 end
 
@@ -706,12 +719,25 @@ function FN.makeCardView(parent, card, w, h, zBase, interactive)
 	local st = addStroke(f, Color3.fromRGB(164, 170, 184), 1.2)
 	addGrad(f, Color3.fromRGB(255, 255, 253), Color3.fromRGB(234, 231, 222), 135)
 
+	if w >= 44 then
+		local sh = Instance.new("Frame")
+		sh.Name = "CardShadow"
+		sh.Size = UDim2.new(1, 2, 1, 3); sh.Position = UDim2.fromOffset(2, 3)
+		sh.BackgroundColor3 = Color3.fromRGB(4, 10, 14); sh.BackgroundTransparency = 0.72; sh.BorderSizePixel = 0
+		sh.ZIndex = math.max(1, zBase - 1); sh.Parent = f
+		addCorner(sh, math.max(5, math.floor(w * 0.12)))
+	end
 	if w >= 48 then
 		local inB = Instance.new("Frame")
 		inB.Size = UDim2.new(1, -6, 1, -6); inB.Position = UDim2.fromOffset(3, 3)
 		inB.BackgroundTransparency = 1; inB.ZIndex = zBase + 1; inB.Parent = f
 		addCorner(inB, math.max(3, math.floor(w * 0.08)))
-		addStroke(inB, Color3.fromRGB(210, 206, 196), 0.9, 0.65)
+		addStroke(inB, Color3.fromRGB(214, 208, 196), 0.9, 0.58)
+		local sheen = Instance.new("Frame")
+		sheen.Size = UDim2.new(1, -6, 0.28, 0); sheen.Position = UDim2.fromOffset(3, 2)
+		sheen.BackgroundColor3 = Color3.fromRGB(255, 255, 255); sheen.BackgroundTransparency = 0.76; sheen.BorderSizePixel = 0
+		sheen.ZIndex = zBase + 1; sheen.Parent = f
+		addCorner(sheen, math.max(3, math.floor(w * 0.08)))
 	end
 
 	local rLbl = Instance.new("TextLabel")
@@ -807,7 +833,7 @@ confirmOv.Text = ""; confirmOv.AutoButtonColor = false; confirmOv.Active = true;
 local confirmBox = Instance.new("Frame")
 confirmBox.Size = UDim2.fromOffset(348, 152); confirmBox.Position = UDim2.fromScale(0.5, 0.5); confirmBox.AnchorPoint = Vector2.new(0.5, 0.5)
 confirmBox.BackgroundColor3 = Color3.fromRGB(14, 36, 30); confirmBox.BorderSizePixel = 0; confirmBox.Active = true; confirmBox.ZIndex = 81; confirmBox.Parent = confirmOv
-addCorner(confirmBox, 16); addStroke(confirmBox, THEME.TextGold, 2.0)
+addCorner(confirmBox, 16); addStroke(confirmBox, THEME.TextGold, 2.0); addGrad(confirmBox, Color3.fromRGB(20, 52, 46), Color3.fromRGB(8, 20, 22), 135)
 
 local confirmTtl = Instance.new("TextLabel"); confirmTtl.Size = UDim2.new(1, -24, 0, 26); confirmTtl.Position = UDim2.fromOffset(12, 12); confirmTtl.BackgroundTransparency = 1; confirmTtl.TextColor3 = THEME.TextGold; confirmTtl.Font = THEME.FontBold; confirmTtl.TextSize = 14; confirmTtl.ZIndex = 82; confirmTtl.Parent = confirmBox
 local confirmMsg = Instance.new("TextLabel"); confirmMsg.Size = UDim2.new(1, -28, 0, 46); confirmMsg.Position = UDim2.fromOffset(14, 42); confirmMsg.BackgroundTransparency = 1; confirmMsg.TextColor3 = THEME.TextMain; confirmMsg.Font = THEME.FontBody; confirmMsg.TextSize = 12; confirmMsg.TextWrapped = true; confirmMsg.ZIndex = 82; confirmMsg.Parent = confirmBox
@@ -857,6 +883,16 @@ end))
 -- ============================================================
 local lobbyFrame = Instance.new("Frame")
 lobbyFrame.Size = UDim2.fromScale(1, 1); lobbyFrame.BackgroundTransparency = 1; lobbyFrame.ZIndex = 5; lobbyFrame.Parent = mainFrame
+do
+	local lobGlowTop = Instance.new("Frame")
+	lobGlowTop.Size = UDim2.fromOffset(620, 180); lobGlowTop.Position = UDim2.new(0.5, -310, 0, -40)
+	lobGlowTop.BackgroundColor3 = Color3.fromRGB(252, 206, 78); lobGlowTop.BackgroundTransparency = 0.92; lobGlowTop.BorderSizePixel = 0; lobGlowTop.ZIndex = 5; lobGlowTop.Parent = lobbyFrame
+	addCorner(lobGlowTop, 90)
+	local lobGlowMid = Instance.new("Frame")
+	lobGlowMid.Size = UDim2.fromOffset(760, 260); lobGlowMid.Position = UDim2.new(0.5, -380, 0, 140)
+	lobGlowMid.BackgroundColor3 = Color3.fromRGB(24, 152, 114); lobGlowMid.BackgroundTransparency = 0.90; lobGlowMid.BorderSizePixel = 0; lobGlowMid.ZIndex = 5; lobGlowMid.Parent = lobbyFrame
+	addCorner(lobGlowMid, 130)
+end
 
 local lobbyGlow = Instance.new("Frame")
 lobbyGlow.Size = UDim2.fromOffset(720, 290); lobbyGlow.Position = UDim2.new(0.5, -360, 0, 128)
@@ -983,10 +1019,22 @@ function FN.renderHallCarousel(slideDir)
 			innerFrame.BackgroundTransparency = 1; innerFrame.ZIndex = 9; innerFrame.Parent = card
 			addCorner(innerFrame, 16); addStroke(innerFrame, Color3.fromRGB(255, 255, 255), 1.0, canAfford and 0.82 or 0.90)
 
+			local cardSh = Instance.new("Frame")
+			cardSh.Size = UDim2.new(1, 4, 1, 6); cardSh.Position = UDim2.fromOffset(0, 4)
+			cardSh.BackgroundColor3 = Color3.fromRGB(2, 6, 10); cardSh.BackgroundTransparency = 0.56; cardSh.BorderSizePixel = 0; cardSh.ZIndex = 7; cardSh.Parent = card
+			addCorner(cardSh, 22)
+
 			local topAccent = Instance.new("Frame")
 			topAccent.Size = UDim2.fromOffset(72, 3); topAccent.Position = UDim2.new(0.5, -36, 0, 8)
 			topAccent.BackgroundColor3 = canAfford and THEME.TextGold or Color3.fromRGB(140, 148, 160); topAccent.BorderSizePixel = 0; topAccent.ZIndex = 10; topAccent.Parent = card
 			addCorner(topAccent, 2)
+
+			local tierTag = Instance.new("TextLabel")
+			tierTag.Size = UDim2.fromOffset(44, 16); tierTag.Position = UDim2.new(1, -54, 0, 10)
+			tierTag.BackgroundColor3 = Color3.fromRGB(8, 16, 20); tierTag.BackgroundTransparency = 0.34; tierTag.BorderSizePixel = 0
+			tierTag.Text = "#" .. tostring(idx); tierTag.TextColor3 = canAfford and THEME.TextGold or THEME.TextMuted
+			tierTag.Font = THEME.FontBold; tierTag.TextSize = 9; tierTag.ZIndex = 11; tierTag.Parent = card
+			addCorner(tierTag, 8); addStroke(tierTag, canAfford and THEME.TextGold or Color3.fromRGB(110, 118, 128), 1.0, 0.45)
 
 			local shine = Instance.new("Frame")
 			shine.Size = UDim2.new(1, -16, 0, 114); shine.Position = UDim2.fromOffset(8, 10)
@@ -1098,7 +1146,7 @@ betOv.Text = ""; betOv.AutoButtonColor = false; betOv.Active = true; betOv.Modal
 local betBox = Instance.new("Frame")
 betBox.Size = UDim2.fromOffset(496, 326); betBox.Position = UDim2.fromScale(0.5, 0.5); betBox.AnchorPoint = Vector2.new(0.5, 0.5)
 betBox.BackgroundColor3 = Color3.fromRGB(12, 34, 28); betBox.BorderSizePixel = 0; betBox.Active = true; betBox.ZIndex = 66; betBox.Parent = betOv
-addCorner(betBox, 18); addStroke(betBox, THEME.TextGold, 2.2)
+addCorner(betBox, 18); addStroke(betBox, THEME.TextGold, 2.2); addGrad(betBox, Color3.fromRGB(20, 54, 46), Color3.fromRGB(8, 20, 24), 135)
 
 local betTitle = Instance.new("TextLabel"); betTitle.Size = UDim2.new(1, -24, 0, 26); betTitle.Position = UDim2.fromOffset(12, 12); betTitle.BackgroundTransparency = 1
 betTitle.Text = "THIẾT LẬP BÀN CHƠI"; betTitle.TextColor3 = THEME.TextGold; betTitle.Font = THEME.FontBold; betTitle.TextSize = 15; betTitle.ZIndex = 67; betTitle.Parent = betBox
@@ -1347,10 +1395,26 @@ feltCenterCore.Size = UDim2.fromOffset(290, 126); feltCenterCore.Position = UDim
 feltCenterCore.BackgroundColor3 = Color3.fromRGB(255, 240, 184); feltCenterCore.BackgroundTransparency = 0.92; feltCenterCore.BorderSizePixel = 0; feltCenterCore.ZIndex = 8; feltCenterCore.Parent = tableFelt
 addCorner(feltCenterCore, 63)
 
+local feltOuterRing = Instance.new("Frame")
+feltOuterRing.Size = UDim2.new(1, -26, 1, -22); feltOuterRing.Position = UDim2.fromOffset(13, 11)
+feltOuterRing.BackgroundTransparency = 1; feltOuterRing.ZIndex = 8; feltOuterRing.Parent = tableFelt
+addCorner(feltOuterRing, 122); addStroke(feltOuterRing, Color3.fromRGB(255, 226, 134), 1.0, 0.78)
+
 local feltInnerRing = Instance.new("Frame")
 feltInnerRing.Size = UDim2.new(1, -44, 1, -36); feltInnerRing.Position = UDim2.fromOffset(22, 18)
 feltInnerRing.BackgroundTransparency = 1; feltInnerRing.ZIndex = 8; feltInnerRing.Parent = tableFelt
-addCorner(feltInnerRing, 114); addStroke(feltInnerRing, Color3.fromRGB(244, 206, 104), 1.3, 0.62)
+addCorner(feltInnerRing, 114); addStroke(feltInnerRing, Color3.fromRGB(244, 206, 104), 1.4, 0.54)
+
+for _, dp in ipairs({
+	UDim2.new(0.5, -3, 0, 15),
+	UDim2.new(0.5, -3, 1, -21),
+	UDim2.new(0, 19, 0.5, -3),
+	UDim2.new(1, -25, 0.5, -3),
+}) do
+	local dm = Instance.new("Frame")
+	dm.Size = UDim2.fromOffset(6, 6); dm.Position = dp; dm.Rotation = 45
+	dm.BackgroundColor3 = Color3.fromRGB(255, 226, 128); dm.BackgroundTransparency = 0.42; dm.BorderSizePixel = 0; dm.ZIndex = 8; dm.Parent = tableFelt
+end
 
 local feltWatermark = Instance.new("TextLabel")
 feltWatermark.Size = UDim2.fromOffset(320, 28); feltWatermark.Position = UDim2.new(0.5, -160, 0.5, -22)
@@ -1389,11 +1453,13 @@ coinFxLayer.Size = UDim2.fromScale(1, 1); coinFxLayer.BackgroundTransparency = 1
 local tableComboLbl = { Text = "", Visible = false }
 
 local chopBanner = Instance.new("TextLabel")
-chopBanner.Size = UDim2.fromOffset(310, 38); chopBanner.Position = UDim2.new(0.5, -155, 0.5, -74)
-chopBanner.BackgroundColor3 = Color3.fromRGB(186, 36, 46); chopBanner.BorderSizePixel = 0
-chopBanner.Text = ""; chopBanner.TextColor3 = Color3.fromRGB(255, 236, 128); chopBanner.Font = THEME.FontBold; chopBanner.TextSize = 16
+chopBanner.Size = UDim2.fromOffset(316, 40); chopBanner.Position = UDim2.new(0.5, -158, 0.5, -74)
+chopBanner.BackgroundColor3 = Color3.fromRGB(204, 38, 52); chopBanner.BorderSizePixel = 0
+chopBanner.Text = ""; chopBanner.TextColor3 = Color3.fromRGB(255, 238, 134); chopBanner.Font = THEME.FontBold; chopBanner.TextSize = 16
 chopBanner.Visible = false; chopBanner.ZIndex = 35; chopBanner.Parent = tableFelt
-addCorner(chopBanner, 12); addStroke(chopBanner, THEME.TextGold, 2.2)
+addCorner(chopBanner, 14); addStroke(chopBanner, THEME.TextGold, 2.4)
+addGrad(chopBanner, Color3.fromRGB(224, 54, 62), Color3.fromRGB(122, 16, 26), 90)
+local chopTxtSt = Instance.new("UIStroke"); chopTxtSt.Color = Color3.fromRGB(36, 8, 12); chopTxtSt.Thickness = 2.0; chopTxtSt.Parent = chopBanner
 
 -- 3 Modern Circular Avatar AI Seats
 local seatUI = {}
@@ -1478,6 +1544,12 @@ local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀN
 bombAlertBtn.Visible = false
 local curBestBomb = nil
 
+local handDock = Instance.new("Frame")
+handDock.Size = UDim2.new(1, -64, 0, 86); handDock.Position = UDim2.new(0, 32, 1, -90)
+handDock.BackgroundColor3 = Color3.fromRGB(10, 24, 24); handDock.BackgroundTransparency = 0.42; handDock.BorderSizePixel = 0; handDock.ZIndex = 16; handDock.Parent = gameFrame
+addCorner(handDock, 22); addStroke(handDock, Color3.fromRGB(238, 198, 96), 1.2, 0.68)
+addGrad(handDock, Color3.fromRGB(22, 48, 44), Color3.fromRGB(6, 14, 18), 90)
+
 local handArea = Instance.new("Frame")
 handArea.Size = UDim2.new(1, 0, 0, 102); handArea.Position = UDim2.new(0, 0, 1, -104)
 handArea.BackgroundTransparency = 1; handArea.ZIndex = 18; handArea.Parent = gameFrame
@@ -1492,7 +1564,7 @@ endBannerLbl.Size = UDim2.new(1, 0, 0, 26); endBannerLbl.Position = UDim2.fromOf
 endBannerLbl.BackgroundColor3 = Color3.fromRGB(10, 24, 22); endBannerLbl.BackgroundTransparency = 0.14; endBannerLbl.BorderSizePixel = 0
 endBannerLbl.Text = ""; endBannerLbl.TextColor3 = THEME.TextGold; endBannerLbl.Font = THEME.FontBold; endBannerLbl.TextSize = 12
 endBannerLbl.ZIndex = 53; endBannerLbl.Parent = endBar
-addCorner(endBannerLbl, 13); addStroke(endBannerLbl, THEME.TextGold, 1.5)
+addCorner(endBannerLbl, 13); addStroke(endBannerLbl, THEME.TextGold, 1.8); addGrad(endBannerLbl, Color3.fromRGB(24, 58, 52), Color3.fromRGB(8, 22, 22), 90)
 
 local resLobby = makeBtn(endBar, "VỀ SẢNH",   UDim2.fromOffset(124, 38), UDim2.fromOffset(6, 34),   Color3.fromRGB(52, 74, 76), Color3.fromRGB(28, 42, 46), 19, { TextSize = 12, ZIndex = 53 })
 local resNext  = makeBtn(endBar, "CHƠI TIẾP", UDim2.fromOffset(168, 38), UDim2.fromOffset(138, 34), Color3.fromRGB(48, 206, 112), Color3.fromRGB(20, 132, 66), 19, { Icon = "play", IconSize = 14, IconPad = 20, TextSize = 13, Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 53 })
@@ -1524,8 +1596,20 @@ function FN.spawnCoinTransfer(fromP, toP, amount)
 			TweenService:Create(c, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
 				Position = pTo + UDim2.fromOffset(math.random(-10, 10), math.random(-8, 8)),
 				Size = UDim2.fromOffset(16, 16),
+				Rotation = math.random(-160, 160),
 			}):Play()
-			task.delay(0.48, function() if c and c.Parent then c:Destroy() end end)
+			local sp = Instance.new("Frame")
+			sp.Size = UDim2.fromOffset(6, 6); sp.Position = pFrom + UDim2.fromOffset(math.random(-16, 16), math.random(-12, 12))
+			sp.Rotation = 45; sp.BackgroundColor3 = Color3.fromRGB(255, 232, 126); sp.BackgroundTransparency = 0.15; sp.BorderSizePixel = 0; sp.ZIndex = 37; sp.Parent = coinFxLayer
+			TweenService:Create(sp, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = sp.Position + UDim2.fromOffset(math.random(-28, 28), math.random(-28, 20)),
+				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(2, 2),
+			}):Play()
+			task.delay(0.48, function()
+				if c and c.Parent then c:Destroy() end
+				if sp and sp.Parent then sp:Destroy() end
+			end)
 		end)
 	end
 	if amount and amount > 0 then
