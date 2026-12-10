@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.0 - MAT LUNG BAI XANH HOANG GIA + HINH NGUOI J Q K
+-- TIEN LEN MIEN NAM v7.1 - XOA SO GOC DUOI LA BAI
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -637,12 +637,6 @@ function FN.makeCardView(parent, card, w, h, zBase, interactive)
 		end
 	end
 
-	if w >= 50 and not (courtKey and ASSET[courtKey]) then
-		local bLbl = Instance.new("TextLabel")
-		bLbl.Size = UDim2.fromOffset(math.floor(w * 0.44), math.floor(h * 0.22)); bLbl.Position = UDim2.new(1, -math.floor(w * 0.44) - 4, 1, -math.floor(h * 0.22) - 2)
-		bLbl.BackgroundTransparency = 1; bLbl.Text = RANK_LABELS[card.rank]; bLbl.TextColor3 = txtCol; bLbl.TextTransparency = 0.25
-		bLbl.Font = THEME.FontBold; bLbl.TextSize = math.max(9, math.floor(w * 0.22)); bLbl.TextXAlignment = Enum.TextXAlignment.Right; bLbl.Rotation = 180; bLbl.ZIndex = zBase + 1; bLbl.Parent = f
-	end
 	return f, st
 end
 
