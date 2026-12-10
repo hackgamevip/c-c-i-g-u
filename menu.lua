@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v9.9 - BAC RAN TOI THUONG (+6 RAN MOI) + ME CUNG DA 3D + NUT VE SANH ICON NHA
+-- SNAKE ARCADE v10.0 - NUT MENU ICON NHA + BO ICON NUT CHOI TIEP / CHOI LAI / VE SANH
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1523,6 +1523,85 @@ function GFX.buildHomeIcon(parent, sizePx, pos, z)
 	door.ZIndex = (z or 10) + 2
 	door.Parent = body
 	addCorner(door, 1)
+
+	return wrap
+end
+
+function GFX.buildPlayIcon(parent, sizePx, pos, z)
+	local s = sizePx or 18
+	local wrap = Instance.new("Frame")
+	wrap.Size = UDim2.fromOffset(s, s)
+	wrap.Position = pos or UDim2.fromScale(0.5, 0.5)
+	wrap.AnchorPoint = Vector2.new(0.5, 0.5)
+	wrap.BackgroundTransparency = 1
+	wrap.BorderSizePixel = 0
+	wrap.ZIndex = z or 10
+	wrap.Parent = parent
+
+	-- Vong tron vien trang mo bao quanh nut Play
+	local ring = Instance.new("Frame")
+	ring.Size = UDim2.fromOffset(s, s)
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ring.BackgroundTransparency = 0.84
+	ring.BorderSizePixel = 0
+	ring.ZIndex = (z or 10)
+	ring.Parent = wrap
+	addCorner(ring, 99)
+	addStroke(ring, Color3.fromRGB(242, 250, 255), 1.6)
+
+	-- Tam giac Play trang sac net o giua
+	local tri = Instance.new("TextLabel")
+	tri.Size = UDim2.fromScale(1, 1)
+	tri.Position = UDim2.fromOffset(1, 0)
+	tri.BackgroundTransparency = 1
+	tri.Text = "▶"
+	tri.TextColor3 = Color3.fromRGB(248, 252, 255)
+	tri.Font = THEME.FontHead
+	tri.TextSize = math.max(9, math.floor(s * 0.58))
+	tri.ZIndex = (z or 10) + 2
+	tri.Parent = wrap
+
+	return wrap
+end
+
+function GFX.buildReplayIcon(parent, sizePx, pos, z)
+	local s = sizePx or 18
+	local wrap = Instance.new("Frame")
+	wrap.Size = UDim2.fromOffset(s, s)
+	wrap.Position = pos or UDim2.fromScale(0.5, 0.5)
+	wrap.AnchorPoint = Vector2.new(0.5, 0.5)
+	wrap.BackgroundTransparency = 1
+	wrap.BorderSizePixel = 0
+	wrap.ZIndex = z or 10
+	wrap.Parent = parent
+
+	-- Vong mui ten xoay tron trang sang
+	local ring = Instance.new("Frame")
+	ring.Size = UDim2.fromOffset(math.floor(s * 0.78), math.floor(s * 0.78))
+	ring.Position = UDim2.fromScale(0.5, 0.52)
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.BackgroundTransparency = 1
+	ring.BorderSizePixel = 0
+	ring.ZIndex = (z or 10) + 1
+	ring.Parent = wrap
+	addCorner(ring, 99)
+	addStroke(ring, Color3.fromRGB(246, 250, 255), 2.3)
+
+	-- Dau mui ten xoay theo chieu kim dong ho o goc phai tren
+	local arrow = Instance.new("TextLabel")
+	arrow.Size = UDim2.fromOffset(10, 10)
+	arrow.Position = UDim2.fromScale(0.82, 0.24)
+	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
+	arrow.Rotation = 35
+	arrow.BackgroundTransparency = 1
+	arrow.Text = "▶"
+	arrow.TextColor3 = Color3.fromRGB(248, 252, 255)
+	arrow.Font = THEME.FontHead
+	arrow.TextSize = math.max(8, math.floor(s * 0.48))
+	arrow.ZIndex = (z or 10) + 3
+	arrow.Parent = wrap
 
 	return wrap
 end
@@ -4679,7 +4758,9 @@ function SEC.run5()
 	UI.revGemBtn = revGemBtn
 	UI.revGemLbl = revGemLbl
 
-	UI.goReplayBtn = makeArcadeBtn(gameOverCard, "CHƠI LẠI", UDim2.fromOffset(152, 40), UDim2.fromOffset(16, 170), Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 11, { TextSize = 13, ZIndex = 22, Depth = 4 })
+	local goReplayBtn, _, goReplayFace = makeArcadeBtn(gameOverCard, "CHƠI LẠI", UDim2.fromOffset(152, 40), UDim2.fromOffset(16, 170), Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 11, { TextSize = 13, ZIndex = 22, Depth = 4, LabelPos = UDim2.fromOffset(14, 0), LabelSize = UDim2.new(1, -18, 1, 0) })
+	GFX.buildReplayIcon(goReplayFace, 17, UDim2.new(0, 22, 0.5, 0), 25)
+	UI.goReplayBtn = goReplayBtn
 	local goLobbyBtn, _, goLobbyFace = makeArcadeBtn(gameOverCard, "VỀ SẢNH", UDim2.fromOffset(152, 40), UDim2.fromOffset(178, 170), Color3.fromRGB(154, 82, 214), Color3.fromRGB(100, 38, 172), 11, { TextSize = 13, ZIndex = 22, Depth = 4, LabelPos = UDim2.fromOffset(14, 0), LabelSize = UDim2.new(1, -18, 1, 0) })
 	GFX.buildHomeIcon(goLobbyFace, 18, UDim2.new(0, 22, 0.5, 0), 25)
 	UI.goLobbyBtn = goLobbyBtn
@@ -4722,11 +4803,17 @@ function SEC.run5()
 	pauseStats.Parent = pauseCard
 	UI.pauseStats = pauseStats
 
-	UI.pauseResumeBtn = makeArcadeBtn(pauseCard, "CHƠI TIẾP", UDim2.fromOffset(136, 42), UDim2.fromOffset(16, 96), Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 11, { TextSize = 13, ZIndex = 22, Depth = 4 })
+	local pauseResumeBtn, _, pauseResumeFace = makeArcadeBtn(pauseCard, "CHƠI TIẾP", UDim2.fromOffset(136, 42), UDim2.fromOffset(16, 96), Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 11, { TextSize = 13, ZIndex = 22, Depth = 4, LabelPos = UDim2.fromOffset(14, 0), LabelSize = UDim2.new(1, -18, 1, 0) })
+	GFX.buildPlayIcon(pauseResumeFace, 17, UDim2.new(0, 20, 0.5, 0), 25)
+	UI.pauseResumeBtn = pauseResumeBtn
+
 	local pauseLobbyBtn, _, pauseLobbyFace = makeArcadeBtn(pauseCard, "VỀ SẢNH", UDim2.fromOffset(136, 42), UDim2.fromOffset(164, 96), Color3.fromRGB(154, 82, 214), Color3.fromRGB(100, 38, 172), 11, { TextSize = 13, ZIndex = 22, Depth = 4, LabelPos = UDim2.fromOffset(14, 0), LabelSize = UDim2.new(1, -18, 1, 0) })
 	GFX.buildHomeIcon(pauseLobbyFace, 18, UDim2.new(0, 20, 0.5, 0), 25)
 	UI.pauseLobbyBtn = pauseLobbyBtn
-	UI.pauseReplayBtn = makeArcadeBtn(pauseCard, "CHƠI LẠI TỪ ĐẦU", UDim2.fromOffset(284, 34), UDim2.fromOffset(16, 148), Color3.fromRGB(54, 156, 210), Color3.fromRGB(32, 92, 178), 10, { TextSize = 12, ZIndex = 22, Depth = 3 })
+
+	local pauseReplayBtn, _, pauseReplayFace = makeArcadeBtn(pauseCard, "CHƠI LẠI", UDim2.fromOffset(284, 36), UDim2.fromOffset(16, 148), Color3.fromRGB(54, 156, 210), Color3.fromRGB(32, 92, 178), 10, { TextSize = 13, ZIndex = 22, Depth = 3, LabelPos = UDim2.fromOffset(10, 0), LabelSize = UDim2.new(1, -10, 1, 0) })
+	GFX.buildReplayIcon(pauseReplayFace, 17, UDim2.new(0.5, -46, 0.5, 0), 25)
+	UI.pauseReplayBtn = pauseReplayBtn
 
 	local sidePanel = Instance.new("Frame")
 	sidePanel.Size = UDim2.fromOffset(248, 364)
@@ -4735,9 +4822,9 @@ function SEC.run5()
 	sidePanel.Parent = gamePage
 	UI.sidePanel = sidePanel
 
-	-- Hang diem gon + nut Ve Sanh (icon ngoi nha) + nut Tam dung (II)
+	-- Hang diem gon + 1 nut icon Ngoi Nha duy nhat de mo bang Tam Dung (Choi Tiep / Ve Sanh / Choi Lai)
 	local miniScoreBox = Instance.new("Frame")
-	miniScoreBox.Size = UDim2.fromOffset(158, 34)
+	miniScoreBox.Size = UDim2.fromOffset(198, 34)
 	miniScoreBox.Position = UDim2.fromOffset(0, 0)
 	miniScoreBox.BackgroundColor3 = Color3.fromRGB(20, 24, 44)
 	miniScoreBox.BorderSizePixel = 0
@@ -4746,23 +4833,20 @@ function SEC.run5()
 	addStroke(miniScoreBox, Color3.fromRGB(84, 70, 158), 1.8)
 
 	local liveScoreLbl = Instance.new("TextLabel")
-	liveScoreLbl.Size = UDim2.new(1, -10, 1, 0)
-	liveScoreLbl.Position = UDim2.fromOffset(6, 0)
+	liveScoreLbl.Size = UDim2.new(1, -12, 1, 0)
+	liveScoreLbl.Position = UDim2.fromOffset(8, 0)
 	liveScoreLbl.BackgroundTransparency = 1
-	liveScoreLbl.Text = "Điểm: 0 | +0 Xu"
+	liveScoreLbl.Text = "Điểm: 0 | +0 Xu | +0 KC"
 	liveScoreLbl.TextColor3 = THEME.TextGold
 	liveScoreLbl.Font = THEME.FontHead
-	liveScoreLbl.TextSize = 10
+	liveScoreLbl.TextSize = 11
 	liveScoreLbl.TextXAlignment = Enum.TextXAlignment.Left
 	liveScoreLbl.Parent = miniScoreBox
 	addTextOutline(liveScoreLbl, 1.3, THEME.Outline)
 	UI.liveScoreLbl = liveScoreLbl
 
-	local sideHomeBtn, _, sideHomeFace = makeArcadeBtn(sidePanel, "", UDim2.fromOffset(40, 34), UDim2.fromOffset(163, 0), Color3.fromRGB(142, 74, 214), Color3.fromRGB(92, 34, 168), 10, { Depth = 3, Stroke = 1.8 })
-	GFX.buildHomeIcon(sideHomeFace, 18, UDim2.fromScale(0.5, 0.5), 10)
-	UI.sideHomeBtn = sideHomeBtn
-
-	local pauseBtn, pauseLbl = makeArcadeBtn(sidePanel, "II", UDim2.fromOffset(40, 34), UDim2.fromOffset(208, 0), Color3.fromRGB(54, 156, 210), Color3.fromRGB(32, 92, 178), 10, { TextSize = 13, Depth = 3, Stroke = 1.8 })
+	local pauseBtn, pauseLbl, pauseFace = makeArcadeBtn(sidePanel, "", UDim2.fromOffset(44, 34), UDim2.fromOffset(204, 0), Color3.fromRGB(142, 74, 214), Color3.fromRGB(92, 34, 168), 10, { Depth = 3, Stroke = 1.8 })
+	GFX.buildHomeIcon(pauseFace, 19, UDim2.fromScale(0.5, 0.5), 10)
 	UI.pauseBtn = pauseBtn
 	UI.pauseLbl = pauseLbl
 
@@ -5435,7 +5519,6 @@ local function reviveRun(useGems)
 	Game.buffs.Invuln = 3.0
 	Game.stepTimer = 0
 	Game.paused = false
-	UI.pauseLbl.Text = "II"
 	UI.pauseCard.Visible = false
 	UI.gameOverCard.Visible = false
 	Game.playing = true
@@ -5474,7 +5557,6 @@ local function startNewRun()
 		UI.boardStroke.Color = modeColors[state.GameMode] or Color3.fromRGB(112, 86, 214)
 	end
 	Game.paused = false
-	UI.pauseLbl.Text = "II"
 	Game.playing = true
 
 	buildMazeObstacles()
@@ -5950,12 +6032,10 @@ end)
 local function setGamePaused(val)
 	if not Game.playing then
 		Game.paused = false
-		UI.pauseLbl.Text = "II"
-		UI.pauseCard.Visible = false
+			UI.pauseCard.Visible = false
 		return
 	end
 	Game.paused = val
-	UI.pauseLbl.Text = val and "▶" or "II"
 	if val then
 		UI.pauseStats.Text = string.format(
 			"Điểm hiện tại: %d\nThưởng tạm tính: +%d Xu  |  +%d KC",
@@ -5973,7 +6053,6 @@ UI.revCoinBtn.MouseButton1Click:Connect(function() reviveRun(false) end)
 UI.revGemBtn.MouseButton1Click:Connect(function() reviveRun(true) end)
 UI.goLobbyBtn.MouseButton1Click:Connect(openLobby)
 UI.pauseLobbyBtn.MouseButton1Click:Connect(openLobby)
-UI.sideHomeBtn.MouseButton1Click:Connect(openLobby)
 UI.pauseResumeBtn.MouseButton1Click:Connect(function() setGamePaused(false) end)
 
 UI.pauseBtn.MouseButton1Click:Connect(function()
@@ -6054,5 +6133,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v9.9 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.0 ERROR]: " .. tostring(_err))
 end
