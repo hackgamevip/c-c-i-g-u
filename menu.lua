@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v9.6 - FULL MAN HINH MAC DINH + NANG CAP DO HOA 3D + HIEU UNG AN MOI + TAO VANG
+-- SNAKE ARCADE v9.7 - NUT BAM CARTOON 2 TANG + FIX NUT MENU NOI TRON DEP
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -828,14 +828,16 @@ local function makeArcadeBtn(parent, text, size, pos, topColor, botColor, corner
 	gloss.Parent = face
 	addCorner(gloss, math.max(4, r - 3))
 
-	local topRim = Instance.new("Frame")
-	topRim.Size = UDim2.new(0.82, 0, 0, 1)
-	topRim.Position = UDim2.new(0.09, 0, 0, 1)
-	topRim.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	topRim.BackgroundTransparency = 0.52
-	topRim.BorderSizePixel = 0
-	topRim.ZIndex = btn.ZIndex + 2
-	topRim.Parent = face
+	if r < 18 and not opts.NoTopRim then
+		local topRim = Instance.new("Frame")
+		topRim.Size = UDim2.new(0.82, 0, 0, 1)
+		topRim.Position = UDim2.new(0.09, 0, 0, 1)
+		topRim.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		topRim.BackgroundTransparency = 0.52
+		topRim.BorderSizePixel = 0
+		topRim.ZIndex = btn.ZIndex + 2
+		topRim.Parent = face
+	end
 
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
@@ -863,163 +865,470 @@ local function makeArcadeBtn(parent, text, size, pos, topColor, botColor, corner
 	return btn, label, face, faceStroke
 end
 
--- Bo 6 bieu tuong vector cho thanh nut duoi (Shop, Vong Quay, Qua Tang, Nhiem Vu, Cai Dat, Thoat)
+-- Nut bam Cartoon 2 tang (Card nen + Ribbon ten co sao vang) cho 6 nut menu duoi
+local function makeCartoonNavBtn(parent, text, size, cfg)
+	local z = cfg.ZIndex or 4
+	local btn = Instance.new("TextButton")
+	btn.Size = size
+	btn.BackgroundTransparency = 1
+	btn.Text = ""
+	btn.AutoButtonColor = false
+	btn.BorderSizePixel = 0
+	btn.ZIndex = z
+	btn.Parent = parent
+
+	local holder = Instance.new("Frame")
+	holder.Name = "Holder"
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.BackgroundTransparency = 1
+	holder.BorderSizePixel = 0
+	holder.ZIndex = z
+	holder.Parent = btn
+
+	-- Card nen phia tren (hinh khien bo tron)
+	local cardShadow = Instance.new("Frame")
+	cardShadow.Size = UDim2.new(1, -12, 0, 48)
+	cardShadow.Position = UDim2.fromOffset(6, 6)
+	cardShadow.BackgroundColor3 = THEME.Outline
+	cardShadow.BorderSizePixel = 0
+	cardShadow.ZIndex = z
+	cardShadow.Parent = holder
+	addCorner(cardShadow, 14)
+
+	local card = Instance.new("Frame")
+	card.Name = "Card"
+	card.Size = UDim2.new(1, -12, 0, 48)
+	card.Position = UDim2.fromOffset(6, 3)
+	card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	card.BorderSizePixel = 0
+	card.ZIndex = z + 1
+	card.Parent = holder
+	addCorner(card, 14)
+	addStroke(card, THEME.Outline, 2.6)
+	addGradient(card, cfg.CardTop, cfg.CardBot, 90)
+
+	local innerRim = Instance.new("Frame")
+	innerRim.Size = UDim2.new(1, -6, 1, -6)
+	innerRim.Position = UDim2.fromOffset(3, 3)
+	innerRim.BackgroundTransparency = 1
+	innerRim.BorderSizePixel = 0
+	innerRim.ZIndex = z + 2
+	innerRim.Parent = card
+	addCorner(innerRim, 11)
+	local rimStroke = addStroke(innerRim, cfg.RimColor or Color3.fromRGB(255, 255, 255), 1.6)
+	rimStroke.Transparency = 0.32
+
+	local cardGloss = Instance.new("Frame")
+	cardGloss.Size = UDim2.new(0.82, 0, 0.34, 0)
+	cardGloss.Position = UDim2.new(0.09, 0, 0.08, 0)
+	cardGloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	cardGloss.BackgroundTransparency = 0.76
+	cardGloss.BorderSizePixel = 0
+	cardGloss.ZIndex = z + 2
+	cardGloss.Parent = card
+	addCorner(cardGloss, 8)
+
+	-- Vung chua icon (dat tren card, co the nho nhe len mep tren)
+	local iconSlot = Instance.new("Frame")
+	iconSlot.Name = "IconSlot"
+	iconSlot.Size = UDim2.new(1, 0, 0, 48)
+	iconSlot.Position = UDim2.fromOffset(0, 0)
+	iconSlot.BackgroundTransparency = 1
+	iconSlot.BorderSizePixel = 0
+	iconSlot.ZIndex = z + 3
+	iconSlot.Parent = holder
+
+	-- Dai ribbon nhan ten ben duoi (rong hon card, bo tron, 2 sao vang 2 ben)
+	local ribShadow = Instance.new("Frame")
+	ribShadow.Size = UDim2.new(1, 0, 0, 24)
+	ribShadow.Position = UDim2.new(0, 0, 1, -24)
+	ribShadow.BackgroundColor3 = THEME.Outline
+	ribShadow.BorderSizePixel = 0
+	ribShadow.ZIndex = z + 5
+	ribShadow.Parent = holder
+	addCorner(ribShadow, 12)
+
+	local ribbon = Instance.new("Frame")
+	ribbon.Name = "Ribbon"
+	ribbon.Size = UDim2.new(1, 0, 0, 24)
+	ribbon.Position = UDim2.new(0, 0, 1, -27)
+	ribbon.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ribbon.BorderSizePixel = 0
+	ribbon.ZIndex = z + 6
+	ribbon.Parent = holder
+	addCorner(ribbon, 12)
+	addStroke(ribbon, THEME.Outline, 2.4)
+	addGradient(ribbon, cfg.RibTop, cfg.RibBot, 90)
+
+	local ribGloss = Instance.new("Frame")
+	ribGloss.Size = UDim2.new(0.88, 0, 0, 8)
+	ribGloss.Position = UDim2.new(0.06, 0, 0, 2)
+	ribGloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ribGloss.BackgroundTransparency = 0.72
+	ribGloss.BorderSizePixel = 0
+	ribGloss.ZIndex = z + 7
+	ribGloss.Parent = ribbon
+	addCorner(ribGloss, 6)
+
+	for _, xPos in ipairs({ UDim2.new(0, 6, 0.5, -2), UDim2.new(1, -11, 0.5, -2) }) do
+		local star = Instance.new("Frame")
+		star.Size = UDim2.fromOffset(5, 5)
+		star.Position = xPos
+		star.Rotation = 45
+		star.BackgroundColor3 = Color3.fromRGB(255, 224, 58)
+		star.BorderSizePixel = 0
+		star.ZIndex = z + 7
+		star.Parent = ribbon
+		addStroke(star, THEME.Outline, 1)
+	end
+
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.Size = UDim2.new(1, -22, 1, 0)
+	label.Position = UDim2.fromOffset(11, -1)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = Color3.fromRGB(255, 248, 226)
+	label.Font = THEME.FontHead
+	label.TextSize = cfg.TextSize or 12
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.ZIndex = z + 8
+	label.Parent = ribbon
+	addTextOutline(label, 2.2, THEME.Outline)
+
+	btn.MouseButton1Down:Connect(function()
+		holder.Position = UDim2.fromOffset(0, 3)
+	end)
+	local function release()
+		holder.Position = UDim2.fromOffset(0, 0)
+	end
+	btn.MouseButton1Up:Connect(release)
+	btn.MouseLeave:Connect(release)
+
+	return btn, label, iconSlot
+end
+
+-- Bo 6 bieu tuong vector cartoon cho thanh nut duoi (Shop, Vong Quay, Qua Tang, Nhiem Vu, Cai Dat, Thoat)
 function GFX.buildShopIcon(parent, z)
 	local box = Instance.new("Frame")
-	box.Size = UDim2.fromOffset(30, 26)
-	box.Position = UDim2.new(0.5, -15, 0, 6)
+	box.Size = UDim2.fromOffset(42, 38)
+	box.Position = UDim2.new(0.5, -21, 0, 5)
 	box.BackgroundTransparency = 1
 	box.ZIndex = z
 	box.Parent = parent
 
+	-- Than cua hang mau kem
 	local base = Instance.new("Frame")
-	base.Size = UDim2.fromOffset(24, 13)
-	base.Position = UDim2.fromOffset(3, 11)
-	base.BackgroundColor3 = Color3.fromRGB(218, 212, 206)
+	base.Size = UDim2.fromOffset(30, 20)
+	base.Position = UDim2.fromOffset(5, 14)
+	base.BackgroundColor3 = Color3.fromRGB(255, 232, 188)
 	base.BorderSizePixel = 0
 	base.ZIndex = z
 	base.Parent = box
-	addCorner(base, 3)
-	addStroke(base, THEME.Outline, 1.6)
+	addCorner(base, 5)
+	addStroke(base, THEME.Outline, 2.0)
 
-	local door = Instance.new("Frame")
-	door.Size = UDim2.fromOffset(8, 9)
-	door.Position = UDim2.fromOffset(8, 4)
-	door.BackgroundColor3 = Color3.fromRGB(74, 162, 214)
-	door.BorderSizePixel = 0
-	door.ZIndex = z + 1
-	door.Parent = base
-	addCorner(door, 2)
+	-- Cua so xanh duong
+	local win = Instance.new("Frame")
+	win.Size = UDim2.fromOffset(10, 10)
+	win.Position = UDim2.fromOffset(6, 6)
+	win.BackgroundColor3 = Color3.fromRGB(48, 178, 246)
+	win.BorderSizePixel = 0
+	win.ZIndex = z + 1
+	win.Parent = base
+	addCorner(win, 3)
+	addStroke(win, THEME.Outline, 1.4)
 
+	-- Mai hien soc do trang
 	local roof = Instance.new("Frame")
-	roof.Size = UDim2.fromOffset(28, 10)
-	roof.Position = UDim2.fromOffset(1, 3)
-	roof.BackgroundColor3 = Color3.fromRGB(212, 46, 52)
+	roof.Size = UDim2.fromOffset(36, 14)
+	roof.Position = UDim2.fromOffset(2, 3)
+	roof.BackgroundColor3 = Color3.fromRGB(232, 42, 42)
 	roof.BorderSizePixel = 0
 	roof.ClipsDescendants = true
 	roof.ZIndex = z + 2
 	roof.Parent = box
-	addCorner(roof, 4)
-	addStroke(roof, THEME.Outline, 1.6)
+	addCorner(roof, 6)
+	addStroke(roof, THEME.Outline, 2.0)
 
 	for i = 0, 3 do
 		local stripe = Instance.new("Frame")
-		stripe.Size = UDim2.fromOffset(4, 10)
-		stripe.Position = UDim2.fromOffset(3 + i * 7, 0)
-		stripe.BackgroundColor3 = Color3.fromRGB(224, 224, 230)
+		stripe.Size = UDim2.fromOffset(5, 14)
+		stripe.Position = UDim2.fromOffset(4 + i * 9, 0)
+		stripe.BackgroundColor3 = Color3.fromRGB(252, 248, 244)
 		stripe.BorderSizePixel = 0
 		stripe.ZIndex = z + 3
 		stripe.Parent = roof
 	end
+
+	-- Dong xu vang ngoi sao goc phai duoi
+	local coin = Instance.new("Frame")
+	coin.Size = UDim2.fromOffset(16, 16)
+	coin.Position = UDim2.fromOffset(25, 20)
+	coin.BackgroundColor3 = Color3.fromRGB(255, 204, 34)
+	coin.BorderSizePixel = 0
+	coin.ZIndex = z + 4
+	coin.Parent = box
+	addCorner(coin, 99)
+	addStroke(coin, THEME.Outline, 1.8)
+
+	local coinIn = Instance.new("Frame")
+	coinIn.Size = UDim2.fromOffset(10, 10)
+	coinIn.Position = UDim2.fromScale(0.5, 0.5)
+	coinIn.AnchorPoint = Vector2.new(0.5, 0.5)
+	coinIn.BackgroundColor3 = Color3.fromRGB(244, 164, 18)
+	coinIn.BorderSizePixel = 0
+	coinIn.ZIndex = z + 4
+	coinIn.Parent = coin
+	addCorner(coinIn, 99)
+
+	local coinStar = Instance.new("Frame")
+	coinStar.Size = UDim2.fromOffset(5, 5)
+	coinStar.Position = UDim2.fromScale(0.5, 0.5)
+	coinStar.AnchorPoint = Vector2.new(0.5, 0.5)
+	coinStar.Rotation = 45
+	coinStar.BackgroundColor3 = Color3.fromRGB(255, 240, 142)
+	coinStar.BorderSizePixel = 0
+	coinStar.ZIndex = z + 4
+	coinStar.Parent = coin
 end
 
 function GFX.buildWheelIcon(parent, z)
 	local rim = Instance.new("Frame")
-	rim.Size = UDim2.fromOffset(28, 28)
-	rim.Position = UDim2.new(0.5, -14, 0, 5)
-	rim.BackgroundColor3 = Color3.fromRGB(226, 186, 46)
+	rim.Size = UDim2.fromOffset(36, 36)
+	rim.Position = UDim2.new(0.5, -18, 0, 5)
+	rim.BackgroundColor3 = Color3.fromRGB(255, 204, 34)
 	rim.BorderSizePixel = 0
 	rim.ZIndex = z
 	rim.Parent = parent
 	addCorner(rim, 99)
-	addStroke(rim, THEME.Outline, 1.8)
+	addStroke(rim, THEME.Outline, 2.2)
 
 	local disc = Instance.new("Frame")
-	disc.Size = UDim2.fromOffset(20, 20)
+	disc.Size = UDim2.fromOffset(26, 26)
 	disc.Position = UDim2.fromScale(0.5, 0.5)
 	disc.AnchorPoint = Vector2.new(0.5, 0.5)
-	disc.BackgroundColor3 = Color3.fromRGB(168, 72, 218)
+	disc.BackgroundColor3 = Color3.fromRGB(196, 62, 232)
 	disc.BorderSizePixel = 0
 	disc.ClipsDescendants = true
 	disc.ZIndex = z + 1
 	disc.Parent = rim
 	addCorner(disc, 99)
-	addStroke(disc, THEME.Outline, 1.2)
+	addStroke(disc, THEME.Outline, 1.4)
 
 	local q1 = Instance.new("Frame")
 	q1.Size = UDim2.fromScale(0.5, 0.5)
-	q1.BackgroundColor3 = Color3.fromRGB(58, 174, 224)
+	q1.Position = UDim2.fromScale(0.5, 0)
+	q1.BackgroundColor3 = Color3.fromRGB(246, 118, 28)
 	q1.BorderSizePixel = 0
 	q1.ZIndex = z + 1
 	q1.Parent = disc
 
 	local q2 = Instance.new("Frame")
 	q2.Size = UDim2.fromScale(0.5, 0.5)
-	q2.Position = UDim2.fromScale(0.5, 0.5)
-	q2.BackgroundColor3 = Color3.fromRGB(224, 92, 162)
+	q2.Position = UDim2.fromScale(0, 0.5)
+	q2.BackgroundColor3 = Color3.fromRGB(46, 184, 248)
 	q2.BorderSizePixel = 0
 	q2.ZIndex = z + 1
 	q2.Parent = disc
 
+	local q3 = Instance.new("Frame")
+	q3.Size = UDim2.fromScale(0.5, 0.5)
+	q3.Position = UDim2.fromScale(0.5, 0.5)
+	q3.BackgroundColor3 = Color3.fromRGB(108, 224, 52)
+	q3.BorderSizePixel = 0
+	q3.ZIndex = z + 1
+	q3.Parent = disc
+
 	local hub = Instance.new("Frame")
-	hub.Size = UDim2.fromOffset(8, 8)
+	hub.Size = UDim2.fromOffset(11, 11)
 	hub.Position = UDim2.fromScale(0.5, 0.5)
 	hub.AnchorPoint = Vector2.new(0.5, 0.5)
-	hub.BackgroundColor3 = Color3.fromRGB(230, 198, 56)
+	hub.BackgroundColor3 = Color3.fromRGB(255, 214, 48)
 	hub.BorderSizePixel = 0
 	hub.ZIndex = z + 2
 	hub.Parent = rim
 	addCorner(hub, 99)
-	addStroke(hub, THEME.Outline, 1.2)
+	addStroke(hub, THEME.Outline, 1.5)
+
+	local hubStar = Instance.new("Frame")
+	hubStar.Size = UDim2.fromOffset(4, 4)
+	hubStar.Position = UDim2.fromScale(0.5, 0.5)
+	hubStar.AnchorPoint = Vector2.new(0.5, 0.5)
+	hubStar.Rotation = 45
+	hubStar.BackgroundColor3 = Color3.fromRGB(255, 248, 178)
+	hubStar.BorderSizePixel = 0
+	hubStar.ZIndex = z + 3
+	hubStar.Parent = hub
 
 	local pin = Instance.new("Frame")
-	pin.Size = UDim2.fromOffset(7, 7)
-	pin.Position = UDim2.new(0.5, -3, 0, -3)
+	pin.Size = UDim2.fromOffset(9, 9)
+	pin.Position = UDim2.new(0.5, -4, 0, -4)
 	pin.Rotation = 45
-	pin.BackgroundColor3 = Color3.fromRGB(216, 48, 52)
+	pin.BackgroundColor3 = Color3.fromRGB(238, 38, 42)
 	pin.BorderSizePixel = 0
 	pin.ZIndex = z + 3
 	pin.Parent = rim
-	addStroke(pin, THEME.Outline, 1.1)
+	addCorner(pin, 2)
+	addStroke(pin, THEME.Outline, 1.5)
 end
 
 function GFX.buildGiftIcon(parent, z)
 	local box = Instance.new("Frame")
-	box.Size = UDim2.fromOffset(26, 26)
-	box.Position = UDim2.new(0.5, -13, 0, 6)
+	box.Size = UDim2.fromOffset(42, 38)
+	box.Position = UDim2.new(0.5, -21, 0, 4)
 	box.BackgroundTransparency = 1
 	box.ZIndex = z
 	box.Parent = parent
 
+	-- Than hop qua do tuoi
 	local body = Instance.new("Frame")
-	body.Size = UDim2.fromOffset(20, 16)
-	body.Position = UDim2.fromOffset(3, 8)
-	body.BackgroundColor3 = Color3.fromRGB(220, 178, 72)
+	body.Size = UDim2.fromOffset(26, 20)
+	body.Position = UDim2.fromOffset(8, 15)
+	body.BackgroundColor3 = Color3.fromRGB(234, 42, 48)
 	body.BorderSizePixel = 0
 	body.ZIndex = z
 	body.Parent = box
 	addCorner(body, 4)
-	addStroke(body, THEME.Outline, 1.6)
+	addStroke(body, THEME.Outline, 2.0)
 
+	-- Nap hop qua do sang
 	local lid = Instance.new("Frame")
-	lid.Size = UDim2.fromOffset(24, 7)
-	lid.Position = UDim2.fromOffset(1, 5)
-	lid.BackgroundColor3 = Color3.fromRGB(224, 192, 92)
+	lid.Size = UDim2.fromOffset(30, 8)
+	lid.Position = UDim2.fromOffset(6, 10)
+	lid.BackgroundColor3 = Color3.fromRGB(248, 56, 62)
 	lid.BorderSizePixel = 0
 	lid.ZIndex = z + 1
 	lid.Parent = box
 	addCorner(lid, 3)
-	addStroke(lid, THEME.Outline, 1.5)
+	addStroke(lid, THEME.Outline, 1.9)
 
+	-- Ruy bang vang doc
 	local ribV = Instance.new("Frame")
-	ribV.Size = UDim2.fromOffset(5, 19)
-	ribV.Position = UDim2.fromOffset(10, 5)
-	ribV.BackgroundColor3 = Color3.fromRGB(214, 58, 78)
+	ribV.Size = UDim2.fromOffset(6, 25)
+	ribV.Position = UDim2.fromOffset(18, 10)
+	ribV.BackgroundColor3 = Color3.fromRGB(255, 206, 36)
 	ribV.BorderSizePixel = 0
 	ribV.ZIndex = z + 2
 	ribV.Parent = box
 
-	for _, xBow in ipairs({ 5, 13 }) do
+	-- Ruy bang vang ngang
+	local ribH = Instance.new("Frame")
+	ribH.Size = UDim2.fromOffset(26, 5)
+	ribH.Position = UDim2.fromOffset(8, 22)
+	ribH.BackgroundColor3 = Color3.fromRGB(255, 206, 36)
+	ribH.BorderSizePixel = 0
+	ribH.ZIndex = z + 2
+	ribH.Parent = box
+
+	-- No vang phia tren
+	for _, xBow in ipairs({ 10, 21 }) do
 		local bow = Instance.new("Frame")
-		bow.Size = UDim2.fromOffset(8, 6)
-		bow.Position = UDim2.fromOffset(xBow, 1)
-		bow.BackgroundColor3 = Color3.fromRGB(218, 64, 86)
+		bow.Size = UDim2.fromOffset(11, 8)
+		bow.Position = UDim2.fromOffset(xBow, 3)
+		bow.BackgroundColor3 = Color3.fromRGB(255, 214, 44)
 		bow.BorderSizePixel = 0
 		bow.ZIndex = z + 3
 		bow.Parent = box
 		addCorner(bow, 99)
-		addStroke(bow, THEME.Outline, 1.3)
+		addStroke(bow, THEME.Outline, 1.7)
 	end
+
+	-- 2 sao lap lanh vang 2 ben hop qua
+	for _, pt in ipairs({ { 1, 20 }, { 36, 24 } }) do
+		local sp = Instance.new("Frame")
+		sp.Size = UDim2.fromOffset(5, 5)
+		sp.Position = UDim2.fromOffset(pt[1], pt[2])
+		sp.Rotation = 45
+		sp.BackgroundColor3 = Color3.fromRGB(255, 232, 64)
+		sp.BorderSizePixel = 0
+		sp.ZIndex = z + 3
+		sp.Parent = box
+		addStroke(sp, THEME.Outline, 1)
+	end
+end
+
+function GFX.buildQuestIcon(parent, z)
+	local wrap = Instance.new("Frame")
+	wrap.Size = UDim2.fromOffset(42, 38)
+	wrap.Position = UDim2.new(0.5, -21, 0, 4)
+	wrap.BackgroundTransparency = 1
+	wrap.ZIndex = z
+	wrap.Parent = parent
+
+	-- Bang go kep giay
+	local board = Instance.new("Frame")
+	board.Size = UDim2.fromOffset(26, 31)
+	board.Position = UDim2.fromOffset(5, 5)
+	board.BackgroundColor3 = Color3.fromRGB(186, 102, 42)
+	board.BorderSizePixel = 0
+	board.ZIndex = z
+	board.Parent = wrap
+	addCorner(board, 5)
+	addStroke(board, THEME.Outline, 2.0)
+
+	-- To giay trang kem
+	local paper = Instance.new("Frame")
+	paper.Size = UDim2.fromOffset(20, 23)
+	paper.Position = UDim2.fromOffset(3, 5)
+	paper.BackgroundColor3 = Color3.fromRGB(252, 242, 224)
+	paper.BorderSizePixel = 0
+	paper.ZIndex = z + 1
+	paper.Parent = board
+	addCorner(paper, 3)
+
+	-- Kep xanh duong phia tren
+	local clip = Instance.new("Frame")
+	clip.Size = UDim2.fromOffset(12, 6)
+	clip.Position = UDim2.fromOffset(12, 2)
+	clip.BackgroundColor3 = Color3.fromRGB(38, 146, 248)
+	clip.BorderSizePixel = 0
+	clip.ZIndex = z + 2
+	clip.Parent = wrap
+	addCorner(clip, 3)
+	addStroke(clip, THEME.Outline, 1.6)
+
+	-- 3 dau tick xanh + 3 dong ke
+	for i = 0, 2 do
+		local chk = Instance.new("Frame")
+		chk.Size = UDim2.fromOffset(4, 4)
+		chk.Position = UDim2.fromOffset(2, 4 + i * 6)
+		chk.BackgroundColor3 = Color3.fromRGB(48, 186, 56)
+		chk.BorderSizePixel = 0
+		chk.ZIndex = z + 2
+		chk.Parent = paper
+		addCorner(chk, 99)
+
+		local ln = Instance.new("Frame")
+		ln.Size = UDim2.fromOffset(10, 2)
+		ln.Position = UDim2.fromOffset(8, 5 + i * 6)
+		ln.BackgroundColor3 = Color3.fromRGB(168, 148, 132)
+		ln.BorderSizePixel = 0
+		ln.ZIndex = z + 2
+		ln.Parent = paper
+		addCorner(ln, 1)
+	end
+
+	-- But chi vang nghieng ben phai
+	local pencil = Instance.new("Frame")
+	pencil.Size = UDim2.fromOffset(7, 22)
+	pencil.Position = UDim2.fromOffset(29, 13)
+	pencil.Rotation = 30
+	pencil.BackgroundColor3 = Color3.fromRGB(255, 208, 36)
+	pencil.BorderSizePixel = 0
+	pencil.ZIndex = z + 3
+	pencil.Parent = wrap
+	addCorner(pencil, 2)
+	addStroke(pencil, THEME.Outline, 1.6)
+
+	local eraser = Instance.new("Frame")
+	eraser.Size = UDim2.fromOffset(7, 5)
+	eraser.Position = UDim2.fromOffset(0, 0)
+	eraser.BackgroundColor3 = Color3.fromRGB(48, 136, 232)
+	eraser.BorderSizePixel = 0
+	eraser.ZIndex = z + 4
+	eraser.Parent = pencil
+	addCorner(eraser, 2)
 end
 
 function GFX.buildChestIcon(parent, z)
@@ -1054,96 +1363,99 @@ end
 
 function GFX.buildGearIcon(parent, z)
 	local wrap = Instance.new("Frame")
-	wrap.Size = UDim2.fromOffset(24, 24)
-	wrap.Position = UDim2.new(0.5, -12, 0, 7)
+	wrap.Size = UDim2.fromOffset(34, 34)
+	wrap.Position = UDim2.new(0.5, -17, 0, 6)
 	wrap.BackgroundTransparency = 1
 	wrap.ZIndex = z
 	wrap.Parent = parent
 
 	for _, rot in ipairs({ 0, 45 }) do
 		local teeth = Instance.new("Frame")
-		teeth.Size = UDim2.fromOffset(18, 18)
+		teeth.Size = UDim2.fromOffset(26, 26)
 		teeth.Position = UDim2.fromScale(0.5, 0.5)
 		teeth.AnchorPoint = Vector2.new(0.5, 0.5)
 		teeth.Rotation = rot
-		teeth.BackgroundColor3 = Color3.fromRGB(204, 214, 228)
+		teeth.BackgroundColor3 = Color3.fromRGB(224, 232, 242)
 		teeth.BorderSizePixel = 0
 		teeth.ZIndex = z
 		teeth.Parent = wrap
-		addCorner(teeth, 4)
-		addStroke(teeth, THEME.Outline, 1.6)
+		addCorner(teeth, 5)
+		addStroke(teeth, THEME.Outline, 2.0)
 	end
 
 	local ring = Instance.new("Frame")
-	ring.Size = UDim2.fromOffset(18, 18)
+	ring.Size = UDim2.fromOffset(25, 25)
 	ring.Position = UDim2.fromScale(0.5, 0.5)
 	ring.AnchorPoint = Vector2.new(0.5, 0.5)
-	ring.BackgroundColor3 = Color3.fromRGB(210, 218, 230)
+	ring.BackgroundColor3 = Color3.fromRGB(232, 238, 246)
 	ring.BorderSizePixel = 0
 	ring.ZIndex = z + 1
 	ring.Parent = wrap
 	addCorner(ring, 99)
 
 	local hole = Instance.new("Frame")
-	hole.Size = UDim2.fromOffset(8, 8)
+	hole.Size = UDim2.fromOffset(11, 11)
 	hole.Position = UDim2.fromScale(0.5, 0.5)
 	hole.AnchorPoint = Vector2.new(0.5, 0.5)
-	hole.BackgroundColor3 = Color3.fromRGB(110, 48, 186)
+	hole.BackgroundColor3 = Color3.fromRGB(68, 192, 32)
 	hole.BorderSizePixel = 0
 	hole.ZIndex = z + 2
 	hole.Parent = ring
 	addCorner(hole, 99)
-	addStroke(hole, THEME.Outline, 1.4)
+	addStroke(hole, THEME.Outline, 1.8)
 end
 
 function GFX.buildExitDoorIcon(parent, z)
 	local wrap = Instance.new("Frame")
-	wrap.Size = UDim2.fromOffset(28, 24)
-	wrap.Position = UDim2.new(0.5, -14, 0, 7)
+	wrap.Size = UDim2.fromOffset(38, 36)
+	wrap.Position = UDim2.new(0.5, -19, 0, 5)
 	wrap.BackgroundTransparency = 1
 	wrap.ZIndex = z
 	wrap.Parent = parent
 
+	-- Khung cua go nau cam
 	local frame = Instance.new("Frame")
-	frame.Size = UDim2.fromOffset(16, 20)
-	frame.Position = UDim2.fromOffset(1, 2)
-	frame.BackgroundColor3 = Color3.fromRGB(36, 134, 48)
+	frame.Size = UDim2.fromOffset(22, 30)
+	frame.Position = UDim2.fromOffset(4, 3)
+	frame.BackgroundColor3 = Color3.fromRGB(218, 124, 38)
 	frame.BorderSizePixel = 0
 	frame.ZIndex = z
 	frame.Parent = wrap
-	addCorner(frame, 3)
-	addStroke(frame, THEME.Outline, 1.6)
+	addCorner(frame, 5)
+	addStroke(frame, THEME.Outline, 2.0)
 
+	-- Mat trong cua go dam
 	local door = Instance.new("Frame")
-	door.Size = UDim2.fromOffset(10, 18)
-	door.Position = UDim2.fromOffset(2, 3)
-	door.BackgroundColor3 = Color3.fromRGB(216, 222, 232)
+	door.Size = UDim2.fromOffset(14, 22)
+	door.Position = UDim2.fromOffset(4, 4)
+	door.BackgroundColor3 = Color3.fromRGB(154, 72, 20)
 	door.BorderSizePixel = 0
 	door.ZIndex = z + 1
-	door.Parent = wrap
-	addCorner(door, 2)
+	door.Parent = frame
+	addCorner(door, 3)
 	addStroke(door, THEME.Outline, 1.4)
 
+	-- Mui ten xanh duong chi ra ngoai
 	local shaft = Instance.new("Frame")
-	shaft.Size = UDim2.fromOffset(10, 5)
-	shaft.Position = UDim2.fromOffset(12, 10)
-	shaft.BackgroundColor3 = THEME.TextMain
+	shaft.Size = UDim2.fromOffset(13, 8)
+	shaft.Position = UDim2.fromOffset(15, 14)
+	shaft.BackgroundColor3 = Color3.fromRGB(36, 174, 255)
 	shaft.BorderSizePixel = 0
 	shaft.ZIndex = z + 2
 	shaft.Parent = wrap
-	addCorner(shaft, 2)
-	addStroke(shaft, THEME.Outline, 1.4)
+	addCorner(shaft, 3)
+	addStroke(shaft, THEME.Outline, 1.8)
 
 	local tip = Instance.new("Frame")
-	tip.Size = UDim2.fromOffset(8, 8)
-	tip.Position = UDim2.fromOffset(17, 8)
+	tip.Size = UDim2.fromOffset(11, 11)
+	tip.Position = UDim2.fromOffset(23, 12)
 	tip.Rotation = 45
-	tip.BackgroundColor3 = THEME.TextMain
+	tip.BackgroundColor3 = Color3.fromRGB(36, 174, 255)
 	tip.BorderSizePixel = 0
 	tip.ZIndex = z + 2
 	tip.Parent = wrap
 	addCorner(tip, 2)
-	addStroke(tip, THEME.Outline, 1.4)
+	addStroke(tip, THEME.Outline, 1.8)
 end
 
 local function makeNotifDot(parent, z)
@@ -1533,20 +1845,77 @@ pcall(function() screenGui.ScreenInsets = Enum.ScreenInsets.None end)
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.Parent = guiParent
 
-local floatBtn, _, floatFace = makeArcadeBtn(
-	screenGui, "",
-	UDim2.fromOffset(52, 54),
-	UDim2.new(0, 16, 0.5, -27),
-	Color3.fromRGB(66, 202, 78), Color3.fromRGB(28, 146, 52), 26,
-	{ Stroke = 2.6, Depth = 4 }
-)
+local floatBtn = Instance.new("TextButton")
+floatBtn.Name = "FloatMenuBtn"
+floatBtn.Size = UDim2.fromOffset(56, 60)
+floatBtn.Position = UDim2.new(0, 16, 0.5, -30)
+floatBtn.BackgroundTransparency = 1
+floatBtn.Text = ""
+floatBtn.AutoButtonColor = false
+floatBtn.BorderSizePixel = 0
+floatBtn.ZIndex = 6
 floatBtn.Visible = false
+floatBtn.Parent = screenGui
+
+local floatShadow = Instance.new("Frame")
+floatShadow.Size = UDim2.fromOffset(56, 56)
+floatShadow.Position = UDim2.fromOffset(0, 4)
+floatShadow.BackgroundColor3 = THEME.Outline
+floatShadow.BorderSizePixel = 0
+floatShadow.ZIndex = 6
+floatShadow.Parent = floatBtn
+addCorner(floatShadow, 999)
+
+local floatFace = Instance.new("Frame")
+floatFace.Name = "Face"
+floatFace.Size = UDim2.fromOffset(56, 56)
+floatFace.Position = UDim2.fromOffset(0, 0)
+floatFace.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+floatFace.BorderSizePixel = 0
+floatFace.ZIndex = 7
+floatFace.Parent = floatBtn
+addCorner(floatFace, 999)
+addStroke(floatFace, THEME.Outline, 2.8)
+addGradient(floatFace, Color3.fromRGB(82, 224, 94), Color3.fromRGB(24, 148, 52), 90)
+
+local floatInnerRim = Instance.new("Frame")
+floatInnerRim.Size = UDim2.fromOffset(48, 48)
+floatInnerRim.Position = UDim2.fromScale(0.5, 0.5)
+floatInnerRim.AnchorPoint = Vector2.new(0.5, 0.5)
+floatInnerRim.BackgroundTransparency = 1
+floatInnerRim.BorderSizePixel = 0
+floatInnerRim.ZIndex = 8
+floatInnerRim.Parent = floatFace
+addCorner(floatInnerRim, 999)
+local floatRimStroke = addStroke(floatInnerRim, Color3.fromRGB(186, 252, 152), 1.6)
+floatRimStroke.Transparency = 0.42
+
+local floatGloss = Instance.new("Frame")
+floatGloss.Size = UDim2.fromOffset(30, 12)
+floatGloss.Position = UDim2.new(0.5, 0, 0, 5)
+floatGloss.AnchorPoint = Vector2.new(0.5, 0)
+floatGloss.BackgroundColor3 = Color3.fromRGB(245, 255, 240)
+floatGloss.BackgroundTransparency = 0.72
+floatGloss.BorderSizePixel = 0
+floatGloss.ZIndex = 8
+floatGloss.Parent = floatFace
+addCorner(floatGloss, 999)
+
+floatBtn.MouseButton1Down:Connect(function()
+	floatFace.Position = UDim2.fromOffset(0, 3)
+end)
+local function releaseFloat()
+	floatFace.Position = UDim2.fromOffset(0, 0)
+end
+floatBtn.MouseButton1Up:Connect(releaseFloat)
+floatBtn.MouseLeave:Connect(releaseFloat)
+
 function SEC.run1()
-	local mini = GFX.buildCartoonHead(floatFace, 30, { HeadColor = Color3.fromRGB(72, 210, 68), Style = "Crown" })
-	mini.Position = UDim2.fromScale(0.5, 0.5)
-	mini.ZIndex = 8
+	local mini = GFX.buildCartoonHead(floatFace, 31, { HeadColor = Color3.fromRGB(76, 214, 72), Style = "Crown" })
+	mini.Position = UDim2.fromScale(0.5, 0.52)
+	mini.ZIndex = 10
 	for _, d in ipairs(mini:GetDescendants()) do
-		if d:IsA("GuiObject") then d.ZIndex += 4 end
+		if d:IsA("GuiObject") then d.ZIndex += 5 end
 	end
 end
 SEC.run1()
@@ -2132,10 +2501,10 @@ function SEC.run3()
 		{ TextSize = 13, TextStroke = 1.8, Depth = 3, Stroke = 2 }
 	)
 
-	-- THANH 6 NUT DUOI (SHOP, VONG QUAY, QUA TANG, NHIEM VU, CAI DAT, THOAT)
+	-- THANH 6 NUT DUOI CARTOON 2 TANG (SHOP, VONG QUAY, QUA TANG, NHIEM VU, CAI DAT, THOAT)
 	local bottomBar = Instance.new("Frame")
-	bottomBar.Size = UDim2.fromOffset(700, 74)
-	bottomBar.Position = UDim2.fromOffset(0, 314)
+	bottomBar.Size = UDim2.fromOffset(700, 76)
+	bottomBar.Position = UDim2.fromOffset(0, 312)
 	bottomBar.BackgroundTransparency = 1
 	bottomBar.Parent = lobbyPage
 
@@ -2144,40 +2513,55 @@ function SEC.run3()
 	bLayout.Padding = UDim.new(0, 8)
 	bLayout.Parent = bottomBar
 
-	local navOpts = {
-		TextSize = 12,
-		TextStroke = 2,
-		Stroke = 2.4,
-		Depth = 4,
-		LabelSize = UDim2.new(1, -4, 0, 20),
-		LabelPos = UDim2.new(0, 2, 1, -24),
-	}
-
-	local shopBtn, _, shopFace = makeArcadeBtn(bottomBar, "Shop", UDim2.fromOffset(110, 70), nil, Color3.fromRGB(224, 62, 54), Color3.fromRGB(168, 24, 28), 14, navOpts)
-	GFX.buildShopIcon(shopFace, 7)
+	local shopBtn, _, shopIcon = makeCartoonNavBtn(bottomBar, "Shop", UDim2.fromOffset(110, 74), {
+		CardTop = Color3.fromRGB(255, 118, 44), CardBot = Color3.fromRGB(218, 34, 24),
+		RibTop = Color3.fromRGB(246, 62, 42), RibBot = Color3.fromRGB(174, 20, 16),
+		RimColor = Color3.fromRGB(255, 198, 126), TextSize = 13,
+	})
+	GFX.buildShopIcon(shopIcon, 8)
 	UI.shopBtn = shopBtn
 
-	local wheelBtn, _, wheelFace = makeArcadeBtn(bottomBar, "Vòng Quay", UDim2.fromOffset(110, 70), nil, Color3.fromRGB(54, 158, 224), Color3.fromRGB(28, 86, 178), 14, navOpts)
-	GFX.buildWheelIcon(wheelFace, 7)
+	local wheelBtn, _, wheelIcon = makeCartoonNavBtn(bottomBar, "Vòng Quay", UDim2.fromOffset(110, 74), {
+		CardTop = Color3.fromRGB(46, 202, 255), CardBot = Color3.fromRGB(18, 106, 232),
+		RibTop = Color3.fromRGB(28, 138, 246), RibBot = Color3.fromRGB(12, 68, 178),
+		RimColor = Color3.fromRGB(154, 236, 255), TextSize = 11,
+	})
+	GFX.buildWheelIcon(wheelIcon, 8)
 	UI.wheelBtn = wheelBtn
-	UI.wheelDot = makeNotifDot(wheelBtn, 12)
+	UI.wheelDot = makeNotifDot(wheelBtn, 14)
 
-	local giftBtn, _, giftFace = makeArcadeBtn(bottomBar, "Quà Tặng", UDim2.fromOffset(110, 70), nil, Color3.fromRGB(216, 64, 152), Color3.fromRGB(154, 28, 108), 14, navOpts)
-	GFX.buildGiftIcon(giftFace, 7)
+	local giftBtn, _, giftIcon = makeCartoonNavBtn(bottomBar, "Quà Tặng", UDim2.fromOffset(110, 74), {
+		CardTop = Color3.fromRGB(224, 68, 255), CardBot = Color3.fromRGB(134, 22, 212),
+		RibTop = Color3.fromRGB(196, 48, 242), RibBot = Color3.fromRGB(122, 18, 188),
+		RimColor = Color3.fromRGB(246, 172, 255), TextSize = 11,
+	})
+	GFX.buildGiftIcon(giftIcon, 8)
 	UI.giftBtn = giftBtn
-	UI.giftDot = makeNotifDot(giftBtn, 12)
+	UI.giftDot = makeNotifDot(giftBtn, 14)
 
-	local questBtn, _, questFace = makeArcadeBtn(bottomBar, "Nhiệm Vụ", UDim2.fromOffset(110, 70), nil, Color3.fromRGB(224, 156, 36), Color3.fromRGB(184, 92, 18), 14, navOpts)
-	GFX.buildChestIcon(questFace, 7)
+	local questBtn, _, questIcon = makeCartoonNavBtn(bottomBar, "Nhiệm Vụ", UDim2.fromOffset(110, 74), {
+		CardTop = Color3.fromRGB(255, 214, 42), CardBot = Color3.fromRGB(236, 126, 14),
+		RibTop = Color3.fromRGB(248, 168, 22), RibBot = Color3.fromRGB(208, 92, 8),
+		RimColor = Color3.fromRGB(255, 244, 156), TextSize = 11,
+	})
+	GFX.buildQuestIcon(questIcon, 8)
 	UI.questBtn = questBtn
-	UI.questDot = makeNotifDot(questBtn, 12)
+	UI.questDot = makeNotifDot(questBtn, 14)
 
-	local settingsBtn, _, setFace = makeArcadeBtn(bottomBar, "Cài Đặt", UDim2.fromOffset(110, 70), nil, Color3.fromRGB(162, 74, 224), Color3.fromRGB(106, 36, 178), 14, navOpts)
-	GFX.buildGearIcon(setFace, 7)
+	local settingsBtn, _, setIcon = makeCartoonNavBtn(bottomBar, "Cài Đặt", UDim2.fromOffset(110, 74), {
+		CardTop = Color3.fromRGB(136, 236, 32), CardBot = Color3.fromRGB(42, 174, 24),
+		RibTop = Color3.fromRGB(88, 206, 28), RibBot = Color3.fromRGB(34, 142, 18),
+		RimColor = Color3.fromRGB(208, 255, 138), TextSize = 12,
+	})
+	GFX.buildGearIcon(setIcon, 8)
 	UI.settingsBtn = settingsBtn
 
-	local exitBtn, _, exitFace = makeArcadeBtn(bottomBar, "Thoát", UDim2.fromOffset(110, 70), nil, Color3.fromRGB(82, 206, 56), Color3.fromRGB(32, 146, 38), 14, navOpts)
-	GFX.buildExitDoorIcon(exitFace, 7)
+	local exitBtn, _, exitIcon = makeCartoonNavBtn(bottomBar, "Thoát", UDim2.fromOffset(110, 74), {
+		CardTop = Color3.fromRGB(44, 230, 255), CardBot = Color3.fromRGB(14, 146, 198),
+		RibTop = Color3.fromRGB(24, 188, 226), RibBot = Color3.fromRGB(10, 118, 162),
+		RimColor = Color3.fromRGB(172, 248, 255), TextSize = 13,
+	})
+	GFX.buildExitDoorIcon(exitIcon, 8)
 	UI.exitBtn = exitBtn
 end
 SEC.run3()
@@ -5347,5 +5731,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v9.6 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v9.7 ERROR]: " .. tostring(_err))
 end
