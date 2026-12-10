@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.3 - XEP BAI THONG MINH THEO BO + AVATAR ROBLOX BAN BE
+-- TIEN LEN MIEN NAM v7.4 - FIX VI TRI BAI MO + KHE HO XEP BO + UP BAI LUOT CU
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -243,7 +243,7 @@ local SEAT_NAMES = { player.DisplayName or "Bạn", "Hoàng Long", "Ngọc Lan",
 local SEAT_AVATARS = { "av_you", "av_ai1", "av_ai2", "av_ai3" }
 
 function FN.cardKey(c) return c.rank * 4 + c.suit end
-function FN.sortCardsVal(list) table.sort(list, function(a, b) return FN.cardKey(a) < FN.cardKey(b) end) end
+function FN.sortCardsVal(list) table.sort(list, function(a, b) return FN.cardKey(a) < FN.cardKey(b) end); for _, c in ipairs(list) do c._grp = nil end end
 function FN.sortCardsGroup(list)
 	local n = #list
 	if n <= 1 then return end
@@ -255,13 +255,15 @@ function FN.sortCardsGroup(list)
 	end
 	for r = 1, 13 do FN.sortCardsVal(byRank[r]) end
 
-	local out = {}
-	local function push(c) out[#out + 1] = c end
+	local out, grpId = {}, 0
+	local function nextGrp() grpId = grpId + 1; return grpId end
+	local function push(c, g) c._grp = g; out[#out + 1] = c end
 
 	-- 1. Tứ quý (4 lá cùng hạng)
 	for r = 1, 13 do
 		if #byRank[r] == 4 then
-			for i = 1, 4 do push(byRank[r][i]) end
+			local g = nextGrp()
+			for i = 1, 4 do push(byRank[r][i], g) end
 			byRank[r] = {}
 		end
 	end
@@ -273,9 +275,10 @@ function FN.sortCardsGroup(list)
 			local rEnd = r
 			while rEnd + 1 <= 12 and #byRank[rEnd + 1] >= 2 do rEnd = rEnd + 1 end
 			if (rEnd - r + 1) >= 3 then
+				local g = nextGrp()
 				for k = r, rEnd do
-					push(table.remove(byRank[k], 1))
-					push(table.remove(byRank[k], 1))
+					push(table.remove(byRank[k], 1), g)
+					push(table.remove(byRank[k], 1), g)
 				end
 			else
 				r = rEnd + 1
@@ -298,33 +301,43 @@ function FN.sortCardsGroup(list)
 			end
 		end
 		if not bestS then break end
+		local g = nextGrp()
 		for rk = bestS, bestS + bestLen - 1 do
-			push(table.remove(byRank[rk], 1))
+			push(table.remove(byRank[rk], 1), g)
 		end
 	end
 
 	-- 4. Sám cô (3 lá cùng hạng, 3..A)
 	for rk = 1, 12 do
 		if #byRank[rk] >= 3 then
-			for _ = 1, 3 do push(table.remove(byRank[rk], 1)) end
+			local g = nextGrp()
+			for _ = 1, 3 do push(table.remove(byRank[rk], 1), g) end
 		end
 	end
 
 	-- 5. Đôi (2 lá cùng hạng, 3..A)
 	for rk = 1, 12 do
 		while #byRank[rk] >= 2 do
-			push(table.remove(byRank[rk], 1))
-			push(table.remove(byRank[rk], 1))
+			local g = nextGrp()
+			push(table.remove(byRank[rk], 1), g)
+			push(table.remove(byRank[rk], 1), g)
 		end
 	end
 
 	-- 6. Lá lẻ (3..A)
+	local gSingle = nil
 	for rk = 1, 12 do
-		while #byRank[rk] > 0 do push(table.remove(byRank[rk], 1)) end
+		while #byRank[rk] > 0 do
+			if not gSingle then gSingle = nextGrp() end
+			push(table.remove(byRank[rk], 1), gSingle)
+		end
 	end
 
 	-- 7. Heo (2) để gọn bên phải cùng
-	while #byRank[13] > 0 do push(table.remove(byRank[13], 1)) end
+	if #byRank[13] > 0 then
+		local gTwo = nextGrp()
+		while #byRank[13] > 0 do push(table.remove(byRank[13], 1), gTwo) end
+	end
 
 	for i = 1, n do list[i] = out[i] end
 end
@@ -1533,9 +1546,9 @@ end
 function FN.showRemainingAICards(skipSeat)
 	for _, ch in ipairs(showdownLayer:GetChildren()) do ch:Destroy() end
 	local anchorPos = {
-		[2] = UDim2.new(1, -218, 0.5, 28),
-		[3] = UDim2.new(0.5, -108, 0, 50),
-		[4] = UDim2.new(0, 2, 0.5, 28),
+		[2] = UDim2.new(1, -234, 0.5, 38),
+		[3] = UDim2.new(0.5, -108, 0, 58),
+		[4] = UDim2.new(0, 18, 0.5, 38),
 	}
 	for _, pIdx in ipairs(G.activePlayers) do
 		if pIdx ~= 1 and pIdx ~= skipSeat and #G.hands[pIdx] > 0 then
@@ -1677,6 +1690,7 @@ local dragCardState = {
 	moved = false,
 	step = 54,
 	startBaseX = 0,
+	xPos = {},
 }
 
 -- Single unified front-to-back hit-test: ALWAYS picks the exact top-most visible card under your finger!
@@ -1790,6 +1804,9 @@ trackUIS(UserInputService.InputEnded:Connect(function(inp)
 		FN.updateHandSelectionVisual()
 		return
 	end
+	if wasMoved then
+		for _, c in ipairs(G.hands[1]) do c._grp = nil end
+	end
 	FN.renderPlayerHand()
 end))
 
@@ -1797,8 +1814,9 @@ function FN.updateHandSelectionVisual()
 	for i, c in ipairs(G.hands[1]) do
 		if c._view and c._stroke then
 			local isS = (G.selected[c.id] == true)
+			local tx = dragCardState.xPos[i] or (dragCardState.startBaseX + (i - 1) * dragCardState.step)
 			TweenService:Create(c._view, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Position = UDim2.fromOffset(dragCardState.startBaseX + (i - 1) * dragCardState.step, isS and 0 or 14),
+				Position = UDim2.fromOffset(tx, isS and 0 or 14),
 			}):Play()
 			c._stroke.Color = isS and THEME.TextGold or Color3.fromRGB(164, 170, 184)
 			c._stroke.Thickness = isS and 2.6 or 1.2
@@ -1814,19 +1832,34 @@ function FN.renderPlayerHand(visibleCount)
 	if n == 0 then FN.updateActionButtons(); return end
 
 	local cardW, cardH = 62, 88
-	local maxSpan = 788
-	local step = (n > 1) and math.min(56, math.floor((maxSpan - cardW) / (n - 1))) or 0
-	local totalW = cardW + step * (n - 1)
+	local maxSpan = 804
+	local breaks = 0
+	if G.sortMode == 2 then
+		for i = 2, n do
+			if hand[i]._grp and hand[i - 1]._grp and hand[i]._grp ~= hand[i - 1]._grp then
+				breaks = breaks + 1
+			end
+		end
+	end
+	local gapW = (breaks > 0) and 11 or 0
+	local step = (n > 1) and math.min(56, math.floor((maxSpan - cardW - breaks * gapW) / (n - 1))) or 0
+	local totalW = cardW + step * (n - 1) + breaks * gapW
 	local startX = math.floor((840 - totalW) / 2)
 
 	dragCardState.step = step
 	dragCardState.startBaseX = startX
+	dragCardState.xPos = {}
 
+	local curGap = 0
 	for i = 1, n do
+		if i > 1 and gapW > 0 and hand[i]._grp and hand[i - 1]._grp and hand[i]._grp ~= hand[i - 1]._grp then
+			curGap = curGap + gapW
+		end
 		local c = hand[i]
 		local isSel = (G.selected[c.id] == true)
 		local cv, st = FN.makeCardView(handArea, c, cardW, cardH, 20 + i * 2, false)
-		local xPos = startX + (i - 1) * step
+		local xPos = startX + (i - 1) * step + curGap
+		dragCardState.xPos[i] = xPos
 		cv.Position = UDim2.fromOffset(xPos, isSel and 0 or 14)
 		c._view = cv
 		c._stroke = st
@@ -1859,19 +1892,53 @@ function FN.renderCenterTable()
 	local nudgeX = math.random(-14, 14)
 	for idx, ch in ipairs(prevCards) do
 		local age = ch:GetAttribute("OldAge") or 1
-		local bgT = (age == 1) and 0.22 or ((age == 2) and 0.44 or 0.64)
-		local subT = (age == 1) and 0.30 or ((age == 2) and 0.52 or 0.72)
-		ch.BackgroundTransparency = bgT
-		FN.setCardZ(ch, math.max(1, idx * 2 - 1))
-		for _, sub in ipairs(ch:GetChildren()) do
-			if sub:IsA("TextLabel") then sub.TextTransparency = subT
-			elseif sub:IsA("ImageLabel") then sub.ImageTransparency = subT
-			elseif sub:IsA("UIStroke") then sub.Transparency = subT end
-		end
+		local zNew = math.max(1, idx * 2 - 1)
+		FN.setCardZ(ch, zNew)
 		local dx = (age == 1) and nudgeX or ((age == 2) and -8 or 8)
-		TweenService:Create(ch, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Position = ch.Position + UDim2.fromOffset(dx, -6),
-		}):Play()
+		local targetPos = ch.Position + UDim2.fromOffset(dx, -6)
+		if not ch:GetAttribute("FlippedDown") then
+			ch:SetAttribute("FlippedDown", true)
+			local origW, origH = ch.Size.X.Offset, ch.Size.Y.Offset
+			local sqPos = ch.Position + UDim2.fromOffset(math.floor(origW * 0.44), -2)
+			local tw1 = TweenService:Create(ch, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Size = UDim2.fromOffset(6, origH),
+				Position = sqPos,
+			})
+			tw1.Completed:Once(function()
+				if not ch or not ch.Parent then return end
+				ch.BackgroundTransparency = 1
+				for _, sub in ipairs(ch:GetChildren()) do
+					if sub:IsA("UIStroke") then sub.Transparency = 1
+					elseif sub:IsA("GuiObject") and sub.Name ~= "BackFace" then sub.Visible = false end
+				end
+				local bf = ch:FindFirstChild("BackFace")
+				if not bf then
+					bf = Instance.new("ImageLabel")
+					bf.Name = "BackFace"
+					bf.Size = UDim2.fromScale(1, 1)
+					bf.BackgroundTransparency = 1
+					bf.Image = ASSET.card_back or ""
+					bf.ScaleType = Enum.ScaleType.Fit
+					bf.ZIndex = ch.ZIndex + 1
+					bf.Parent = ch
+				end
+				bf.ImageTransparency = 0.08
+				TweenService:Create(ch, TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Size = UDim2.fromOffset(origW, origH),
+					Position = targetPos,
+				}):Play()
+			end)
+			tw1:Play()
+		else
+			local bf = ch:FindFirstChild("BackFace")
+			if bf then
+				bf.ImageTransparency = (age == 2) and 0.24 or 0.44
+				bf.ZIndex = zNew + 1
+			end
+			TweenService:Create(ch, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = targetPos,
+			}):Play()
+		end
 	end
 	local cards = G.lastPlay.cards
 	local n = #cards
