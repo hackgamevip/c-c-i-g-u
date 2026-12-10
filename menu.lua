@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.4 - FIX VI TRI BAI MO + KHE HO XEP BO + UP BAI LUOT CU
+-- TIEN LEN MIEN NAM v7.5 - XEP BAI + CHUYEN 3 BAN/TRANG + 12 BAN TOI 100 TY
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -32,7 +32,7 @@ local THEME = {
 	FontBody   = Enum.Font.GothamSemibold,
 }
 
--- 8 Ordered Casino Tables (50,000 VND -> 1,000,000,000 VND!)
+-- 12 Ordered Casino Tables (50,000 VND -> 100,000,000,000 VND!)
 local HALLS = {
 	{ Name = "BÀN TẬP SỰ",           MinBet = 50000,     MaxBet = 250000,     Step = 25000,    DefaultBet = 50000,     CardTop = Color3.fromRGB(24, 152, 98),  CardBot = Color3.fromRGB(10, 74, 48),  Felt = Color3.fromRGB(20, 108, 52), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 1,  suit = 1 } },
 	{ Name = "BÀN PHỔ THÔNG",        MinBet = 250000,    MaxBet = 1000000,    Step = 50000,    DefaultBet = 250000,    CardTop = Color3.fromRGB(20, 134, 148), CardBot = Color3.fromRGB(10, 62, 76),  Felt = Color3.fromRGB(16, 94, 86),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 6,  suit = 3 } },
@@ -41,7 +41,11 @@ local HALLS = {
 	{ Name = "BÀN CAO THỦ",          MinBet = 25000000,  MaxBet = 100000000,  Step = 5000000,  DefaultBet = 25000000,  CardTop = Color3.fromRGB(198, 48, 68),  CardBot = Color3.fromRGB(92, 18, 30),  Felt = Color3.fromRGB(106, 24, 38), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 10, suit = 3 } },
 	{ Name = "BÀN ĐẠI CAO THỦ",      MinBet = 100000000, MaxBet = 250000000,  Step = 10000000, DefaultBet = 100000000, CardTop = Color3.fromRGB(204, 106, 32), CardBot = Color3.fromRGB(98, 42, 12),  Felt = Color3.fromRGB(78, 46, 22),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 11, suit = 2 } },
 	{ Name = "BÀN THẦN BÀI",         MinBet = 250000000, MaxBet = 500000000,  Step = 25000000, DefaultBet = 250000000, CardTop = Color3.fromRGB(188, 138, 34), CardBot = Color3.fromRGB(84, 58, 12),  Felt = Color3.fromRGB(62, 50, 20),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 12, suit = 1 } },
-	{ Name = "BÀN HOÀNG GIA",        MinBet = 500000000, MaxBet = 1000000000, Step = 50000000, DefaultBet = 500000000, CardTop = Color3.fromRGB(164, 28, 76),  CardBot = Color3.fromRGB(66, 10, 34),  Felt = Color3.fromRGB(82, 18, 46),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 13, suit = 4 } },
+	{ Name = "BÀN HOÀNG GIA",        MinBet = 500000000,   MaxBet = 1000000000,   Step = 50000000,   DefaultBet = 500000000,   CardTop = Color3.fromRGB(164, 28, 76),  CardBot = Color3.fromRGB(66, 10, 34),  Felt = Color3.fromRGB(82, 18, 46),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 13, suit = 4 } },
+	{ Name = "BÀN TỶ PHÚ",           MinBet = 1000000000,  MaxBet = 5000000000,   Step = 250000000,  DefaultBet = 1000000000,  CardTop = Color3.fromRGB(16, 146, 122), CardBot = Color3.fromRGB(8, 56, 52),   Felt = Color3.fromRGB(14, 88, 74),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 11, suit = 4 } },
+	{ Name = "BÀN SIÊU ĐẠI GIA",     MinBet = 5000000000,  MaxBet = 20000000000,  Step = 1000000000, DefaultBet = 5000000000,  CardTop = Color3.fromRGB(64, 76, 198),  CardBot = Color3.fromRGB(24, 28, 92),  Felt = Color3.fromRGB(32, 42, 102), Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 12, suit = 3 } },
+	{ Name = "BÀN ĐẾ VƯƠNG",         MinBet = 20000000000, MaxBet = 50000000000,  Step = 2500000000, DefaultBet = 20000000000, CardTop = Color3.fromRGB(186, 42, 42),  CardBot = Color3.fromRGB(76, 14, 18),  Felt = Color3.fromRGB(94, 22, 26),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 12, suit = 4 } },
+	{ Name = "BÀN CHÍ TÔN",          MinBet = 50000000000, MaxBet = 100000000000, Step = 5000000000, DefaultBet = 50000000000, CardTop = Color3.fromRGB(142, 108, 34), CardBot = Color3.fromRGB(34, 26, 14),  Felt = Color3.fromRGB(48, 38, 18),  Rail = Color3.fromRGB(112, 60, 24), ShowCard = { rank = 13, suit = 4 } },
 }
 
 local RANK_LABELS = { "3","4","5","6","7","8","9","10","J","Q","K","A","2" }
@@ -128,7 +132,7 @@ local saveState = {
 }
 
 function FN.fmtChips(v)
-	local s = tostring(math.floor(v or 0))
+	local s = string.format("%.0f", math.floor(v or 0))
 	local neg = ""
 	if string.sub(s, 1, 1) == "-" then neg = "-"; s = string.sub(s, 2) end
 	local out, len = "", #s
@@ -935,7 +939,7 @@ local nextHallBtn = makeBtn(lobbyFrame, ">", UDim2.fromOffset(34, 68), UDim2.new
 
 local pageIndLbl = Instance.new("TextLabel")
 pageIndLbl.Size = UDim2.fromOffset(120, 16); pageIndLbl.Position = UDim2.new(0.5, -60, 1, -20)
-pageIndLbl.BackgroundTransparency = 1; pageIndLbl.Text = "Bàn 1 - 3 / 8"
+pageIndLbl.BackgroundTransparency = 1; pageIndLbl.Text = "Bàn 1 - 3 / " .. #HALLS
 pageIndLbl.TextColor3 = THEME.TextMuted; pageIndLbl.Font = THEME.FontHead; pageIndLbl.TextSize = 10; pageIndLbl.ZIndex = 10; pageIndLbl.Parent = lobbyFrame
 
 function FN.renderHallCarousel(slideDir)
@@ -1016,13 +1020,15 @@ function FN.renderHallCarousel(slideDir)
 
 			local rL = Instance.new("TextLabel"); rL.Size = UDim2.new(1, -36, 1, 0); rL.Position = UDim2.fromOffset(32, 0)
 			rL.BackgroundTransparency = 1; rL.Text = FN.fmtChips(hl.MinBet) .. " - " .. FN.fmtChips(hl.MaxBet) .. " VND"
-			rL.TextColor3 = canAfford and THEME.TextGold or THEME.TextMuted; rL.Font = THEME.FontBold; rL.TextSize = 10; rL.TextXAlignment = Enum.TextXAlignment.Left; rL.ZIndex = 12; rL.Parent = rngPill
+			rL.TextColor3 = canAfford and THEME.TextGold or THEME.TextMuted; rL.Font = THEME.FontBold; rL.TextSize = 10; rL.TextScaled = true; rL.TextXAlignment = Enum.TextXAlignment.Left; rL.ZIndex = 12; rL.Parent = rngPill
+			local rLC = Instance.new("UITextSizeConstraint"); rLC.MaxTextSize = 10; rLC.MinTextSize = 6; rLC.Parent = rL
 
 			local cta = Instance.new("TextLabel")
 			cta.Size = UDim2.new(1, -28, 0, 40); cta.Position = UDim2.new(0, 14, 1, -50)
 			cta.BackgroundColor3 = canAfford and Color3.fromRGB(250, 206, 76) or Color3.fromRGB(44, 52, 60); cta.BorderSizePixel = 0
 			cta.Text = canAfford and "VÀO BÀN CHƠI" or ("CẦN " .. FN.fmtChips(hl.MinBet) .. " VND")
-			cta.TextColor3 = canAfford and Color3.fromRGB(26, 20, 8) or Color3.fromRGB(196, 204, 210); cta.Font = THEME.FontBold; cta.TextSize = 12; cta.ZIndex = 11; cta.Parent = card
+			cta.TextColor3 = canAfford and Color3.fromRGB(26, 20, 8) or Color3.fromRGB(196, 204, 210); cta.Font = THEME.FontBold; cta.TextSize = 12; cta.TextScaled = true; cta.ZIndex = 11; cta.Parent = card
+			local ctaC = Instance.new("UITextSizeConstraint"); ctaC.MaxTextSize = 12; ctaC.MinTextSize = 7; ctaC.Parent = cta
 			addCorner(cta, 12); addStroke(cta, canAfford and Color3.fromRGB(255, 240, 178) or Color3.fromRGB(92, 102, 114), 1.3, canAfford and 0.25 or 0.5)
 			if canAfford then
 				addGrad(cta, Color3.fromRGB(255, 228, 114), Color3.fromRGB(220, 156, 28), 90)
@@ -1073,15 +1079,15 @@ do
 				task.delay(0.18, function() justSwiped = false end)
 			end
 			if dx < -48 and carouselPage < (#HALLS - 2) then
-				carouselPage = carouselPage + 1; FN.renderHallCarousel(1)
+				carouselPage = math.min(math.max(1, #HALLS - 2), carouselPage + 3); FN.renderHallCarousel(1)
 			elseif dx > 48 and carouselPage > 1 then
-				carouselPage = carouselPage - 1; FN.renderHallCarousel(-1)
+				carouselPage = math.max(1, carouselPage - 3); FN.renderHallCarousel(-1)
 			end
 		end
 	end))
 end
-prevHallBtn.MouseButton1Click:Connect(function() carouselPage = carouselPage - 1; FN.renderHallCarousel(-1) end)
-nextHallBtn.MouseButton1Click:Connect(function() carouselPage = carouselPage + 1; FN.renderHallCarousel(1) end)
+prevHallBtn.MouseButton1Click:Connect(function() carouselPage = math.max(1, carouselPage - 3); FN.renderHallCarousel(-1) end)
+nextHallBtn.MouseButton1Click:Connect(function() carouselPage = math.min(math.max(1, #HALLS - 2), carouselPage + 3); FN.renderHallCarousel(1) end)
 
 -- ROOM SETUP MODAL: CHE DO CHOI + BAN 2/3/4 NGUOI + THANH KEO CUOC
 -- ============================================================
@@ -1466,7 +1472,7 @@ myChipPill.BackgroundTransparency = 1; myChipPill.Text = "50,000 VND"; myChipPil
 
 local btnPass, btnPassLbl, btnPassStroke = makeBtn(tableFelt, "BỎ LƯỢT",  UDim2.fromOffset(132, 34), UDim2.new(0.5, -142, 1, -40), Color3.fromRGB(184, 50, 62), Color3.fromRGB(114, 24, 34), 17, { Icon = "pass", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
 local btnPlay, btnPlayLbl = makeBtn(tableFelt, "ĐÁNH BÀI", UDim2.fromOffset(138, 34), UDim2.new(0.5, 6, 1, -40),    Color3.fromRGB(46, 204, 110), Color3.fromRGB(20, 130, 64), 17, { Icon = "play", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
-local btnSort, btnSortLbl = makeBtn(tableFelt, "XẾP: SỐ",  UDim2.fromOffset(106, 30), UDim2.new(1, -124, 1, -38),   Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 148), 15, { TextSize = 10, ZIndex = 20 })
+local btnSort, btnSortLbl = makeBtn(tableFelt, "XẾP BÀI",  UDim2.fromOffset(106, 30), UDim2.new(1, -124, 1, -38),   Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 148), 15, { TextSize = 10, ZIndex = 20 })
 
 local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(174, 26), UDim2.new(0, 14, 1, -78), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 13, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
 bombAlertBtn.Visible = false
@@ -2498,7 +2504,7 @@ btnSort.MouseButton1Click:Connect(function()
 	G.sortMode = (G.sortMode == 1) and 2 or 1
 	if G.sortMode == 1 then
 		FN.sortCardsVal(G.hands[1])
-		btnSortLbl.Text = "XẾP: SỐ"
+		btnSortLbl.Text = "XẾP BÀI"
 		statusLbl.Text = "Đã xếp bài theo Giá trị"
 	else
 		FN.sortCardsGroup(G.hands[1])
