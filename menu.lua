@@ -1,5 +1,5 @@
 -- ============================================================
--- TIEN LEN MIEN NAM v7.2 - BO MAU VANG LA 2 + AVT HIEN TEN TIEN SO LA BAI
+-- TIEN LEN MIEN NAM v7.3 - XEP BAI THONG MINH THEO BO + AVATAR ROBLOX BAN BE
 -- Thanh Keo Chon Cuoc (Cuoc Cang Cao AI Cang Kho) | Full-Screen Oval Table
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -245,13 +245,88 @@ local SEAT_AVATARS = { "av_you", "av_ai1", "av_ai2", "av_ai3" }
 function FN.cardKey(c) return c.rank * 4 + c.suit end
 function FN.sortCardsVal(list) table.sort(list, function(a, b) return FN.cardKey(a) < FN.cardKey(b) end) end
 function FN.sortCardsGroup(list)
-	local cnt = {}
-	for _, c in ipairs(list) do cnt[c.rank] = (cnt[c.rank] or 0) + 1 end
-	table.sort(list, function(a, b)
-		local ca, cb = cnt[a.rank], cnt[b.rank]
-		if ca ~= cb then return ca > cb end
-		return FN.cardKey(a) < FN.cardKey(b)
-	end)
+	local n = #list
+	if n <= 1 then return end
+	local byRank = {}
+	for r = 1, 13 do byRank[r] = {} end
+	for _, c in ipairs(list) do
+		local t = byRank[c.rank]
+		t[#t + 1] = c
+	end
+	for r = 1, 13 do FN.sortCardsVal(byRank[r]) end
+
+	local out = {}
+	local function push(c) out[#out + 1] = c end
+
+	-- 1. Tứ quý (4 lá cùng hạng)
+	for r = 1, 13 do
+		if #byRank[r] == 4 then
+			for i = 1, 4 do push(byRank[r][i]) end
+			byRank[r] = {}
+		end
+	end
+
+	-- 2. Đôi thông (3 hoặc 4+ đôi liên tiếp từ 3..A)
+	local r = 1
+	while r <= 10 do
+		if #byRank[r] >= 2 then
+			local rEnd = r
+			while rEnd + 1 <= 12 and #byRank[rEnd + 1] >= 2 do rEnd = rEnd + 1 end
+			if (rEnd - r + 1) >= 3 then
+				for k = r, rEnd do
+					push(table.remove(byRank[k], 1))
+					push(table.remove(byRank[k], 1))
+				end
+			else
+				r = rEnd + 1
+			end
+		else
+			r = r + 1
+		end
+	end
+
+	-- 3. Sảnh dài nhất (3+ lá liên tiếp từ 3..A, không tính 2)
+	while true do
+		local bestS, bestLen = nil, 0
+		local curS, curLen = nil, 0
+		for rk = 1, 12 do
+			if #byRank[rk] > 0 then
+				if not curS then curS = rk; curLen = 1 else curLen = curLen + 1 end
+				if curLen >= 3 and curLen > bestLen then bestS = curS; bestLen = curLen end
+			else
+				curS = nil; curLen = 0
+			end
+		end
+		if not bestS then break end
+		for rk = bestS, bestS + bestLen - 1 do
+			push(table.remove(byRank[rk], 1))
+		end
+	end
+
+	-- 4. Sám cô (3 lá cùng hạng, 3..A)
+	for rk = 1, 12 do
+		if #byRank[rk] >= 3 then
+			for _ = 1, 3 do push(table.remove(byRank[rk], 1)) end
+		end
+	end
+
+	-- 5. Đôi (2 lá cùng hạng, 3..A)
+	for rk = 1, 12 do
+		while #byRank[rk] >= 2 do
+			push(table.remove(byRank[rk], 1))
+			push(table.remove(byRank[rk], 1))
+		end
+	end
+
+	-- 6. Lá lẻ (3..A)
+	for rk = 1, 12 do
+		while #byRank[rk] > 0 do push(table.remove(byRank[rk], 1)) end
+	end
+
+	-- 7. Heo (2) để gọn bên phải cùng
+	while #byRank[13] > 0 do push(table.remove(byRank[13], 1)) end
+
+	for i = 1, n do list[i] = out[i] end
 end
 
 function FN.isFinished(pIdx)
@@ -779,7 +854,9 @@ addCorner(profPill, 22); addStroke(profPill, THEME.TextGold, 1.5, 0.25)
 
 local profAv = Instance.new("ImageLabel")
 profAv.Size = UDim2.fromOffset(36, 36); profAv.Position = UDim2.fromOffset(4, 4)
-profAv.BackgroundTransparency = 1; profAv.Image = ASSET.av_you or ""; profAv.ZIndex = 11; profAv.Parent = profPill
+profAv.BackgroundColor3 = Color3.fromRGB(16, 38, 42); profAv.BackgroundTransparency = 0; profAv.BorderSizePixel = 0
+profAv.Image = ASSET.av_you or ""; profAv.ScaleType = Enum.ScaleType.Crop; profAv.ZIndex = 11; profAv.Parent = profPill
+addCorner(profAv, 18); addStroke(profAv, THEME.TextGold, 1.4, 0.15)
 
 local profName = Instance.new("TextLabel")
 profName.Size = UDim2.new(1, -52, 0, 18); profName.Position = UDim2.fromOffset(46, 4)
@@ -1315,7 +1392,9 @@ local function makeAISeat(pIdx, pos)
 	addCorner(sGloss, 14)
 
 	local av = Instance.new("ImageLabel"); av.Size = UDim2.fromOffset(44, 44); av.Position = UDim2.fromOffset(7, 10)
-	av.BackgroundTransparency = 1; av.Image = ASSET[SEAT_AVATARS[pIdx]] or ""; av.ZIndex = 16; av.Parent = box
+	av.BackgroundColor3 = Color3.fromRGB(16, 36, 44); av.BackgroundTransparency = 0; av.BorderSizePixel = 0
+	av.Image = ASSET[SEAT_AVATARS[pIdx]] or ""; av.ScaleType = Enum.ScaleType.Crop; av.ZIndex = 16; av.Parent = box
+	addCorner(av, 22); addStroke(av, THEME.TextGold, 1.5, 0.2)
 
 	local cntBg = Instance.new("Frame"); cntBg.Size = UDim2.fromOffset(22, 22); cntBg.Position = UDim2.fromOffset(35, 36)
 	cntBg.BackgroundColor3 = Color3.fromRGB(22, 46, 98); cntBg.BorderSizePixel = 0; cntBg.ZIndex = 18; cntBg.Parent = box
@@ -1325,7 +1404,7 @@ local function makeAISeat(pIdx, pos)
 	cntLbl.Text = "0"; cntLbl.TextColor3 = Color3.fromRGB(255, 255, 255); cntLbl.Font = THEME.FontBold; cntLbl.TextSize = 10; cntLbl.ZIndex = 19; cntLbl.Parent = cntBg
 
 	local nLbl = Instance.new("TextLabel"); nLbl.Size = UDim2.new(1, -66, 0, 16); nLbl.Position = UDim2.fromOffset(59, 4)
-	nLbl.BackgroundTransparency = 1; nLbl.Text = SEAT_NAMES[pIdx]; nLbl.TextColor3 = THEME.TextMain; nLbl.Font = THEME.FontBold; nLbl.TextSize = 11; nLbl.TextXAlignment = Enum.TextXAlignment.Left; nLbl.ZIndex = 16; nLbl.Parent = box
+	nLbl.BackgroundTransparency = 1; nLbl.Text = SEAT_NAMES[pIdx]; nLbl.TextColor3 = THEME.TextMain; nLbl.Font = THEME.FontBold; nLbl.TextSize = 11; nLbl.TextXAlignment = Enum.TextXAlignment.Left; nLbl.TextTruncate = Enum.TextTruncate.AtEnd; nLbl.ZIndex = 16; nLbl.Parent = box
 
 	local cIc = Instance.new("ImageLabel"); cIc.Size = UDim2.fromOffset(12, 12); cIc.Position = UDim2.fromOffset(59, 22)
 	cIc.BackgroundTransparency = 1; cIc.Image = ASSET.coin or ""; cIc.ZIndex = 16; cIc.Parent = box
@@ -1337,7 +1416,7 @@ local function makeAISeat(pIdx, pos)
 	actLbl.BackgroundColor3 = Color3.fromRGB(16, 34, 38); actLbl.BorderSizePixel = 0; actLbl.Text = "Đang chờ"; actLbl.TextColor3 = THEME.TextMuted
 	actLbl.Font = THEME.FontHead; actLbl.TextSize = 9; actLbl.ZIndex = 16; actLbl.Parent = box; addCorner(actLbl, 6)
 
-	seatUI[pIdx] = { box = box, stroke = st, cnt = cntLbl, chip = chipLbl, act = actLbl, halo = halo }
+	seatUI[pIdx] = { box = box, stroke = st, av = av, nameLbl = nLbl, cnt = cntLbl, chip = chipLbl, act = actLbl, halo = halo }
 end
 
 makeAISeat(2, UDim2.new(1, -170, 0.5, -32))
@@ -1352,7 +1431,9 @@ addCorner(mySeatPill, 22); addStroke(mySeatPill, Color3.fromRGB(252, 212, 86), 1
 addGrad(mySeatPill, Color3.fromRGB(22, 54, 52), Color3.fromRGB(8, 20, 22), 90)
 
 local myAv = Instance.new("ImageLabel"); myAv.Size = UDim2.fromOffset(34, 34); myAv.Position = UDim2.fromOffset(5, 5)
-myAv.BackgroundTransparency = 1; myAv.Image = ASSET.av_you or ""; myAv.ZIndex = 19; myAv.Parent = mySeatPill
+myAv.BackgroundColor3 = Color3.fromRGB(16, 38, 42); myAv.BackgroundTransparency = 0; myAv.BorderSizePixel = 0
+myAv.Image = ASSET.av_you or ""; myAv.ScaleType = Enum.ScaleType.Crop; myAv.ZIndex = 19; myAv.Parent = mySeatPill
+addCorner(myAv, 17); addStroke(myAv, THEME.TextGold, 1.4, 0.15)
 
 local myCntBg = Instance.new("Frame"); myCntBg.Size = UDim2.fromOffset(18, 18); myCntBg.Position = UDim2.fromOffset(25, 23)
 myCntBg.BackgroundColor3 = Color3.fromRGB(22, 46, 98); myCntBg.BorderSizePixel = 0; myCntBg.ZIndex = 20; myCntBg.Parent = mySeatPill
@@ -1372,7 +1453,7 @@ myChipPill.BackgroundTransparency = 1; myChipPill.Text = "50,000 VND"; myChipPil
 
 local btnPass, btnPassLbl, btnPassStroke = makeBtn(tableFelt, "BỎ LƯỢT",  UDim2.fromOffset(132, 34), UDim2.new(0.5, -142, 1, -40), Color3.fromRGB(184, 50, 62), Color3.fromRGB(114, 24, 34), 17, { Icon = "pass", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
 local btnPlay, btnPlayLbl = makeBtn(tableFelt, "ĐÁNH BÀI", UDim2.fromOffset(138, 34), UDim2.new(0.5, 6, 1, -40),    Color3.fromRGB(46, 204, 110), Color3.fromRGB(20, 130, 64), 17, { Icon = "play", IconSize = 14, IconPad = 12, TextSize = 11, ZIndex = 20 })
-local btnSort             = makeBtn(tableFelt, "XẾP BÀI",  UDim2.fromOffset(106, 30), UDim2.new(1, -124, 1, -38),   Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 148), 15, { TextSize = 10, ZIndex = 20 })
+local btnSort, btnSortLbl = makeBtn(tableFelt, "XẾP: SỐ",  UDim2.fromOffset(106, 30), UDim2.new(1, -124, 1, -38),   Color3.fromRGB(48, 126, 212), Color3.fromRGB(24, 72, 148), 15, { TextSize = 10, ZIndex = 20 })
 
 local bombAlertBtn, bombAlertLbl, bombAlertStroke = makeBtn(tableFelt, "CÓ HÀNG CHẶT HEO", UDim2.fromOffset(174, 26), UDim2.new(0, 14, 1, -78), Color3.fromRGB(214, 54, 62), Color3.fromRGB(138, 24, 34), 13, { TextSize = 10, TextColor = Color3.fromRGB(255, 236, 132), Stroke = THEME.TextGold, StrokeThick = 1.8, ZIndex = 20 })
 bombAlertBtn.Visible = false
@@ -2348,8 +2429,15 @@ end)
 btnSort.MouseButton1Click:Connect(function()
 	if G.gameOver or G.dealing then return end
 	G.sortMode = (G.sortMode == 1) and 2 or 1
-	if G.sortMode == 1 then FN.sortCardsVal(G.hands[1]); statusLbl.Text = "Đã xếp bài theo Giá trị"
-	else FN.sortCardsGroup(G.hands[1]); statusLbl.Text = "Đã xếp bài theo Bộ" end
+	if G.sortMode == 1 then
+		FN.sortCardsVal(G.hands[1])
+		btnSortLbl.Text = "XẾP: SỐ"
+		statusLbl.Text = "Đã xếp bài theo Giá trị"
+	else
+		FN.sortCardsGroup(G.hands[1])
+		btnSortLbl.Text = "XẾP: BỘ"
+		statusLbl.Text = "Đã xếp bài theo Bộ thông minh"
+	end
 	statusLbl.TextColor3 = THEME.TextCyan; FN.renderPlayerHand()
 end)
 
@@ -2419,6 +2507,84 @@ end)
 
 
 
+function FN.loadRobloxAvatars()
+	task.spawn(function()
+		-- 1. Avatar của chính người chơi trong Roblox
+		local okMe, meThumb = pcall(function()
+			return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+		end)
+		if okMe and type(meThumb) == "string" and #meThumb > 0 then
+			profAv.Image = meThumb
+			myAv.Image = meThumb
+		end
+
+		-- 2. Lấy danh sách Bạn bè & Người chơi trong server Roblox cho 3 ghế AI
+		local pool, seen = {}, { [player.UserId] = true }
+		local function addCandidate(uid, uname)
+			if type(uid) ~= "number" or uid <= 0 or seen[uid] then return end
+			seen[uid] = true
+			pool[#pool + 1] = { id = uid, name = (type(uname) == "string" and #uname > 0) and uname or ("Player_" .. uid) }
+		end
+
+		-- Ưu tiên danh sách Bạn bè (Friends)
+		pcall(function()
+			local pages = Players:GetFriendsAsync(player.UserId)
+			if pages then
+				local list = pages:GetCurrentPage()
+				if type(list) == "table" then
+					for _, f in ipairs(list) do
+						local nm = (type(f.DisplayName) == "string" and #f.DisplayName > 0) and f.DisplayName or f.Username
+						addCandidate(f.Id, nm)
+					end
+				end
+			end
+		end)
+
+		-- Bổ sung người chơi đang ở chung server Roblox
+		pcall(function()
+			for _, p in ipairs(Players:GetPlayers()) do
+				if p ~= player then
+					addCandidate(p.UserId, (p.DisplayName and #p.DisplayName > 0) and p.DisplayName or p.Name)
+				end
+			end
+		end)
+
+		-- Xáo trộn danh sách bạn bè / người chơi
+		for i = #pool, 2, -1 do
+			local j = math.random(1, i)
+			pool[i], pool[j] = pool[j], pool[i]
+		end
+
+		-- Dự phòng tài khoản Roblox kinh điển nếu chưa đủ 3 người
+		local fallbacks = {
+			{ id = 1, name = "Roblox" },
+			{ id = 156, name = "Builderman" },
+			{ id = 261, name = "Shedletsky" },
+			{ id = 2, name = "John Doe" },
+		}
+		for _, fb in ipairs(fallbacks) do
+			if #pool >= 3 then break end
+			addCandidate(fb.id, fb.name)
+		end
+
+		-- Gán tên & HeadShot Roblox cho 3 ghế máy (2, 3, 4)
+		for seatIdx = 2, 4 do
+			local pick = pool[seatIdx - 1]
+			if pick and seatUI[seatIdx] then
+				SEAT_NAMES[seatIdx] = pick.name
+				if seatUI[seatIdx].nameLbl then seatUI[seatIdx].nameLbl.Text = pick.name end
+				local okT, url = pcall(function()
+					return Players:GetUserThumbnailAsync(pick.id, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+				end)
+				if okT and type(url) == "string" and #url > 0 and seatUI[seatIdx].av then
+					seatUI[seatIdx].av.Image = url
+				end
+			end
+		end
+	end)
+end
+
+FN.loadRobloxAvatars()
 FN.refreshLobbyUI()
 end)
 
