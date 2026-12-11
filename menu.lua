@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.3 - REDESIGN THAN RAN ADMIN (BAC TOI THUONG + FULL CHI SO SIEU MANH)
+-- SNAKE ARCADE v10.4 - XOA CHU VANG NANG CAP + THEM RAN ADMIN CAU VONG (HOANG DE ADMIN)
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -160,6 +160,7 @@ local SKINS = {
 	{ Id = "supreme_mecha",    Name = "Cơ Giáp Chiến Thần",    Rarity = "Supreme", CoinMult = 11.20, GemAdd = 25, GemBonus = true, GemStep = 75, RubyChance = 24, RubyAdd = 8, Price = 290, Currency = "Rubies", Glitch = true, HeadColor = Color3.fromRGB(34, 46, 68),  Body1 = Color3.fromRGB(48, 66, 98),   Body2 = Color3.fromRGB(54, 222, 248), Body3 = Color3.fromRGB(246, 192, 48), EyeColor = Color3.fromRGB(74, 236, 255),  GlowColor = Color3.fromRGB(64, 226, 252), Style = "MechaVisor" },
 	{ Id = "supreme_emperor",  Name = "Vua Rắn Tối Thượng",    Rarity = "Supreme", CoinMult = 12.50, GemAdd = 28, GemBonus = true, GemStep = 70, RubyChance = 26, RubyAdd = 9, Price = 360, Currency = "Rubies", Rainbow = true, HeadColor = Color3.fromRGB(26, 20, 38),  Body1 = Color3.fromRGB(255, 206, 48), Body2 = Color3.fromRGB(186, 66, 242), Body3 = Color3.fromRGB(54, 220, 246), EyeColor = Color3.fromRGB(255, 236, 118), GlowColor = Color3.fromRGB(255, 214, 68), Style = "SupremeEmperor" },
 	{ Id = "admin_supreme",    Name = "Thần Rắn Admin",        Rarity = "Supreme", CoinMult = 50.00, GemAdd = 100, GemBonus = true, GemStep = 25, RubyChance = 100, RubyAdd = 25, FreeOnly = true, AdminOnly = true, UnlockText = "CHỈ CODE ADMIN", Price = 0, Currency = "Free", Glitch = true, HeadColor = Color3.fromRGB(16, 18, 32), Body1 = Color3.fromRGB(18, 22, 38), Body2 = Color3.fromRGB(0, 232, 255), Body3 = Color3.fromRGB(255, 48, 128), EyeColor = Color3.fromRGB(0, 244, 255), GlowColor = Color3.fromRGB(0, 236, 255), Style = "AdminOverlord" },
+	{ Id = "admin_prism_king", Name = "Hoàng Đế Admin RGB",    Rarity = "Supreme", CoinMult = 50.00, GemAdd = 100, GemBonus = true, GemStep = 25, RubyChance = 100, RubyAdd = 25, FreeOnly = true, AdminOnly = true, UnlockText = "CHỈ CODE ADMIN", Price = 0, Currency = "Free", Rainbow = true, HeadColor = Color3.fromRGB(255, 214, 68), Body1 = Color3.fromRGB(255, 206, 48), Body2 = Color3.fromRGB(186, 66, 242), Body3 = Color3.fromRGB(54, 220, 246), EyeColor = Color3.fromRGB(255, 242, 132), GlowColor = Color3.fromRGB(255, 226, 96), Style = "AdminPrismKing" },
 }
 
 local function getSkinStatsText(skin)
@@ -295,7 +296,7 @@ local GIFT_CODES = {
 		EquipSkin = "admin_supreme",
 		Coins = 9999999999, Gems = 9999999, Rubies = 9999999, Spins = 9999,
 		HighScore = 9999,
-		Desc = "ADMIN FULL ALL: Max Lv.100, Full 62 Skin (Tối Thượng + Admin), 9.99B Xu, 9.99M KC & HN, 9,999 Quay & Top 1 BXH!"
+		Desc = "ADMIN FULL ALL: Max Lv.100, Full 63 Skin (Tối Thượng + Admin), 9.99B Xu, 9.99M KC & HN, 9,999 Quay & Top 1 BXH!"
 	},
 }
 
@@ -2273,6 +2274,63 @@ function GFX.buildCartoonHead(parent, sizePx, skin)
 		coreGem.Parent = head
 		addCorner(coreGem, 3)
 		addStroke(coreGem, Color3.fromRGB(255, 232, 128), 1.3)
+	elseif st == "AdminPrismKing" then
+		-- Vong hao quang kep vang-xanh + sung rong trang vang + vien kim cuong 3 mau o dinh dau
+		local aura1 = Instance.new("Frame")
+		aura1.Size = UDim2.fromScale(1.44, 1.44)
+		aura1.Position = UDim2.fromScale(0.5, 0.5)
+		aura1.AnchorPoint = Vector2.new(0.5, 0.5)
+		aura1.BackgroundTransparency = 1
+		aura1.ZIndex = 4
+		aura1.Parent = head
+		addCorner(aura1, 99)
+		local a1s = addStroke(aura1, Color3.fromRGB(255, 228, 86), 2.0)
+		a1s.Transparency = 0.18
+
+		local starBox = Instance.new("Frame")
+		starBox.Size = UDim2.fromScale(1.22, 1.22)
+		starBox.Position = UDim2.fromScale(0.5, 0.5)
+		starBox.AnchorPoint = Vector2.new(0.5, 0.5)
+		starBox.Rotation = 45
+		starBox.BackgroundTransparency = 1
+		starBox.ZIndex = 5
+		starBox.Parent = head
+		addCorner(starBox, 8)
+		local sbs = addStroke(starBox, Color3.fromRGB(112, 238, 255), 1.6)
+		sbs.Transparency = 0.25
+
+		-- Cap sung Hoang De trang-vang cong ve sau
+		for _, yH in ipairs({ -0.20, 0.84 }) do
+			local horn = Instance.new("Frame")
+			horn.Size = UDim2.fromScale(0.52, 0.24)
+			horn.Position = UDim2.fromScale(-0.18, yH)
+			horn.Rotation = (yH < 0) and -28 or 28
+			horn.BackgroundColor3 = Color3.fromRGB(255, 248, 214)
+			horn.BorderSizePixel = 0
+			horn.ZIndex = 10
+			horn.Parent = head
+			addCorner(horn, 99)
+			addStroke(horn, Color3.fromRGB(224, 152, 24), 1.5)
+		end
+
+		-- Bo 3 vien ngoc Hoang Gia (Xanh - Do - Vang) xep doc sau tran
+		local gemCols = {
+			{ 0.16, Color3.fromRGB(64, 228, 255) },
+			{ 0.39, Color3.fromRGB(255, 56, 118) },
+			{ 0.62, Color3.fromRGB(64, 228, 255) },
+		}
+		for _, g in ipairs(gemCols) do
+			local gem = Instance.new("Frame")
+			gem.Size = UDim2.fromScale(0.22, 0.22)
+			gem.Position = UDim2.fromScale(-0.08, g[1])
+			gem.Rotation = 45
+			gem.BackgroundColor3 = g[2]
+			gem.BorderSizePixel = 0
+			gem.ZIndex = 11
+			gem.Parent = head
+			addCorner(gem, 3)
+			addStroke(gem, THEME.Outline, 1.2)
+		end
 	end
 
 	for idxEye, yPos in ipairs({ 0.14, 0.54 }) do
@@ -4638,16 +4696,6 @@ openUpgrades = function()
 	lay.Padding = UDim.new(0, 8)
 	lay.Parent = UI.modalBody
 
-	local tip = Instance.new("TextLabel")
-	tip.Size = UDim2.new(1, 0, 0, 22)
-	tip.BackgroundTransparency = 1
-	tip.Text = "Mỗi cấp tăng thêm +3 giây thời gian kỹ năng trong trận (tối đa +30 giây ở Lv.10)"
-	tip.TextColor3 = THEME.TextGold
-	tip.Font = THEME.FontBody
-	tip.TextSize = 11
-	tip.ZIndex = 33
-	tip.Parent = UI.modalBody
-
 	for _, sk in ipairs(SKILL_UPGRADES) do
 		local lv = getSkillLevel(sk.Id)
 		local isMax = (lv >= SKILL_MAX_LV)
@@ -6503,5 +6551,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.3 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.4 ERROR]: " .. tostring(_err))
 end
