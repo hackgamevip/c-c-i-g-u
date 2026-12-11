@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.0 - NUT MENU ICON NHA + BO ICON NUT CHOI TIEP / CHOI LAI / VE SANH
+-- SNAKE ARCADE v10.1 - ICON FRAME SAC NET + MO RONG MAN HINH & BAN CO 21x14 + CODE ADMIN MOI
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -279,13 +279,14 @@ local GIFT_CODES = {
 	RANCONGNGHE  = { Coins = 300,  Gems = 0,  Rubies = 0, Spins = 0, SkinId = "code_neon",   Desc = "Skin Rắn Neon Code (+35% Xu) + 300 Xu" },
 	RANHOANGGIA  = { Coins = 0,    Gems = 10, Rubies = 0, Spins = 0, SkinId = "code_royal",  Desc = "Skin Rắn Hoàng Gia (+65% Xu, +1 KC) + 10 KC" },
 	RANBONGTOI   = { Coins = 0,    Gems = 0,  Rubies = 0, Spins = 1, SkinId = "code_shadow", Desc = "Skin Rắn Bóng Tối (+100% Xu, +2 KC) + 1 Quay" },
-	ADMINFULLVANGKCNGOCALL20112026 = {
+	ADMINFULLALLRANSANMOI20112026 = {
 		IsAdmin = true,
 		MaxLevel = true,
 		UnlockAllSkins = true,
 		EquipSkin = "admin_supreme",
-		Coins = 999999999, Gems = 999999, Rubies = 999999, Spins = 999,
-		Desc = "ADMIN FULL: Max Lv.100, Full Skin + Thần Rắn Admin VIP, 999M Xu, 999K KC & HN!"
+		Coins = 9999999999, Gems = 9999999, Rubies = 9999999, Spins = 9999,
+		HighScore = 9999,
+		Desc = "ADMIN FULL ALL: Max Lv.100, Full 62 Skin (Tối Thượng + Admin), 9.99B Xu, 9.99M KC & HN, 9,999 Quay & Top 1 BXH!"
 	},
 }
 
@@ -1538,30 +1539,25 @@ function GFX.buildPlayIcon(parent, sizePx, pos, z)
 	wrap.ZIndex = z or 10
 	wrap.Parent = parent
 
-	-- Vong tron vien trang mo bao quanh nut Play
-	local ring = Instance.new("Frame")
-	ring.Size = UDim2.fromOffset(s, s)
-	ring.Position = UDim2.fromScale(0.5, 0.5)
-	ring.AnchorPoint = Vector2.new(0.5, 0.5)
-	ring.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	ring.BackgroundTransparency = 0.84
-	ring.BorderSizePixel = 0
-	ring.ZIndex = (z or 10)
-	ring.Parent = wrap
-	addCorner(ring, 99)
-	addStroke(ring, Color3.fromRGB(242, 250, 255), 1.6)
-
-	-- Tam giac Play trang sac net o giua
-	local tri = Instance.new("TextLabel")
-	tri.Size = UDim2.fromScale(1, 1)
-	tri.Position = UDim2.fromOffset(1, 0)
-	tri.BackgroundTransparency = 1
-	tri.Text = "▶"
-	tri.TextColor3 = Color3.fromRGB(248, 252, 255)
-	tri.Font = THEME.FontHead
-	tri.TextSize = math.max(9, math.floor(s * 0.58))
-	tri.ZIndex = (z or 10) + 2
-	tri.Parent = wrap
+	-- Tam giac Play dac ve bang cac thanh doc Frame (sac net 100%, khong dung ky tu chu)
+	local steps = 6
+	local totalW = math.floor(s * 0.72)
+	local barW = math.max(2, math.ceil(totalW / steps))
+	local startX = math.floor((s - totalW) * 0.5) + 1
+	for i = 0, steps - 1 do
+		local frac = 1 - (i / steps)
+		local h = math.max(3, math.floor(s * 0.82 * frac))
+		local bar = Instance.new("Frame")
+		bar.Size = UDim2.fromOffset(barW + 1, h)
+		bar.Position = UDim2.new(0, startX + i * barW, 0.5, 0)
+		bar.AnchorPoint = Vector2.new(0, 0.5)
+		bar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		bar.BorderSizePixel = 0
+		bar.ZIndex = (z or 10) + 1
+		bar.Parent = wrap
+		addCorner(bar, 2)
+		addGradient(bar, Color3.fromRGB(250, 253, 255), Color3.fromRGB(204, 228, 250), 90)
+	end
 
 	return wrap
 end
@@ -1577,31 +1573,40 @@ function GFX.buildReplayIcon(parent, sizePx, pos, z)
 	wrap.ZIndex = z or 10
 	wrap.Parent = parent
 
-	-- Vong mui ten xoay tron trang sang
+	-- Vong cung xoay tron trang dam
 	local ring = Instance.new("Frame")
-	ring.Size = UDim2.fromOffset(math.floor(s * 0.78), math.floor(s * 0.78))
-	ring.Position = UDim2.fromScale(0.5, 0.52)
+	ring.Size = UDim2.fromOffset(math.floor(s * 0.76), math.floor(s * 0.76))
+	ring.Position = UDim2.fromScale(0.48, 0.52)
 	ring.AnchorPoint = Vector2.new(0.5, 0.5)
 	ring.BackgroundTransparency = 1
 	ring.BorderSizePixel = 0
 	ring.ZIndex = (z or 10) + 1
 	ring.Parent = wrap
 	addCorner(ring, 99)
-	addStroke(ring, Color3.fromRGB(246, 250, 255), 2.3)
+	addStroke(ring, Color3.fromRGB(246, 251, 255), 2.8)
 
-	-- Dau mui ten xoay theo chieu kim dong ho o goc phai tren
-	local arrow = Instance.new("TextLabel")
-	arrow.Size = UDim2.fromOffset(10, 10)
-	arrow.Position = UDim2.fromScale(0.82, 0.24)
-	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrow.Rotation = 35
-	arrow.BackgroundTransparency = 1
-	arrow.Text = "▶"
-	arrow.TextColor3 = Color3.fromRGB(248, 252, 255)
-	arrow.Font = THEME.FontHead
-	arrow.TextSize = math.max(8, math.floor(s * 0.48))
-	arrow.ZIndex = (z or 10) + 3
-	arrow.Parent = wrap
+	-- Dau mui ten chu V sac net ve bang 2 thanh Frame o goc tren phai
+	local arm1 = Instance.new("Frame")
+	arm1.Size = UDim2.fromOffset(math.max(6, math.floor(s * 0.40)), 3)
+	arm1.Position = UDim2.fromScale(0.76, 0.24)
+	arm1.AnchorPoint = Vector2.new(0.5, 0.5)
+	arm1.Rotation = 16
+	arm1.BackgroundColor3 = Color3.fromRGB(250, 253, 255)
+	arm1.BorderSizePixel = 0
+	arm1.ZIndex = (z or 10) + 3
+	arm1.Parent = wrap
+	addCorner(arm1, 99)
+
+	local arm2 = Instance.new("Frame")
+	arm2.Size = UDim2.fromOffset(3, math.max(6, math.floor(s * 0.40)))
+	arm2.Position = UDim2.fromScale(0.84, 0.19)
+	arm2.AnchorPoint = Vector2.new(0.5, 0.5)
+	arm2.Rotation = 16
+	arm2.BackgroundColor3 = Color3.fromRGB(250, 253, 255)
+	arm2.BorderSizePixel = 0
+	arm2.ZIndex = (z or 10) + 3
+	arm2.Parent = wrap
+	addCorner(arm2, 99)
 
 	return wrap
 end
@@ -2115,7 +2120,7 @@ end
 -- ============================================================
 -- CUA SO CHINH LON HON (720x460) + CHE DO FULL MAN HINH
 -- ============================================================
-local BASE_W, BASE_H = 720, 460
+local BASE_W, BASE_H = 824, 460
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = GUI_NAME
@@ -2490,7 +2495,7 @@ SEC.run2()
 -- VUNG NOI DUNG CHINH (700x390)
 -- ============================================================
 local container = Instance.new("Frame")
-container.Size = UDim2.fromOffset(700, 390)
+container.Size = UDim2.fromOffset(804, 390)
 container.Position = UDim2.fromOffset(10, 60)
 container.BackgroundTransparency = 1
 container.Parent = mainFrame
@@ -2511,7 +2516,7 @@ gamePage.Parent = container
 -- ============================================================
 function SEC.run3()
 	local showcaseCard = Instance.new("Frame")
-	showcaseCard.Size = UDim2.fromOffset(424, 304)
+	showcaseCard.Size = UDim2.fromOffset(490, 304)
 	showcaseCard.BackgroundColor3 = Color3.fromRGB(20, 24, 46)
 	showcaseCard.BorderSizePixel = 0
 	showcaseCard.Parent = lobbyPage
@@ -2545,7 +2550,7 @@ function SEC.run3()
 	addTextOutline(showcaseTitle, 2, THEME.Outline)
 
 	local previewStage = Instance.new("Frame")
-	previewStage.Size = UDim2.fromOffset(396, 86)
+	previewStage.Size = UDim2.fromOffset(462, 86)
 	previewStage.Position = UDim2.fromOffset(14, 46)
 	previewStage.BackgroundColor3 = Color3.fromRGB(13, 17, 34)
 	previewStage.BorderSizePixel = 0
@@ -2564,13 +2569,13 @@ function SEC.run3()
 	)
 	UI.skinNextBtn = makeArcadeBtn(
 		showcaseCard, "►",
-		UDim2.fromOffset(38, 42), UDim2.fromOffset(364, 68),
+		UDim2.fromOffset(38, 42), UDim2.fromOffset(430, 68),
 		Color3.fromRGB(64, 224, 58), Color3.fromRGB(22, 152, 36), 12,
 		{ TextSize = 18, ZIndex = 14, Depth = 4, Stroke = 2.4, TextStroke = 2.2 }
 	)
 
 	local skinPill = Instance.new("Frame")
-	skinPill.Size = UDim2.fromOffset(396, 24)
+	skinPill.Size = UDim2.fromOffset(462, 24)
 	skinPill.Position = UDim2.fromOffset(14, 136)
 	skinPill.BackgroundColor3 = Color3.fromRGB(16, 20, 38)
 	skinPill.BorderSizePixel = 0
@@ -2592,7 +2597,7 @@ function SEC.run3()
 
 	-- CHON 4 CHE DO CHOI (CO DIEN, XUYEN TUONG, ME CUNG, SIEU TOC)
 	local modeBar = Instance.new("Frame")
-	modeBar.Size = UDim2.fromOffset(396, 30)
+	modeBar.Size = UDim2.fromOffset(462, 30)
 	modeBar.Position = UDim2.fromOffset(14, 165)
 	modeBar.BackgroundTransparency = 1
 	modeBar.Parent = showcaseCard
@@ -2615,7 +2620,7 @@ function SEC.run3()
 
 	for _, md in ipairs(GAME_MODES) do
 		local mBtn = Instance.new("TextButton")
-		mBtn.Size = UDim2.fromOffset(94, 28)
+		mBtn.Size = UDim2.fromOffset(111, 28)
 		mBtn.BackgroundColor3 = Color3.fromRGB(28, 34, 60)
 		mBtn.Text = ""
 		mBtn.AutoButtonColor = false
@@ -2644,8 +2649,8 @@ function SEC.run3()
 
 	local playBtn, _, playFace = makeArcadeBtn(
 		showcaseCard, "▶  Chơi Ngay",
-		UDim2.fromOffset(272, 58),
-		UDim2.fromOffset(76, 202),
+		UDim2.fromOffset(312, 58),
+		UDim2.fromOffset(89, 202),
 		Color3.fromRGB(76, 210, 62), Color3.fromRGB(28, 148, 44), 20,
 		{
 			TextSize = 21,
@@ -2674,8 +2679,8 @@ function SEC.run3()
 	-- Nut Mua / Mo Khoa thay cho nut Choi Ngay khi dang xem skin chua so huu
 	local lobbyBuyBtn, lobbyBuyLbl, lobbyBuyFace = makeArcadeBtn(
 		showcaseCard, "MUA",
-		UDim2.fromOffset(272, 58),
-		UDim2.fromOffset(76, 202),
+		UDim2.fromOffset(312, 58),
+		UDim2.fromOffset(89, 202),
 		Color3.fromRGB(214, 168, 36), Color3.fromRGB(168, 98, 18), 20,
 		{
 			TextSize = 18,
@@ -2701,8 +2706,8 @@ function SEC.run3()
 	UI.lobbyBuyIconHolder = buyIconHolder
 
 	local bestBar = Instance.new("Frame")
-	bestBar.Size = UDim2.fromOffset(272, 26)
-	bestBar.Position = UDim2.fromOffset(76, 266)
+	bestBar.Size = UDim2.fromOffset(312, 26)
+	bestBar.Position = UDim2.fromOffset(89, 266)
 	bestBar.BackgroundColor3 = Color3.fromRGB(16, 20, 38)
 	bestBar.BorderSizePixel = 0
 	bestBar.Parent = showcaseCard
@@ -2721,8 +2726,8 @@ function SEC.run3()
 
 	-- BANG XEP HANG TIM BEN PHAI
 	local lbOuter = Instance.new("Frame")
-	lbOuter.Size = UDim2.fromOffset(266, 304)
-	lbOuter.Position = UDim2.fromOffset(434, 0)
+	lbOuter.Size = UDim2.fromOffset(304, 304)
+	lbOuter.Position = UDim2.fromOffset(500, 0)
 	lbOuter.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	lbOuter.BorderSizePixel = 0
 	lbOuter.Parent = lobbyPage
@@ -2784,17 +2789,17 @@ function SEC.run3()
 
 	-- THANH 6 NUT DUOI CARTOON 2 TANG (SHOP, VONG QUAY, QUA TANG, NHIEM VU, CAI DAT, THOAT)
 	local bottomBar = Instance.new("Frame")
-	bottomBar.Size = UDim2.fromOffset(700, 76)
+	bottomBar.Size = UDim2.fromOffset(804, 76)
 	bottomBar.Position = UDim2.fromOffset(0, 312)
 	bottomBar.BackgroundTransparency = 1
 	bottomBar.Parent = lobbyPage
 
 	local bLayout = Instance.new("UIListLayout")
 	bLayout.FillDirection = Enum.FillDirection.Horizontal
-	bLayout.Padding = UDim.new(0, 8)
+	bLayout.Padding = UDim.new(0, 9)
 	bLayout.Parent = bottomBar
 
-	local shopBtn, _, shopIcon = makeCartoonNavBtn(bottomBar, "Shop", UDim2.fromOffset(110, 74), {
+	local shopBtn, _, shopIcon = makeCartoonNavBtn(bottomBar, "Shop", UDim2.fromOffset(126, 74), {
 		CardTop = Color3.fromRGB(255, 118, 44), CardBot = Color3.fromRGB(218, 34, 24),
 		RibTop = Color3.fromRGB(246, 62, 42), RibBot = Color3.fromRGB(174, 20, 16),
 		RimColor = Color3.fromRGB(255, 198, 126), TextSize = 13,
@@ -2802,7 +2807,7 @@ function SEC.run3()
 	GFX.buildShopIcon(shopIcon, 8)
 	UI.shopBtn = shopBtn
 
-	local wheelBtn, _, wheelIcon = makeCartoonNavBtn(bottomBar, "Vòng Quay", UDim2.fromOffset(110, 74), {
+	local wheelBtn, _, wheelIcon = makeCartoonNavBtn(bottomBar, "Vòng Quay", UDim2.fromOffset(126, 74), {
 		CardTop = Color3.fromRGB(46, 202, 255), CardBot = Color3.fromRGB(18, 106, 232),
 		RibTop = Color3.fromRGB(28, 138, 246), RibBot = Color3.fromRGB(12, 68, 178),
 		RimColor = Color3.fromRGB(154, 236, 255), TextSize = 11,
@@ -2811,7 +2816,7 @@ function SEC.run3()
 	UI.wheelBtn = wheelBtn
 	UI.wheelDot = makeNotifDot(wheelBtn, 14)
 
-	local giftBtn, _, giftIcon = makeCartoonNavBtn(bottomBar, "Quà Tặng", UDim2.fromOffset(110, 74), {
+	local giftBtn, _, giftIcon = makeCartoonNavBtn(bottomBar, "Quà Tặng", UDim2.fromOffset(126, 74), {
 		CardTop = Color3.fromRGB(224, 68, 255), CardBot = Color3.fromRGB(134, 22, 212),
 		RibTop = Color3.fromRGB(196, 48, 242), RibBot = Color3.fromRGB(122, 18, 188),
 		RimColor = Color3.fromRGB(246, 172, 255), TextSize = 11,
@@ -2820,7 +2825,7 @@ function SEC.run3()
 	UI.giftBtn = giftBtn
 	UI.giftDot = makeNotifDot(giftBtn, 14)
 
-	local questBtn, _, questIcon = makeCartoonNavBtn(bottomBar, "Nhiệm Vụ", UDim2.fromOffset(110, 74), {
+	local questBtn, _, questIcon = makeCartoonNavBtn(bottomBar, "Nhiệm Vụ", UDim2.fromOffset(126, 74), {
 		CardTop = Color3.fromRGB(255, 214, 42), CardBot = Color3.fromRGB(236, 126, 14),
 		RibTop = Color3.fromRGB(248, 168, 22), RibBot = Color3.fromRGB(208, 92, 8),
 		RimColor = Color3.fromRGB(255, 244, 156), TextSize = 11,
@@ -2829,7 +2834,7 @@ function SEC.run3()
 	UI.questBtn = questBtn
 	UI.questDot = makeNotifDot(questBtn, 14)
 
-	local settingsBtn, _, setIcon = makeCartoonNavBtn(bottomBar, "Cài Đặt", UDim2.fromOffset(110, 74), {
+	local settingsBtn, _, setIcon = makeCartoonNavBtn(bottomBar, "Cài Đặt", UDim2.fromOffset(126, 74), {
 		CardTop = Color3.fromRGB(136, 236, 32), CardBot = Color3.fromRGB(42, 174, 24),
 		RibTop = Color3.fromRGB(88, 206, 28), RibBot = Color3.fromRGB(34, 142, 18),
 		RimColor = Color3.fromRGB(208, 255, 138), TextSize = 12,
@@ -2837,7 +2842,7 @@ function SEC.run3()
 	GFX.buildGearIcon(setIcon, 8)
 	UI.settingsBtn = settingsBtn
 
-	local exitBtn, _, exitIcon = makeCartoonNavBtn(bottomBar, "Thoát", UDim2.fromOffset(110, 74), {
+	local exitBtn, _, exitIcon = makeCartoonNavBtn(bottomBar, "Thoát", UDim2.fromOffset(126, 74), {
 		CardTop = Color3.fromRGB(44, 230, 255), CardBot = Color3.fromRGB(14, 146, 198),
 		RibTop = Color3.fromRGB(24, 188, 226), RibBot = Color3.fromRGB(10, 118, 162),
 		RimColor = Color3.fromRGB(172, 248, 255), TextSize = 13,
@@ -4525,6 +4530,12 @@ openSettings = function()
 				state.OwnedSkins[reward.EquipSkin] = true
 				state.EquippedSkin = reward.EquipSkin
 			end
+			if reward.HighScore then
+				state.HighScore = math.max(state.HighScore or 0, reward.HighScore)
+				refreshLeaderboard()
+			end
+			state.GamesPlayed = math.max(state.GamesPlayed or 0, 100)
+			state.TotalApples = math.max(state.TotalApples or 0, 1000)
 			rebuildLobbyPreview()
 		else
 			state.UsedCodes[rawCode] = true
@@ -4648,7 +4659,7 @@ UI.profileBtn.MouseButton1Click:Connect(openLevelRewards)
 -- ============================================================
 -- 2. MAN HINH CHOI GAME TO HON (17x13, CELL=26) + HO TRO TAY TRAI / PHAI
 -- ============================================================
-local COLS, ROWS, CELL = 17, 14, 26
+local COLS, ROWS, CELL = 21, 14, 26
 
 function SEC.run5()
 	local board = Instance.new("Frame")
@@ -4817,7 +4828,7 @@ function SEC.run5()
 
 	local sidePanel = Instance.new("Frame")
 	sidePanel.Size = UDim2.fromOffset(248, 364)
-	sidePanel.Position = UDim2.fromOffset(452, 10)
+	sidePanel.Position = UDim2.fromOffset(556, 10)
 	sidePanel.BackgroundTransparency = 1
 	sidePanel.Parent = gamePage
 	UI.sidePanel = sidePanel
@@ -4948,7 +4959,7 @@ applyGameLayout = function()
 		UI.board.Position = UDim2.fromOffset(258, 10)
 	else
 		UI.board.Position = UDim2.fromOffset(0, 10)
-		UI.sidePanel.Position = UDim2.fromOffset(452, 10)
+		UI.sidePanel.Position = UDim2.fromOffset(556, 10)
 	end
 end
 applyGameLayout()
@@ -5027,26 +5038,26 @@ local function isObstacleCell(x, y)
 end
 
 local MAZE_MAPS = {
-	-- Ban do 1: Phao Dai 4 Goc (tuong chu L doi xung + 2 tru trung tam)
+	-- Ban do 1: Phao Dai 4 Goc (tuong chu L doi xung 21x14 + 2 tru trung tam)
 	{
 		{3, 3}, {4, 3}, {5, 3}, {3, 4},
-		{13, 3}, {14, 3}, {15, 3}, {15, 4},
+		{17, 3}, {18, 3}, {19, 3}, {19, 4},
 		{3, 11}, {3, 12}, {4, 12}, {5, 12},
-		{15, 11}, {13, 12}, {14, 12}, {15, 12},
-		{9, 4}, {9, 11},
+		{19, 11}, {17, 12}, {18, 12}, {19, 12},
+		{11, 4}, {11, 11},
 	},
 	-- Ban do 2: Hanh Lang Den Co (2 tuong ngang + 2 cot doc 2 ben)
 	{
-		{5, 3}, {6, 3}, {7, 3}, {11, 3}, {12, 3}, {13, 3},
-		{5, 12}, {6, 12}, {7, 12}, {11, 12}, {12, 12}, {13, 12},
-		{3, 6}, {3, 9}, {15, 6}, {15, 9},
+		{5, 3}, {6, 3}, {7, 3}, {8, 3}, {14, 3}, {15, 3}, {16, 3}, {17, 3},
+		{5, 12}, {6, 12}, {7, 12}, {8, 12}, {14, 12}, {15, 12}, {16, 12}, {17, 12},
+		{3, 6}, {3, 9}, {19, 6}, {19, 9},
 	},
 	-- Ban do 3: Dau Truong Kim Cuong (hanh lang thoang, ngoat dep mat)
 	{
-		{8, 3}, {9, 3}, {10, 3},
-		{8, 12}, {9, 12}, {10, 12},
-		{4, 5}, {5, 4}, {13, 4}, {14, 5},
-		{4, 10}, {5, 11}, {13, 11}, {14, 10},
+		{10, 3}, {11, 3}, {12, 3},
+		{10, 12}, {11, 12}, {12, 12},
+		{4, 5}, {5, 4}, {17, 4}, {18, 5},
+		{4, 10}, {5, 11}, {17, 11}, {18, 10},
 	},
 }
 
@@ -6133,5 +6144,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.0 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.1 ERROR]: " .. tostring(_err))
 end
