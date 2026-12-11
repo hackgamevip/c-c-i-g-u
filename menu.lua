@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.8 - XOA DONG BANG & THAN GIAP + DOI TEN TANG TOC + THEM BAY DAO NGUOC 10S & BOM NO
+-- SNAKE ARCADE v10.10 - XAC NHAN THOAT GAME (X & THOAT) + QUAY VONG QUAY BANG VANG KHI HET LUOT
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -257,8 +257,8 @@ local WHEEL_SLOTS = {
 	{ Label = "20",      FullName = "20 Kim Cương",        Kind = "Gems",   Amount = 20,   Weight = 220, Color = Color3.fromRGB(46, 154, 216) },
 	{ Label = "1.2K",    FullName = "1,200 Xu",            Kind = "Coins",  Amount = 1200, Weight = 180, Color = Color3.fromRGB(224, 118, 38) },
 	{ Label = "45",      FullName = "45 Kim Cương",        Kind = "Gems",   Amount = 45,   Weight = 140, Color = Color3.fromRGB(56, 116, 218) },
-	{ Label = "1 HN",    FullName = "1 Hồng Ngọc",         Kind = "Rubies", Amount = 1,    Weight = 100, Color = Color3.fromRGB(162, 58, 218) },
-	{ Label = "3 HN",    FullName = "3 Hồng Ngọc",         Kind = "Rubies", Amount = 3,    Weight = 75,  Color = Color3.fromRGB(204, 52, 168) },
+	{ Label = "1",       FullName = "1 Hồng Ngọc",         Kind = "Rubies", Amount = 1,    Weight = 100, Color = Color3.fromRGB(162, 58, 218) },
+	{ Label = "3",       FullName = "3 Hồng Ngọc",         Kind = "Rubies", Amount = 3,    Weight = 75,  Color = Color3.fromRGB(204, 52, 168) },
 	{ Label = "HỒ LY",   FullName = "Hồ Ly Cửu Vĩ",             Kind = "Skin", SkinId = "mystic_kitsune",          DupKind = "Gems",   DupAmount = 300, Weight = 18, Color = Color3.fromRGB(224, 62, 84),  IsJackpot = true },
 	{ Label = "LIÊN HOA",FullName = "Liên Hoa Thần Mộc",        Kind = "Skin", SkinId = "mystic_lotus",            DupKind = "Rubies", DupAmount = 15,  Weight = 7,  Color = Color3.fromRGB(34, 176, 146), IsJackpot = true },
 }
@@ -3982,22 +3982,31 @@ local function openWheel()
 	addCorner(disc, 999)
 	addStroke(disc, THEME.Outline, 2.4)
 
-	-- 8 MUI QUAT LAP FULL 100% KHOANG TRONG VONG QUAY (KHONG CON VIEN DEN XUNG QUANH!)
+	-- 8 MUI QUAT DONG TAM 3 TANG CHUAN TOAN HOC 45 DO (DE DEU 100%, KHONG THUA, KHONG THIEU, KHONG VIEN DEN!)
+	local wedgeBands = {
+		-- Tang ngoai (r = 72..112): 11 tia hep, khong vuot qua ranh gioi +-22.5 do
+		{ rCenter = 92, h = 40, w = 8, offsets = { -19.2, -15.4, -11.5, -7.7, -3.8, 0, 3.8, 7.7, 11.5, 15.4, 19.2 } },
+		-- Tang giua (r = 42..76): 9 tia hep vua khit
+		{ rCenter = 59, h = 34, w = 7, offsets = { -18.0, -13.5, -9.0, -4.5, 0, 4.5, 9.0, 13.5, 18.0 } },
+		-- Tang trong (r = 18..46): 7 tia sat tam (nam gon duoi nan hoa & tam vang)
+		{ rCenter = 32, h = 28, w = 5, offsets = { -16.5, -11.0, -5.5, 0, 5.5, 11.0, 16.5 } },
+	}
 	for idx, slot in ipairs(WHEEL_SLOTS) do
 		local deg = (idx - 1) * 45
-		-- 5 dai quat xoe kin goc 45 do tu tam ra sat vanh tron (ClipsDescendants tu cat tron muot)
-		for _, off in ipairs({ -18, -9, 0, 9, 18 }) do
-			local a = deg + off
-			local rRad = math.rad(a - 90)
-			local ray = Instance.new("Frame")
-			ray.Size = UDim2.fromOffset(22, 114)
-			ray.Position = UDim2.fromOffset(109 + math.cos(rRad) * 57, 109 + math.sin(rRad) * 57)
-			ray.AnchorPoint = Vector2.new(0.5, 0.5)
-			ray.Rotation = a
-			ray.BackgroundColor3 = slot.Color
-			ray.BorderSizePixel = 0
-			ray.ZIndex = 37
-			ray.Parent = disc
+		for _, band in ipairs(wedgeBands) do
+			for _, off in ipairs(band.offsets) do
+				local a = deg + off
+				local rRad = math.rad(a - 90)
+				local ray = Instance.new("Frame")
+				ray.Size = UDim2.fromOffset(band.w, band.h)
+				ray.Position = UDim2.fromOffset(109 + math.cos(rRad) * band.rCenter, 109 + math.sin(rRad) * band.rCenter)
+				ray.AnchorPoint = Vector2.new(0.5, 0.5)
+				ray.Rotation = a
+				ray.BackgroundColor3 = slot.Color
+				ray.BorderSizePixel = 0
+				ray.ZIndex = 37
+				ray.Parent = disc
+			end
 		end
 
 		-- Icon & chu thuong nam gon giua mui quat
@@ -4050,7 +4059,7 @@ local function openWheel()
 	-- 8 nan hoa vang sac net chia ranh gioi 8 mui quat (nam tren lop mau nen)
 	for i = 0, 3 do
 		local spoke = Instance.new("Frame")
-		spoke.Size = UDim2.fromOffset(3, 218)
+		spoke.Size = UDim2.fromOffset(4, 218)
 		spoke.Position = UDim2.fromScale(0.5, 0.5)
 		spoke.AnchorPoint = Vector2.new(0.5, 0.5)
 		spoke.Rotation = 22.5 + (i * 45)
@@ -4151,7 +4160,7 @@ local function openWheel()
 	tipLbl.BackgroundTransparency = 1
 	local remFree = math.max(0, state.NextFreeSpinUnix - os.time())
 	local freeStr = (state.FreeSpins >= FREE_SPIN_MAX)
-		and ("Miễn phí: " .. state.FreeSpins .. "/15  •  Đã đầy (15p/+1)")
+		and ("Miễn phí: " .. state.FreeSpins .. "/15  •  Đã đầy")
 		or ("Miễn phí: " .. state.FreeSpins .. "/15  •  Hồi sau " .. formatMMSS(remFree))
 	tipLbl.Text = freeStr
 	tipLbl.TextColor3 = THEME.TextMuted
@@ -4218,7 +4227,7 @@ local function openWheel()
 	rateTitle.Size = UDim2.new(1, -12, 0, 20)
 	rateTitle.Position = UDim2.fromOffset(6, 3)
 	rateTitle.BackgroundTransparency = 1
-	rateTitle.Text = "BẢNG TỈ LỆ QUAY TRÚNG (100%)"
+	rateTitle.Text = "BẢNG TỈ LỆ QUAY TRÚNG"
 	rateTitle.TextColor3 = THEME.TextGold
 	rateTitle.Font = THEME.FontHead
 	rateTitle.TextSize = 11
@@ -4285,17 +4294,35 @@ local function openWheel()
 		pc.Parent = cell
 	end
 
+	local SPIN_COIN_COST = 500
+	local function refreshSpinBtnLabels()
+		local av = state.Spins + state.FreeSpins
+		if spin1Lbl.Parent then
+			spin1Lbl.Text = (av >= 1) and "QUAY x1" or (formatNum((1 - av) * SPIN_COIN_COST) .. " Xu")
+		end
+		if spin5Lbl.Parent then
+			spin5Lbl.Text = (av >= 5) and "QUAY x5" or (formatNum((5 - av) * SPIN_COIN_COST) .. " Xu")
+		end
+		if spin10Lbl.Parent then
+			spin10Lbl.Text = (av >= 10) and "QUAY x10" or (formatNum((10 - av) * SPIN_COIN_COST) .. " Xu")
+		end
+	end
+	refreshSpinBtnLabels()
+
 	local function runSpin(times)
 		if wheelSpinning then return end
 		updateFreeSpinsTick()
 		local avail = state.Spins + state.FreeSpins
-		if avail < times then
-			resultLbl.Text = "Cần ít nhất " .. tostring(times) .. " lượt quay! Hiện có: " .. formatNum(avail)
+		local needSpins = math.max(0, times - avail)
+		local coinCost = needSpins * SPIN_COIN_COST
+		if coinCost > 0 and state.Coins < coinCost then
+			resultLbl.Text = "Hết lượt quay! Cần " .. formatNum(coinCost) .. " Xu để quay x" .. tostring(times)
 			resultLbl.TextColor3 = THEME.TextRed
 			return
 		end
 		wheelSpinning = true
-		local useFree = math.min(state.FreeSpins, times)
+		local useSpins = math.min(avail, times)
+		local useFree = math.min(state.FreeSpins, useSpins)
 		if useFree > 0 then
 			local wasFull = (state.FreeSpins >= FREE_SPIN_MAX)
 			state.FreeSpins -= useFree
@@ -4303,9 +4330,13 @@ local function openWheel()
 				state.NextFreeSpinUnix = os.time() + FREE_SPIN_INTERVAL
 			end
 		end
-		local usePaid = times - useFree
+		local usePaid = useSpins - useFree
 		if usePaid > 0 then
 			state.Spins = math.max(0, state.Spins - usePaid)
+		end
+		if coinCost > 0 then
+			state.Coins = math.max(0, state.Coins - coinCost)
+			updateTopStats()
 		end
 
 		spinsLbl.Text = "Lượt quay: " .. formatNum(state.Spins + state.FreeSpins)
@@ -4379,9 +4410,7 @@ local function openWheel()
 				resultLbl.TextColor3 = gotJackpot and Color3.fromRGB(255, 224, 76) or ((sumR > 0) and THEME.TextRuby or THEME.TextGreen)
 			end
 			showToast("Vòng quay x" .. tostring(times) .. ": " .. summary, gotJackpot and THEME.TextGold or ((sumR > 0) and THEME.TextRuby or THEME.TextGreen), 3.4)
-			if spin1Lbl.Parent then spin1Lbl.Text = "QUAY x1" end
-			if spin5Lbl.Parent then spin5Lbl.Text = "QUAY x5" end
-			if spin10Lbl.Parent then spin10Lbl.Text = "QUAY x10" end
+			refreshSpinBtnLabels()
 		end)
 	end
 
@@ -6806,7 +6835,7 @@ track(RunService.RenderStepped:Connect(function(dt)
 				local freeStr = (state.FreeSpins >= FREE_SPIN_MAX)
 					and ("Miễn phí: " .. state.FreeSpins .. "/15  •  Đã đầy")
 					or ("Miễn phí: " .. state.FreeSpins .. "/15  •  Hồi sau " .. formatMMSS(remFree))
-				UI.liveWheelTimerLbl.Text = freeStr .. "  (15p/+1)"
+				UI.liveWheelTimerLbl.Text = freeStr
 			end
 		end
 	end
@@ -7016,8 +7045,81 @@ local function destroyMenu()
 	saveData()
 	screenGui:Destroy()
 end
-UI.closeBtn.MouseButton1Click:Connect(destroyMenu)
-UI.exitBtn.MouseButton1Click:Connect(destroyMenu)
+local exitConfirmOverlay = Instance.new("Frame")
+exitConfirmOverlay.Size = UDim2.fromScale(1, 1)
+exitConfirmOverlay.BackgroundColor3 = Color3.fromRGB(6, 8, 18)
+exitConfirmOverlay.BackgroundTransparency = 0.34
+exitConfirmOverlay.Visible = false
+exitConfirmOverlay.Active = true
+exitConfirmOverlay.ZIndex = 90
+exitConfirmOverlay.Parent = mainFrame
+
+local exitCard = Instance.new("Frame")
+exitCard.Size = UDim2.fromOffset(360, 186)
+exitCard.Position = UDim2.fromScale(0.5, 0.5)
+exitCard.AnchorPoint = Vector2.new(0.5, 0.5)
+exitCard.BackgroundColor3 = Color3.fromRGB(22, 26, 48)
+exitCard.BorderSizePixel = 0
+exitCard.ZIndex = 91
+exitCard.Parent = exitConfirmOverlay
+addCorner(exitCard, 16)
+addStroke(exitCard, Color3.fromRGB(224, 76, 92), 2.4)
+addGradient(exitCard, Color3.fromRGB(32, 34, 66), Color3.fromRGB(16, 18, 36), 90)
+
+local exitTitle = Instance.new("TextLabel")
+exitTitle.Size = UDim2.new(1, -24, 0, 34)
+exitTitle.Position = UDim2.fromOffset(12, 14)
+exitTitle.BackgroundTransparency = 1
+exitTitle.Text = "THOÁT GAME?"
+exitTitle.TextColor3 = THEME.TextGold
+exitTitle.Font = THEME.FontHead
+exitTitle.TextSize = 20
+exitTitle.ZIndex = 92
+exitTitle.Parent = exitCard
+addTextOutline(exitTitle, 1.8, THEME.Outline)
+
+local exitDesc = Instance.new("TextLabel")
+exitDesc.Size = UDim2.new(1, -32, 0, 48)
+exitDesc.Position = UDim2.fromOffset(16, 54)
+exitDesc.BackgroundTransparency = 1
+exitDesc.Text = "Bạn có muốn thoát khỏi Rắn Săn Mồi không?\nDữ liệu của bạn đã được lưu tự động."
+exitDesc.TextColor3 = THEME.TextMain
+exitDesc.Font = THEME.FontBody
+exitDesc.TextSize = 13
+exitDesc.TextWrapped = true
+exitDesc.ZIndex = 92
+exitDesc.Parent = exitCard
+
+local exitStayBtn = makeArcadeBtn(
+	exitCard, "Ở LẠI",
+	UDim2.fromOffset(146, 44), UDim2.fromOffset(22, 122),
+	Color3.fromRGB(64, 198, 86), Color3.fromRGB(28, 134, 48), 12,
+	{ TextSize = 15, ZIndex = 92, Depth = 4, Stroke = 2.0 }
+)
+local exitYesBtn = makeArcadeBtn(
+	exitCard, "THOÁT",
+	UDim2.fromOffset(146, 44), UDim2.fromOffset(192, 122),
+	Color3.fromRGB(224, 66, 74), Color3.fromRGB(158, 28, 36), 12,
+	{ TextSize = 15, ZIndex = 92, Depth = 4, Stroke = 2.0 }
+)
+
+local function openExitConfirm()
+	if Game.playing and not Game.paused then
+		setGamePaused(true)
+	end
+	exitConfirmOverlay.Visible = true
+end
+
+exitStayBtn.MouseButton1Click:Connect(function()
+	exitConfirmOverlay.Visible = false
+end)
+exitYesBtn.MouseButton1Click:Connect(function()
+	exitConfirmOverlay.Visible = false
+	destroyMenu()
+end)
+
+UI.closeBtn.MouseButton1Click:Connect(openExitConfirm)
+UI.exitBtn.MouseButton1Click:Connect(openExitConfirm)
 
 track(UserInputService.InputBegan:Connect(function(input, gp)
 	if gp then return end
@@ -7058,5 +7160,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.8 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.10 ERROR]: " .. tostring(_err))
 end
