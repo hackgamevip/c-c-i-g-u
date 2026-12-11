@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.10 - XAC NHAN THOAT GAME (X & THOAT) + QUAY VONG QUAY BANG VANG KHI HET LUOT
+-- SNAKE ARCADE v10.11 - VONG QUAY HET SACH DEN + DOI VI TRI + 1 O SKIN XOAY PHIEN + THEM O EXP
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -251,16 +251,23 @@ local BOT_SCORES = {
 	{ Name = "Star", Score = 60 },
 }
 
--- 8 O THUONG VONG QUAY VIP (TONG TRONG SO = 1000 = 100.0%, CO 2 SKIN RAN DOC QUYEN)
+-- 2 SKIN THAN BI LUAN PHIEN TREN 1 O SKIN CUA VONG QUAY (TU DOI SAU MOI LAN QUAY)
+local WHEEL_SKIN_POOL = {
+	{ SkinId = "mystic_kitsune", Label = "HỒ LY",    FullName = "Hồ Ly Cửu Vĩ",      Color = Color3.fromRGB(224, 62, 84),  DupKind = "Gems",   DupAmount = 300 },
+	{ SkinId = "mystic_lotus",   Label = "LIÊN HOA", FullName = "Liên Hoa Thần Mộc", Color = Color3.fromRGB(34, 176, 146), DupKind = "Rubies", DupAmount = 15  },
+}
+local wheelSkinToggle = 1
+
+-- 8 O THUONG VONG QUAY VIP (XEN KE MAU & PHAN THUONG + 1 O SKIN XOAY PHIEN + 1 O EXP = 100%)
 local WHEEL_SLOTS = {
-	{ Label = "400",     FullName = "400 Xu",              Kind = "Coins",  Amount = 400,  Weight = 260, Color = Color3.fromRGB(216, 166, 38) },
-	{ Label = "20",      FullName = "20 Kim Cương",        Kind = "Gems",   Amount = 20,   Weight = 220, Color = Color3.fromRGB(46, 154, 216) },
-	{ Label = "1.2K",    FullName = "1,200 Xu",            Kind = "Coins",  Amount = 1200, Weight = 180, Color = Color3.fromRGB(224, 118, 38) },
-	{ Label = "45",      FullName = "45 Kim Cương",        Kind = "Gems",   Amount = 45,   Weight = 140, Color = Color3.fromRGB(56, 116, 218) },
-	{ Label = "1",       FullName = "1 Hồng Ngọc",         Kind = "Rubies", Amount = 1,    Weight = 100, Color = Color3.fromRGB(162, 58, 218) },
-	{ Label = "3",       FullName = "3 Hồng Ngọc",         Kind = "Rubies", Amount = 3,    Weight = 75,  Color = Color3.fromRGB(204, 52, 168) },
-	{ Label = "HỒ LY",   FullName = "Hồ Ly Cửu Vĩ",             Kind = "Skin", SkinId = "mystic_kitsune",          DupKind = "Gems",   DupAmount = 300, Weight = 18, Color = Color3.fromRGB(224, 62, 84),  IsJackpot = true },
-	{ Label = "LIÊN HOA",FullName = "Liên Hoa Thần Mộc",        Kind = "Skin", SkinId = "mystic_lotus",            DupKind = "Rubies", DupAmount = 15,  Weight = 7,  Color = Color3.fromRGB(34, 176, 146), IsJackpot = true },
+	{ Label = "HỒ LY", FullName = "Hồ Ly Cửu Vĩ",   Kind = "Skin",   SkinId = "mystic_kitsune", DupKind = "Gems", DupAmount = 300, Weight = 20,  Color = Color3.fromRGB(224, 62, 84),  IsJackpot = true },
+	{ Label = "400",   FullName = "400 Xu",         Kind = "Coins",  Amount = 400,              Weight = 240, Color = Color3.fromRGB(218, 168, 38) },
+	{ Label = "150",   FullName = "150 EXP",        Kind = "Exp",    Amount = 150,              Weight = 180, Color = Color3.fromRGB(52, 186, 98)  },
+	{ Label = "20",    FullName = "20 Kim Cương",   Kind = "Gems",   Amount = 20,               Weight = 180, Color = Color3.fromRGB(46, 158, 220) },
+	{ Label = "1",     FullName = "1 Hồng Ngọc",    Kind = "Rubies", Amount = 1,                Weight = 100, Color = Color3.fromRGB(162, 58, 218) },
+	{ Label = "1.2K",  FullName = "1,200 Xu",       Kind = "Coins",  Amount = 1200,             Weight = 130, Color = Color3.fromRGB(228, 118, 38) },
+	{ Label = "45",    FullName = "45 Kim Cương",   Kind = "Gems",   Amount = 45,               Weight = 100, Color = Color3.fromRGB(58, 112, 218) },
+	{ Label = "3",     FullName = "3 Hồng Ngọc",    Kind = "Rubies", Amount = 3,                Weight = 50,  Color = Color3.fromRGB(206, 52, 168) },
 }
 
 local MAX_LEVEL = 100
@@ -3974,7 +3981,7 @@ local function openWheel()
 	disc.Size = UDim2.fromOffset(218, 218)
 	disc.Position = UDim2.fromScale(0.5, 0.5)
 	disc.AnchorPoint = Vector2.new(0.5, 0.5)
-	disc.BackgroundColor3 = Color3.fromRGB(26, 22, 58)
+	disc.BackgroundColor3 = Color3.fromRGB(246, 206, 68)
 	disc.BorderSizePixel = 0
 	disc.ClipsDescendants = true
 	disc.ZIndex = 36
@@ -3983,13 +3990,25 @@ local function openWheel()
 	addStroke(disc, THEME.Outline, 2.4)
 
 	-- 8 MUI QUAT DONG TAM 3 TANG CHUAN TOAN HOC 45 DO (DE DEU 100%, KHONG THUA, KHONG THIEU, KHONG VIEN DEN!)
+	-- Dong bo O Skin so 1 theo wheelSkinToggle hien tai
+	local curPool = WHEEL_SKIN_POOL[wheelSkinToggle] or WHEEL_SKIN_POOL[1]
+	WHEEL_SLOTS[1].SkinId = curPool.SkinId
+	WHEEL_SLOTS[1].Label = curPool.Label
+	WHEEL_SLOTS[1].FullName = curPool.FullName
+	WHEEL_SLOTS[1].Color = curPool.Color
+	WHEEL_SLOTS[1].DupKind = curPool.DupKind
+	WHEEL_SLOTS[1].DupAmount = curPool.DupAmount
+
+	local skinSlotRays = {}
+	local skinHeadWrap, skinSlotLbl, skinRateDot, skinRateName
+
 	local wedgeBands = {
-		-- Tang ngoai (r = 72..112): 11 tia hep, khong vuot qua ranh gioi +-22.5 do
-		{ rCenter = 92, h = 40, w = 8, offsets = { -19.2, -15.4, -11.5, -7.7, -3.8, 0, 3.8, 7.7, 11.5, 15.4, 19.2 } },
-		-- Tang giua (r = 42..76): 9 tia hep vua khit
-		{ rCenter = 59, h = 34, w = 7, offsets = { -18.0, -13.5, -9.0, -4.5, 0, 4.5, 9.0, 13.5, 18.0 } },
-		-- Tang trong (r = 18..46): 7 tia sat tam (nam gon duoi nan hoa & tam vang)
-		{ rCenter = 32, h = 28, w = 5, offsets = { -16.5, -11.0, -5.5, 0, 5.5, 11.0, 16.5 } },
+		-- Tang ngoai sat vanh (r = 70..114): 13 tia phu kin sat nan hoa, het sach khe den!
+		{ rCenter = 92, h = 44, w = 9, offsets = { -20.4, -17.0, -13.6, -10.2, -6.8, -3.4, 0, 3.4, 6.8, 10.2, 13.6, 17.0, 20.4 } },
+		-- Tang giua (r = 40..76): 11 tia kin khit
+		{ rCenter = 58, h = 36, w = 7, offsets = { -19.0, -15.2, -11.4, -7.6, -3.8, 0, 3.8, 7.6, 11.4, 15.2, 19.0 } },
+		-- Tang trong (r = 16..46): 7 tia sat tam
+		{ rCenter = 31, h = 30, w = 6, offsets = { -16.5, -11.0, -5.5, 0, 5.5, 11.0, 16.5 } },
 	}
 	for idx, slot in ipairs(WHEEL_SLOTS) do
 		local deg = (idx - 1) * 45
@@ -4006,6 +4025,7 @@ local function openWheel()
 				ray.BorderSizePixel = 0
 				ray.ZIndex = 37
 				ray.Parent = disc
+				if idx == 1 then table.insert(skinSlotRays, ray) end
 			end
 		end
 
@@ -4033,12 +4053,35 @@ local function openWheel()
 			headWrap.BackgroundTransparency = 1
 			headWrap.ZIndex = 40
 			headWrap.Parent = content
+			skinHeadWrap = headWrap
 			local miniHead = GFX.buildCartoonHead(headWrap, 22, skObj)
 			miniHead.Position = UDim2.fromScale(0.5, 0.5)
 			miniHead.ZIndex = 40
 			for _, d in ipairs(miniHead:GetDescendants()) do
 				if d:IsA("GuiObject") then d.ZIndex = math.max(d.ZIndex, 40) end
 			end
+		elseif slot.Kind == "Exp" then
+			-- Hieu chuong EXP xanh-vang sac net
+			local expBadge = Instance.new("Frame")
+			expBadge.Size = UDim2.fromOffset(24, 24)
+			expBadge.Position = UDim2.new(0.5, 0, 0, 15)
+			expBadge.AnchorPoint = Vector2.new(0.5, 0.5)
+			expBadge.BackgroundColor3 = Color3.fromRGB(24, 118, 62)
+			expBadge.BorderSizePixel = 0
+			expBadge.ZIndex = 40
+			expBadge.Parent = content
+			addCorner(expBadge, 99)
+			addStroke(expBadge, Color3.fromRGB(248, 222, 86), 1.8)
+			local expTxt = Instance.new("TextLabel")
+			expTxt.Size = UDim2.fromScale(1, 1)
+			expTxt.BackgroundTransparency = 1
+			expTxt.Text = "EXP"
+			expTxt.TextColor3 = Color3.fromRGB(255, 242, 138)
+			expTxt.Font = THEME.FontHead
+			expTxt.TextSize = 8
+			expTxt.ZIndex = 41
+			expTxt.Parent = expBadge
+			addTextOutline(expTxt, 1.2, THEME.Outline)
 		else
 			GFX.makeCurrencyIcon(content, slot.Kind, 22, UDim2.new(0.5, 0, 0, 15), Vector2.new(0.5, 0.5), 40)
 		end
@@ -4054,6 +4097,7 @@ local function openWheel()
 		vLbl.ZIndex = 41
 		vLbl.Parent = content
 		addTextOutline(vLbl, 1.7, THEME.Outline)
+		if idx == 1 then skinSlotLbl = vLbl end
 	end
 
 	-- 8 nan hoa vang sac net chia ranh gioi 8 mui quat (nam tren lop mau nen)
@@ -4184,7 +4228,7 @@ local function openWheel()
 	resultLbl.Size = UDim2.new(1, -12, 1, 0)
 	resultLbl.Position = UDim2.fromOffset(6, 0)
 	resultLbl.BackgroundTransparency = 1
-	resultLbl.Text = "Chọn QUAY x1, x5 hoặc x10 để săn 2 Skin Thần Bí!"
+	resultLbl.Text = "Chọn QUAY x1, x5 hoặc x10 — Skin đổi sau mỗi lượt quay!"
 	resultLbl.TextColor3 = THEME.TextMain
 	resultLbl.Font = THEME.FontHead
 	resultLbl.TextSize = 11
@@ -4280,6 +4324,10 @@ local function openWheel()
 		nm.TextTruncate = Enum.TextTruncate.AtEnd
 		nm.ZIndex = 37
 		nm.Parent = cell
+		if idx == 1 then
+			skinRateDot = dot
+			skinRateName = nm
+		end
 
 		local pc = Instance.new("TextLabel")
 		pc.Size = UDim2.fromOffset(36, 26)
@@ -4350,7 +4398,7 @@ local function openWheel()
 
 		local totalW = 0
 		for _, s in ipairs(WHEEL_SLOTS) do totalW += s.Weight end
-		local sumC, sumG, sumR = 0, 0, 0
+		local sumC, sumG, sumR, sumExp = 0, 0, 0, 0
 		local wonSkins = {}
 		local bestIdx, bestRank = 1, 0
 		for _ = 1, times do
@@ -4361,7 +4409,7 @@ local function openWheel()
 				if roll <= acc then pIdx = idx break end
 			end
 			local pr = WHEEL_SLOTS[pIdx]
-			local rank = (pr.Kind == "Skin" and 99999) or (pr.Kind == "Rubies" and (1000 + pr.Amount)) or (pr.Kind == "Gems" and (100 + pr.Amount)) or pr.Amount
+			local rank = (pr.Kind == "Skin" and 99999) or (pr.Kind == "Rubies" and (1000 + pr.Amount)) or (pr.Kind == "Gems" and (100 + pr.Amount)) or (pr.Kind == "Exp" and (80 + pr.Amount)) or pr.Amount
 			if rank >= bestRank then
 				bestRank = rank
 				bestIdx = pIdx
@@ -4369,6 +4417,7 @@ local function openWheel()
 			if pr.Kind == "Coins" then sumC += pr.Amount
 			elseif pr.Kind == "Gems" then sumG += pr.Amount
 			elseif pr.Kind == "Rubies" then sumR += pr.Amount
+			elseif pr.Kind == "Exp" then sumExp += pr.Amount
 			elseif pr.Kind == "Skin" then
 				if not state.OwnedSkins[pr.SkinId] then
 					state.OwnedSkins[pr.SkinId] = true
@@ -4396,11 +4445,13 @@ local function openWheel()
 			state.Coins  += sumC
 			state.Gems   += sumG
 			state.Rubies += sumR
+			if sumExp > 0 then addExp(sumExp) end
 			updateTopStats()
 			saveData()
 			local parts = {}
 			for _, skName in ipairs(wonSkins) do table.insert(parts, "SKIN " .. skName) end
 			if sumC > 0 then table.insert(parts, "+" .. formatNum(sumC) .. " Xu") end
+			if sumExp > 0 then table.insert(parts, "+" .. formatNum(sumExp) .. " EXP") end
 			if sumG > 0 then table.insert(parts, "+" .. formatNum(sumG) .. " KC") end
 			if sumR > 0 then table.insert(parts, "+" .. formatNum(sumR) .. " HN") end
 			local summary = table.concat(parts, " • ")
@@ -4410,6 +4461,31 @@ local function openWheel()
 				resultLbl.TextColor3 = gotJackpot and Color3.fromRGB(255, 224, 76) or ((sumR > 0) and THEME.TextRuby or THEME.TextGreen)
 			end
 			showToast("Vòng quay x" .. tostring(times) .. ": " .. summary, gotJackpot and THEME.TextGold or ((sumR > 0) and THEME.TextRuby or THEME.TextGreen), 3.4)
+
+			-- Tu dong doi sang Skin Than Bi tiep theo cho lan quay ke tiep!
+			wheelSkinToggle = (wheelSkinToggle % #WHEEL_SKIN_POOL) + 1
+			local nextPool = WHEEL_SKIN_POOL[wheelSkinToggle]
+			WHEEL_SLOTS[1].SkinId = nextPool.SkinId
+			WHEEL_SLOTS[1].Label = nextPool.Label
+			WHEEL_SLOTS[1].FullName = nextPool.FullName
+			WHEEL_SLOTS[1].Color = nextPool.Color
+			WHEEL_SLOTS[1].DupKind = nextPool.DupKind
+			WHEEL_SLOTS[1].DupAmount = nextPool.DupAmount
+			for _, ray in ipairs(skinSlotRays) do
+				if ray and ray.Parent then ray.BackgroundColor3 = nextPool.Color end
+			end
+			if skinSlotLbl and skinSlotLbl.Parent then skinSlotLbl.Text = nextPool.Label end
+			if skinHeadWrap and skinHeadWrap.Parent then
+				for _, ch in ipairs(skinHeadWrap:GetChildren()) do ch:Destroy() end
+				local nh = GFX.buildCartoonHead(skinHeadWrap, 22, getSkinById(nextPool.SkinId))
+				nh.Position = UDim2.fromScale(0.5, 0.5)
+				nh.ZIndex = 40
+				for _, d in ipairs(nh:GetDescendants()) do
+					if d:IsA("GuiObject") then d.ZIndex = math.max(d.ZIndex, 40) end
+				end
+			end
+			if skinRateDot and skinRateDot.Parent then skinRateDot.BackgroundColor3 = nextPool.Color end
+			if skinRateName and skinRateName.Parent then skinRateName.Text = nextPool.Label end
 			refreshSpinBtnLabels()
 		end)
 	end
@@ -7160,5 +7236,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.10 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.11 ERROR]: " .. tostring(_err))
 end
