@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.11 - VONG QUAY HET SACH DEN + DOI VI TRI + 1 O SKIN XOAY PHIEN + THEM O EXP
+-- SNAKE ARCADE v10.12 - TACH RIENG TUNG SKIN TRONG BANG TI LE QUAY TRUNG (1 O SKIN XOAY PHIEN TREN VONG QUAY)
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -253,8 +253,8 @@ local BOT_SCORES = {
 
 -- 2 SKIN THAN BI LUAN PHIEN TREN 1 O SKIN CUA VONG QUAY (TU DOI SAU MOI LAN QUAY)
 local WHEEL_SKIN_POOL = {
-	{ SkinId = "mystic_kitsune", Label = "HỒ LY",    FullName = "Hồ Ly Cửu Vĩ",      Color = Color3.fromRGB(224, 62, 84),  DupKind = "Gems",   DupAmount = 300 },
-	{ SkinId = "mystic_lotus",   Label = "LIÊN HOA", FullName = "Liên Hoa Thần Mộc", Color = Color3.fromRGB(34, 176, 146), DupKind = "Rubies", DupAmount = 15  },
+	{ SkinId = "mystic_kitsune", Label = "HỒ LY",    FullName = "Hồ Ly Cửu Vĩ",      Color = Color3.fromRGB(224, 62, 84),  DupKind = "Gems",   DupAmount = 300, RatePct = 1.3 },
+	{ SkinId = "mystic_lotus",   Label = "LIÊN HOA", FullName = "Liên Hoa Thần Mộc", Color = Color3.fromRGB(34, 176, 146), DupKind = "Rubies", DupAmount = 15,  RatePct = 0.7 },
 }
 local wheelSkinToggle = 1
 
@@ -4000,7 +4000,8 @@ local function openWheel()
 	WHEEL_SLOTS[1].DupAmount = curPool.DupAmount
 
 	local skinSlotRays = {}
-	local skinHeadWrap, skinSlotLbl, skinRateDot, skinRateName
+	local skinHeadWrap, skinSlotLbl
+	local skinRateStrokes = {}
 
 	local wedgeBands = {
 		-- Tang ngoai sat vanh (r = 70..114): 13 tia phu kin sat nan hoa, het sach khe den!
@@ -4288,55 +4289,70 @@ local function openWheel()
 
 	local totalWDisplay = 0
 	for _, s in ipairs(WHEEL_SLOTS) do totalWDisplay += s.Weight end
-	for idx, slot in ipairs(WHEEL_SLOTS) do
-		local colIdx = (idx <= 4) and 0 or 1
-		local rowIdx = (idx - 1) % 4
-		local pct = (slot.Weight / totalWDisplay) * 100
+	-- Tach rieng tung phan thuong + tung Skin (khong gop chung 1 dong!)
+	local rateEntries = {}
+	for idx = 2, #WHEEL_SLOTS do
+		local s = WHEEL_SLOTS[idx]
+		table.insert(rateEntries, {
+			Name = s.FullName, Color = s.Color,
+			Pct = (s.Weight / totalWDisplay) * 100,
+			IsSkin = false,
+		})
+	end
+	for sIdx, sp in ipairs(WHEEL_SKIN_POOL) do
+		table.insert(rateEntries, {
+			Name = sp.Label, Color = sp.Color,
+			Pct = sp.RatePct,
+			IsSkin = true, SkinPoolIdx = sIdx,
+		})
+	end
+
+	for idx, entry in ipairs(rateEntries) do
+		local colIdx = (idx <= 5) and 0 or 1
+		local rowIdx = (idx <= 5) and (idx - 1) or (idx - 6)
+		local isCurrentSkin = (entry.IsSkin and entry.SkinPoolIdx == wheelSkinToggle)
 		local cell = Instance.new("Frame")
-		cell.Size = UDim2.new(0.5, -3, 0, 26)
-		cell.Position = UDim2.new(colIdx * 0.5, colIdx * 3, 0, rowIdx * 29)
-		cell.BackgroundColor3 = slot.IsJackpot and Color3.fromRGB(44, 28, 68) or Color3.fromRGB(22, 26, 48)
+		cell.Size = UDim2.new(0.5, -3, 0, 21)
+		cell.Position = UDim2.new(colIdx * 0.5, colIdx * 3, 0, rowIdx * 24)
+		cell.BackgroundColor3 = entry.IsSkin and Color3.fromRGB(44, 28, 68) or Color3.fromRGB(22, 26, 48)
 		cell.BorderSizePixel = 0
 		cell.ZIndex = 36
 		cell.Parent = rateGrid
-		addCorner(cell, 6)
-		addStroke(cell, slot.IsJackpot and Color3.fromRGB(246, 204, 66) or Color3.fromRGB(54, 62, 102), slot.IsJackpot and 1.3 or 1)
+		addCorner(cell, 5)
+		local st = addStroke(cell, isCurrentSkin and Color3.fromRGB(255, 214, 72) or (entry.IsSkin and Color3.fromRGB(142, 92, 214) or Color3.fromRGB(54, 62, 102)), isCurrentSkin and 1.5 or 1)
+		if entry.IsSkin then skinRateStrokes[entry.SkinPoolIdx] = st end
 
 		local dot = Instance.new("Frame")
-		dot.Size = UDim2.fromOffset(8, 8)
+		dot.Size = UDim2.fromOffset(7, 7)
 		dot.Position = UDim2.new(0, 6, 0.5, 0)
 		dot.AnchorPoint = Vector2.new(0, 0.5)
-		dot.BackgroundColor3 = slot.Color
+		dot.BackgroundColor3 = entry.Color
 		dot.BorderSizePixel = 0
 		dot.ZIndex = 37
 		dot.Parent = cell
 		addCorner(dot, 99)
 
 		local nm = Instance.new("TextLabel")
-		nm.Size = UDim2.new(1, -54, 1, 0)
-		nm.Position = UDim2.fromOffset(18, 0)
+		nm.Size = UDim2.new(1, -50, 1, 0)
+		nm.Position = UDim2.fromOffset(16, 0)
 		nm.BackgroundTransparency = 1
-		nm.Text = slot.IsJackpot and slot.Label or slot.FullName
-		nm.TextColor3 = slot.IsJackpot and Color3.fromRGB(255, 224, 96) or THEME.TextMain
-		nm.Font = slot.IsJackpot and THEME.FontHead or THEME.FontBody
-		nm.TextSize = 9.5
+		nm.Text = entry.Name
+		nm.TextColor3 = entry.IsSkin and Color3.fromRGB(255, 224, 96) or THEME.TextMain
+		nm.Font = entry.IsSkin and THEME.FontHead or THEME.FontBody
+		nm.TextSize = 9
 		nm.TextXAlignment = Enum.TextXAlignment.Left
 		nm.TextTruncate = Enum.TextTruncate.AtEnd
 		nm.ZIndex = 37
 		nm.Parent = cell
-		if idx == 1 then
-			skinRateDot = dot
-			skinRateName = nm
-		end
 
 		local pc = Instance.new("TextLabel")
-		pc.Size = UDim2.fromOffset(36, 26)
-		pc.Position = UDim2.new(1, -38, 0, 0)
+		pc.Size = UDim2.fromOffset(34, 21)
+		pc.Position = UDim2.new(1, -36, 0, 0)
 		pc.BackgroundTransparency = 1
-		pc.Text = string.format("%.1f%%", pct)
-		pc.TextColor3 = slot.IsJackpot and Color3.fromRGB(255, 212, 72) or THEME.TextGem
+		pc.Text = string.format("%.1f%%", entry.Pct)
+		pc.TextColor3 = entry.IsSkin and Color3.fromRGB(255, 212, 72) or THEME.TextGem
 		pc.Font = THEME.FontHead
-		pc.TextSize = 9.5
+		pc.TextSize = 9
 		pc.TextXAlignment = Enum.TextXAlignment.Right
 		pc.ZIndex = 37
 		pc.Parent = cell
@@ -4484,8 +4500,13 @@ local function openWheel()
 					if d:IsA("GuiObject") then d.ZIndex = math.max(d.ZIndex, 40) end
 				end
 			end
-			if skinRateDot and skinRateDot.Parent then skinRateDot.BackgroundColor3 = nextPool.Color end
-			if skinRateName and skinRateName.Parent then skinRateName.Text = nextPool.Label end
+			for sIdx, st in pairs(skinRateStrokes) do
+				if st and st.Parent then
+					local isAct = (sIdx == wheelSkinToggle)
+					st.Color = isAct and Color3.fromRGB(255, 214, 72) or Color3.fromRGB(142, 92, 214)
+					st.Thickness = isAct and 1.5 or 1
+				end
+			end
 			refreshSpinBtnLabels()
 		end)
 	end
@@ -7236,5 +7257,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.11 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.12 ERROR]: " .. tostring(_err))
 end
