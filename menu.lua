@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.1 - ICON FRAME SAC NET + MO RONG MAN HINH & BAN CO 21x14 + CODE ADMIN MOI
+-- SNAKE ARCADE v10.3 - REDESIGN THAN RAN ADMIN (BAC TOI THUONG + FULL CHI SO SIEU MANH)
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -151,7 +151,6 @@ local SKINS = {
 	{ Id = "secret_angel",   Name = "Thiên Thần Sa Ngã",  Rarity = "Secret", CoinMult = 6.95, GemAdd = 12,GemBonus = true, GemStep = 100, RubyChance = 14, RubyAdd = 3, Price = 88,  Currency = "Rubies", HeadColor = Color3.fromRGB(24, 22, 28),  Body1 = Color3.fromRGB(26, 24, 32), Body2 = Color3.fromRGB(218, 220, 226), Body3 = Color3.fromRGB(218, 178, 48), EyeColor = Color3.fromRGB(224, 182, 54),  GlowColor = Color3.fromRGB(220, 184, 62),  Style = "Angel" },
 	{ Id = "secret_emperor", Name = "Hắc Đế Vương",       Rarity = "Secret", CoinMult = 7.50, GemAdd = 14,GemBonus = true, GemStep = 100, RubyChance = 15, RubyAdd = 4, Price = 110, Currency = "Rubies", HeadColor = Color3.fromRGB(22, 18, 24),  Body1 = Color3.fromRGB(24, 20, 26), Body2 = Color3.fromRGB(224, 180, 42),  Body3 = Color3.fromRGB(168, 108, 20), EyeColor = Color3.fromRGB(230, 188, 52),  GlowColor = Color3.fromRGB(226, 184, 48),  Style = "Crown" },
 	{ Id = "free_abyss",     Name = "Chúa Tể Vực Thẳm",   Rarity = "Secret", CoinMult = 7.80, GemAdd = 15,GemBonus = true, GemStep = 90,  RubyChance = 16, RubyAdd = 4, FreeOnly = true, UnlockText = "ĐẠT CẤP 100", Price = 0, Currency = "Free", HeadColor = Color3.fromRGB(16, 12, 28), Body1 = Color3.fromRGB(22, 14, 42), Body2 = Color3.fromRGB(204, 52, 214), Body3 = Color3.fromRGB(62, 198, 224), EyeColor = Color3.fromRGB(228, 72, 224), GlowColor = Color3.fromRGB(192, 64, 224), Style = "Void" },
-	{ Id = "admin_supreme",  Name = "Thần Rắn Admin",     Rarity = "Secret", CoinMult = 15.0, GemAdd = 30,GemBonus = true, GemStep = 50,  RubyChance = 35, RubyAdd = 10, FreeOnly = true, AdminOnly = true, UnlockText = "CHỈ CODE ADMIN", Price = 0, Currency = "Free", Rainbow = true, HeadColor = Color3.fromRGB(224, 184, 48), Body1 = Color3.fromRGB(224, 184, 48), Body2 = Color3.fromRGB(196, 64, 224), Body3 = Color3.fromRGB(64, 206, 228), EyeColor = Color3.fromRGB(230, 212, 92), GlowColor = Color3.fromRGB(232, 196, 62), Style = "Crown" },
 
 	-- BAC TOI THUONG (6 THAN THU + CO GIAP + HOANG DE HIEU UNG DAU DOC QUYEN)
 	{ Id = "supreme_solar",    Name = "Thiên Long Thái Dương", Rarity = "Supreme", CoinMult = 8.20,  GemAdd = 16, GemBonus = true, GemStep = 85, RubyChance = 17, RubyAdd = 5, Price = 135, Currency = "Rubies", HeadColor = Color3.fromRGB(246, 168, 32), Body1 = Color3.fromRGB(238, 122, 24), Body2 = Color3.fromRGB(255, 216, 72), Body3 = Color3.fromRGB(198, 52, 24),  EyeColor = Color3.fromRGB(255, 244, 168), GlowColor = Color3.fromRGB(255, 198, 54), Style = "SolarDragon" },
@@ -160,6 +159,7 @@ local SKINS = {
 	{ Id = "supreme_tiger",    Name = "Bạch Hổ Thần Thú",      Rarity = "Supreme", CoinMult = 10.20, GemAdd = 22, GemBonus = true, GemStep = 80, RubyChance = 22, RubyAdd = 7, Price = 240, Currency = "Rubies", HeadColor = Color3.fromRGB(234, 240, 248),Body1 = Color3.fromRGB(230, 236, 246),Body2 = Color3.fromRGB(36, 42, 58),   Body3 = Color3.fromRGB(96, 198, 236), EyeColor = Color3.fromRGB(255, 194, 42),  GlowColor = Color3.fromRGB(142, 224, 255), Style = "TigerFangs" },
 	{ Id = "supreme_mecha",    Name = "Cơ Giáp Chiến Thần",    Rarity = "Supreme", CoinMult = 11.20, GemAdd = 25, GemBonus = true, GemStep = 75, RubyChance = 24, RubyAdd = 8, Price = 290, Currency = "Rubies", Glitch = true, HeadColor = Color3.fromRGB(34, 46, 68),  Body1 = Color3.fromRGB(48, 66, 98),   Body2 = Color3.fromRGB(54, 222, 248), Body3 = Color3.fromRGB(246, 192, 48), EyeColor = Color3.fromRGB(74, 236, 255),  GlowColor = Color3.fromRGB(64, 226, 252), Style = "MechaVisor" },
 	{ Id = "supreme_emperor",  Name = "Vua Rắn Tối Thượng",    Rarity = "Supreme", CoinMult = 12.50, GemAdd = 28, GemBonus = true, GemStep = 70, RubyChance = 26, RubyAdd = 9, Price = 360, Currency = "Rubies", Rainbow = true, HeadColor = Color3.fromRGB(26, 20, 38),  Body1 = Color3.fromRGB(255, 206, 48), Body2 = Color3.fromRGB(186, 66, 242), Body3 = Color3.fromRGB(54, 220, 246), EyeColor = Color3.fromRGB(255, 236, 118), GlowColor = Color3.fromRGB(255, 214, 68), Style = "SupremeEmperor" },
+	{ Id = "admin_supreme",    Name = "Thần Rắn Admin",        Rarity = "Supreme", CoinMult = 50.00, GemAdd = 100, GemBonus = true, GemStep = 25, RubyChance = 100, RubyAdd = 25, FreeOnly = true, AdminOnly = true, UnlockText = "CHỈ CODE ADMIN", Price = 0, Currency = "Free", Glitch = true, HeadColor = Color3.fromRGB(16, 18, 32), Body1 = Color3.fromRGB(18, 22, 38), Body2 = Color3.fromRGB(0, 232, 255), Body3 = Color3.fromRGB(255, 48, 128), EyeColor = Color3.fromRGB(0, 244, 255), GlowColor = Color3.fromRGB(0, 236, 255), Style = "AdminOverlord" },
 }
 
 local function getSkinStatsText(skin)
@@ -191,12 +191,21 @@ local FOODS = {
 	{ Top = Color3.fromRGB(228, 194, 48), Bot = Color3.fromRGB(186, 132, 18), Leaf = Color3.fromRGB(118, 212, 92), Score = 30, Coins = 20 },
 }
 
--- 4 CHE DO CHOI / BAN DO (CAN BANG PHAN THUONG THEO DO KHO)
+-- 4 CHE DO CHOI / BAN DO (XUYEN TUONG, CO DIEN x1.2, SIEU TOC x1.5, ME CUNG x2)
 local GAME_MODES = {
-	{ Id = "Classic", Name = "Cổ Điển",     Mult = 1.00, SpeedMult = 1.00, Desc = "Chuẩn 1.0x" },
-	{ Id = "Portal",  Name = "Xuyên Tường", Mult = 0.85, SpeedMult = 1.00, Desc = "Xuyên cạnh 0.85x" },
-	{ Id = "Maze",    Name = "Mê Cung",     Mult = 1.35, SpeedMult = 1.00, Desc = "Chướng ngại +35%" },
-	{ Id = "Turbo",   Name = "Siêu Tốc",    Mult = 1.50, SpeedMult = 0.78, Desc = "Tốc độ cao +50%" },
+	{ Id = "Portal",  Name = "Xuyên Tường",  Mult = 1.00, SpeedMult = 1.00, Desc = "Xuyên cạnh 1.0x" },
+	{ Id = "Classic", Name = "Cổ Điển x1.2", Mult = 1.20, SpeedMult = 1.00, Desc = "Chuẩn x1.2 tiền" },
+	{ Id = "Turbo",   Name = "Siêu Tốc x1.5",Mult = 1.50, SpeedMult = 0.78, Desc = "Tốc độ cao x1.5 tiền" },
+	{ Id = "Maze",    Name = "Mê Cung x2",   Mult = 2.00, SpeedMult = 1.00, Desc = "Mê cung x2 tiền" },
+}
+
+-- HE THONG NANG CAP KY NANG (MAX LV.10, +3 GIAY / CAP, DUNG KIM CUONG HOAC HONG NGOC)
+local SKILL_MAX_LV = 10
+local SKILL_UPGRADES = {
+	{ Id = "Double", Name = "2x Điểm & Xu",       Base = 12, Color = Color3.fromRGB(232, 188, 48), Currency = "Gems",   Costs = { 30, 50, 75, 105, 140, 180, 230, 290, 360, 450 }, Desc = "Nhân đôi điểm và xu nhận được" },
+	{ Id = "Magnet", Name = "Nam Châm Hút Mồi",   Base = 12, Color = Color3.fromRGB(224, 92, 102), Currency = "Gems",   Costs = { 35, 55, 80, 115, 155, 200, 255, 320, 400, 500 }, Desc = "Tự động hút táo, xu và đá quý" },
+	{ Id = "Ghost",  Name = "Xuyên Thân Bóng Ma", Base = 10, Color = Color3.fromRGB(178, 136, 232),Currency = "Rubies", Costs = { 2, 4, 6, 9, 13, 18, 24, 32, 42, 55 },             Desc = "Đi xuyên qua thân rắn an toàn" },
+	{ Id = "Speed",  Name = "Tăng Tốc Tia Chớp",  Base = 9,  Color = Color3.fromRGB(78, 212, 148), Currency = "Rubies", Costs = { 2, 4, 6, 9, 13, 18, 24, 32, 42, 55 },             Desc = "Tăng tốc độ và +50% điểm thưởng" },
 }
 
 local function getGameModeDef(id)
@@ -360,6 +369,7 @@ local function createDefaultState()
 		EquippedSkin = "classic_green",
 		ClaimedLevels = {},
 		UsedCodes = {},
+		SkillUpgrades = { Double = 0, Magnet = 0, Ghost = 0, Speed = 0 },
 		Settings = {
 			WallPass = false,
 			SpeedMode = 2,
@@ -458,6 +468,12 @@ local function applyLoadedData(raw)
 			if v == true then state.ClaimedLevels[tostring(k)] = true end
 		end
 	end
+	if type(raw.SkillUpgrades) == "table" then
+		for _, sk in ipairs(SKILL_UPGRADES) do
+			local lv = tonumber(raw.SkillUpgrades[sk.Id])
+			if lv then state.SkillUpgrades[sk.Id] = math.clamp(math.floor(lv), 0, SKILL_MAX_LV) end
+		end
+	end
 	if type(raw.UsedCodes) == "table" then
 		state.UsedCodes = {}
 		for k, v in pairs(raw.UsedCodes) do
@@ -534,6 +550,23 @@ local hadSavedData = loadData()
 -- ============================================================
 -- HAM DUNG UI CARTOON ARCADE 3D & BIEU TUONG VECTOR (KHONG EMOJI)
 -- ============================================================
+local function getSkillDef(id)
+	for _, sk in ipairs(SKILL_UPGRADES) do
+		if sk.Id == id then return sk end
+	end
+	return SKILL_UPGRADES[1]
+end
+
+local function getSkillLevel(id)
+	state.SkillUpgrades = state.SkillUpgrades or { Double = 0, Magnet = 0, Ghost = 0, Speed = 0 }
+	return math.clamp(tonumber(state.SkillUpgrades[id]) or 0, 0, SKILL_MAX_LV)
+end
+
+local function getSkillDuration(id)
+	local def = getSkillDef(id)
+	return (def and def.Base or 10) + getSkillLevel(id) * 3
+end
+
 local function addCorner(parent, r)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, r or 10)
@@ -1573,42 +1606,152 @@ function GFX.buildReplayIcon(parent, sizePx, pos, z)
 	wrap.ZIndex = z or 10
 	wrap.Parent = parent
 
-	-- Vong cung xoay tron trang dam
-	local ring = Instance.new("Frame")
-	ring.Size = UDim2.fromOffset(math.floor(s * 0.76), math.floor(s * 0.76))
-	ring.Position = UDim2.fromScale(0.48, 0.52)
-	ring.AnchorPoint = Vector2.new(0.5, 0.5)
-	ring.BackgroundTransparency = 1
-	ring.BorderSizePixel = 0
-	ring.ZIndex = (z or 10) + 1
-	ring.Parent = wrap
-	addCorner(ring, 99)
-	addStroke(ring, Color3.fromRGB(246, 251, 255), 2.8)
+	local ringSz = math.floor(s * 0.78)
+	local halfH = math.floor(s * 0.40)
 
-	-- Dau mui ten chu V sac net ve bang 2 thanh Frame o goc tren phai
-	local arm1 = Instance.new("Frame")
-	arm1.Size = UDim2.fromOffset(math.max(6, math.floor(s * 0.40)), 3)
-	arm1.Position = UDim2.fromScale(0.76, 0.24)
-	arm1.AnchorPoint = Vector2.new(0.5, 0.5)
-	arm1.Rotation = 16
-	arm1.BackgroundColor3 = Color3.fromRGB(250, 253, 255)
-	arm1.BorderSizePixel = 0
-	arm1.ZIndex = (z or 10) + 3
-	arm1.Parent = wrap
-	addCorner(arm1, 99)
+	-- Nua cung tron tren (cat ngang tao khoang ho giua 2 cung dung mau anh 3)
+	local topClip = Instance.new("Frame")
+	topClip.Size = UDim2.fromOffset(s, halfH)
+	topClip.Position = UDim2.fromOffset(0, 1)
+	topClip.BackgroundTransparency = 1
+	topClip.ClipsDescendants = true
+	topClip.ZIndex = (z or 10) + 1
+	topClip.Parent = wrap
 
-	local arm2 = Instance.new("Frame")
-	arm2.Size = UDim2.fromOffset(3, math.max(6, math.floor(s * 0.40)))
-	arm2.Position = UDim2.fromScale(0.84, 0.19)
-	arm2.AnchorPoint = Vector2.new(0.5, 0.5)
-	arm2.Rotation = 16
-	arm2.BackgroundColor3 = Color3.fromRGB(250, 253, 255)
-	arm2.BorderSizePixel = 0
-	arm2.ZIndex = (z or 10) + 3
-	arm2.Parent = wrap
-	addCorner(arm2, 99)
+	local topArc = Instance.new("Frame")
+	topArc.Size = UDim2.fromOffset(ringSz, ringSz)
+	topArc.Position = UDim2.new(0.5, 0, 0, math.floor((s - ringSz) * 0.5))
+	topArc.AnchorPoint = Vector2.new(0.5, 0)
+	topArc.BackgroundTransparency = 1
+	topArc.BorderSizePixel = 0
+	topArc.ZIndex = (z or 10) + 1
+	topArc.Parent = topClip
+	addCorner(topArc, 99)
+	addStroke(topArc, Color3.fromRGB(248, 252, 255), 2.8)
+
+	-- Nua cung tron duoi
+	local botClip = Instance.new("Frame")
+	botClip.Size = UDim2.fromOffset(s, halfH)
+	botClip.Position = UDim2.new(0, 0, 1, -halfH - 1)
+	botClip.BackgroundTransparency = 1
+	botClip.ClipsDescendants = true
+	botClip.ZIndex = (z or 10) + 1
+	botClip.Parent = wrap
+
+	local botArc = Instance.new("Frame")
+	botArc.Size = UDim2.fromOffset(ringSz, ringSz)
+	botArc.Position = UDim2.new(0.5, 0, 1, -math.floor((s - ringSz) * 0.5))
+	botArc.AnchorPoint = Vector2.new(0.5, 1)
+	botArc.BackgroundTransparency = 1
+	botArc.BorderSizePixel = 0
+	botArc.ZIndex = (z or 10) + 1
+	botArc.Parent = botClip
+	addCorner(botArc, 99)
+	addStroke(botArc, Color3.fromRGB(214, 232, 252), 2.8)
+
+	-- Dau mui ten phai-tren (chi xuong phai)
+	local aTop1 = Instance.new("Frame")
+	aTop1.Size = UDim2.fromOffset(6, 2.5)
+	aTop1.Position = UDim2.fromScale(0.78, 0.36)
+	aTop1.AnchorPoint = Vector2.new(0.5, 0.5)
+	aTop1.Rotation = 18
+	aTop1.BackgroundColor3 = Color3.fromRGB(248, 252, 255)
+	aTop1.BorderSizePixel = 0
+	aTop1.ZIndex = (z or 10) + 3
+	aTop1.Parent = wrap
+	addCorner(aTop1, 99)
+
+	local aTop2 = Instance.new("Frame")
+	aTop2.Size = UDim2.fromOffset(2.5, 6)
+	aTop2.Position = UDim2.fromScale(0.86, 0.27)
+	aTop2.AnchorPoint = Vector2.new(0.5, 0.5)
+	aTop2.Rotation = 18
+	aTop2.BackgroundColor3 = Color3.fromRGB(248, 252, 255)
+	aTop2.BorderSizePixel = 0
+	aTop2.ZIndex = (z or 10) + 3
+	aTop2.Parent = wrap
+	addCorner(aTop2, 99)
+
+	-- Dau mui ten trai-duoi (chi len trai)
+	local aBot1 = Instance.new("Frame")
+	aBot1.Size = UDim2.fromOffset(6, 2.5)
+	aBot1.Position = UDim2.fromScale(0.22, 0.64)
+	aBot1.AnchorPoint = Vector2.new(0.5, 0.5)
+	aBot1.Rotation = 18
+	aBot1.BackgroundColor3 = Color3.fromRGB(224, 238, 255)
+	aBot1.BorderSizePixel = 0
+	aBot1.ZIndex = (z or 10) + 3
+	aBot1.Parent = wrap
+	addCorner(aBot1, 99)
+
+	local aBot2 = Instance.new("Frame")
+	aBot2.Size = UDim2.fromOffset(2.5, 6)
+	aBot2.Position = UDim2.fromScale(0.14, 0.73)
+	aBot2.AnchorPoint = Vector2.new(0.5, 0.5)
+	aBot2.Rotation = 18
+	aBot2.BackgroundColor3 = Color3.fromRGB(224, 238, 255)
+	aBot2.BorderSizePixel = 0
+	aBot2.ZIndex = (z or 10) + 3
+	aBot2.Parent = wrap
+	addCorner(aBot2, 99)
 
 	return wrap
+end
+
+function GFX.buildUpgradeIcon(parent, z)
+	local wrap = Instance.new("Frame")
+	wrap.Size = UDim2.fromOffset(38, 36)
+	wrap.Position = UDim2.new(0.5, -19, 0, 5)
+	wrap.BackgroundTransparency = 1
+	wrap.ZIndex = z
+	wrap.Parent = parent
+
+	-- Than mui ten nang cap vang sang chi len
+	local stem = Instance.new("Frame")
+	stem.Size = UDim2.fromOffset(12, 16)
+	stem.Position = UDim2.fromOffset(13, 17)
+	stem.BackgroundColor3 = Color3.fromRGB(255, 214, 48)
+	stem.BorderSizePixel = 0
+	stem.ZIndex = z + 1
+	stem.Parent = wrap
+	addCorner(stem, 3)
+	addStroke(stem, THEME.Outline, 2.0)
+
+	-- Dau mui ten len hinh thoi rong
+	local headL = Instance.new("Frame")
+	headL.Size = UDim2.fromOffset(17, 7)
+	headL.Position = UDim2.fromOffset(5, 11)
+	headL.Rotation = -42
+	headL.BackgroundColor3 = Color3.fromRGB(255, 224, 68)
+	headL.BorderSizePixel = 0
+	headL.ZIndex = z + 2
+	headL.Parent = wrap
+	addCorner(headL, 4)
+	addStroke(headL, THEME.Outline, 1.9)
+
+	local headR = Instance.new("Frame")
+	headR.Size = UDim2.fromOffset(17, 7)
+	headR.Position = UDim2.fromOffset(16, 11)
+	headR.Rotation = 42
+	headR.BackgroundColor3 = Color3.fromRGB(255, 224, 68)
+	headR.BorderSizePixel = 0
+	headR.ZIndex = z + 2
+	headR.Parent = wrap
+	addCorner(headR, 4)
+	addStroke(headR, THEME.Outline, 1.9)
+
+	-- 2 sao lap lanh trang vang 2 ben
+	for _, pt in ipairs({ { 2, 22 }, { 31, 18 } }) do
+		local sp = Instance.new("Frame")
+		sp.Size = UDim2.fromOffset(5, 5)
+		sp.Position = UDim2.fromOffset(pt[1], pt[2])
+		sp.Rotation = 45
+		sp.BackgroundColor3 = Color3.fromRGB(255, 246, 152)
+		sp.BorderSizePixel = 0
+		sp.ZIndex = z + 3
+		sp.Parent = wrap
+		addStroke(sp, THEME.Outline, 1)
+	end
 end
 
 local function makeNotifDot(parent, z)
@@ -2067,6 +2210,69 @@ function GFX.buildCartoonHead(parent, sizePx, skin)
 		as.Transparency = 0.2
 		local cr = GFX.makeVectorCrown(head, math.max(14, math.floor(sizePx * 0.58)), UDim2.fromScale(0.02, 0.5), Color3.fromRGB(255, 220, 62), Color3.fromRGB(218, 146, 18), 11)
 		cr.Rotation = -90
+	elseif st == "AdminOverlord" then
+		-- Vong hao quang kep Cyber-God (vong xanh neon + khung kim cuong hong-vang)
+		local outerRing = Instance.new("Frame")
+		outerRing.Size = UDim2.fromScale(1.48, 1.48)
+		outerRing.Position = UDim2.fromScale(0.5, 0.5)
+		outerRing.AnchorPoint = Vector2.new(0.5, 0.5)
+		outerRing.BackgroundTransparency = 1
+		outerRing.ZIndex = 4
+		outerRing.Parent = head
+		addCorner(outerRing, 99)
+		local os1 = addStroke(outerRing, Color3.fromRGB(0, 236, 255), 2.0)
+		os1.Transparency = 0.15
+
+		local diaRing = Instance.new("Frame")
+		diaRing.Size = UDim2.fromScale(1.18, 1.18)
+		diaRing.Position = UDim2.fromScale(0.5, 0.5)
+		diaRing.AnchorPoint = Vector2.new(0.5, 0.5)
+		diaRing.Rotation = 45
+		diaRing.BackgroundTransparency = 1
+		diaRing.ZIndex = 5
+		diaRing.Parent = head
+		addCorner(diaRing, 6)
+		local ds1 = addStroke(diaRing, Color3.fromRGB(255, 52, 142), 1.7)
+		ds1.Transparency = 0.22
+
+		-- Doi canh nang luong Cyber 2 ben dau (xanh neon + vien vang)
+		for _, yW in ipairs({ -0.32, 0.94 }) do
+			local wing = Instance.new("Frame")
+			wing.Size = UDim2.fromScale(0.54, 0.36)
+			wing.Position = UDim2.fromScale(-0.06, yW)
+			wing.Rotation = (yW < 0) and -22 or 22
+			wing.BackgroundColor3 = Color3.fromRGB(0, 218, 255)
+			wing.BorderSizePixel = 0
+			wing.ZIndex = 5
+			wing.Parent = head
+			addCorner(wing, 99)
+			addStroke(wing, Color3.fromRGB(255, 212, 64), 1.5)
+		end
+
+		-- Sung nang luong 3 tia + vien ngoc loi do-tim o dinh dau
+		for _, cfgS in ipairs({ { -0.22, 0.12, -26 }, { -0.26, 0.42, 0 }, { -0.22, 0.72, 26 } }) do
+			local spk = Instance.new("Frame")
+			spk.Size = UDim2.fromScale(0.36, 0.16)
+			spk.Position = UDim2.fromScale(cfgS[1], cfgS[2])
+			spk.Rotation = cfgS[3]
+			spk.BackgroundColor3 = Color3.fromRGB(255, 214, 62)
+			spk.BorderSizePixel = 0
+			spk.ZIndex = 10
+			spk.Parent = head
+			addCorner(spk, 99)
+			addStroke(spk, THEME.Outline, 1.3)
+		end
+
+		local coreGem = Instance.new("Frame")
+		coreGem.Size = UDim2.fromScale(0.28, 0.28)
+		coreGem.Position = UDim2.fromScale(0.08, 0.36)
+		coreGem.Rotation = 45
+		coreGem.BackgroundColor3 = Color3.fromRGB(255, 42, 128)
+		coreGem.BorderSizePixel = 0
+		coreGem.ZIndex = 11
+		coreGem.Parent = head
+		addCorner(coreGem, 3)
+		addStroke(coreGem, Color3.fromRGB(255, 232, 128), 1.3)
 	end
 
 	for idxEye, yPos in ipairs({ 0.14, 0.54 }) do
@@ -2084,7 +2290,7 @@ function GFX.buildCartoonHead(parent, sizePx, skin)
 		local eyeWhite = Instance.new("Frame")
 		eyeWhite.Size = UDim2.fromScale(0.32, 0.32)
 		eyeWhite.Position = UDim2.fromScale(0.49, yPos)
-		eyeWhite.BackgroundColor3 = (st == "Skull" or st == "Pumpkin" or st == "Void") and Color3.fromRGB(22, 18, 28) or Color3.fromRGB(222, 224, 230)
+		eyeWhite.BackgroundColor3 = (st == "Skull" or st == "Pumpkin" or st == "Void" or st == "AdminOverlord") and Color3.fromRGB(16, 14, 26) or Color3.fromRGB(222, 224, 230)
 		eyeWhite.BorderSizePixel = 0
 		eyeWhite.ZIndex = 8
 		eyeWhite.Parent = head
@@ -2094,6 +2300,8 @@ function GFX.buildCartoonHead(parent, sizePx, skin)
 		local pupilColor = skin.EyeColor or Color3.fromRGB(22, 18, 28)
 		if st == "Zombie" then
 			pupilColor = (idxEye == 1) and Color3.fromRGB(204, 52, 54) or Color3.fromRGB(208, 178, 52)
+		elseif st == "AdminOverlord" then
+			pupilColor = (idxEye == 1) and Color3.fromRGB(0, 245, 255) or Color3.fromRGB(255, 58, 152)
 		end
 
 		local pupil = Instance.new("Frame")
@@ -2120,7 +2328,7 @@ end
 -- ============================================================
 -- CUA SO CHINH LON HON (720x460) + CHE DO FULL MAN HINH
 -- ============================================================
-local BASE_W, BASE_H = 824, 460
+local BASE_W, BASE_H = 860, 460
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = GUI_NAME
@@ -2495,7 +2703,7 @@ SEC.run2()
 -- VUNG NOI DUNG CHINH (700x390)
 -- ============================================================
 local container = Instance.new("Frame")
-container.Size = UDim2.fromOffset(804, 390)
+container.Size = UDim2.fromOffset(840, 390)
 container.Position = UDim2.fromOffset(10, 60)
 container.BackgroundTransparency = 1
 container.Parent = mainFrame
@@ -2516,7 +2724,7 @@ gamePage.Parent = container
 -- ============================================================
 function SEC.run3()
 	local showcaseCard = Instance.new("Frame")
-	showcaseCard.Size = UDim2.fromOffset(490, 304)
+	showcaseCard.Size = UDim2.fromOffset(516, 304)
 	showcaseCard.BackgroundColor3 = Color3.fromRGB(20, 24, 46)
 	showcaseCard.BorderSizePixel = 0
 	showcaseCard.Parent = lobbyPage
@@ -2550,7 +2758,7 @@ function SEC.run3()
 	addTextOutline(showcaseTitle, 2, THEME.Outline)
 
 	local previewStage = Instance.new("Frame")
-	previewStage.Size = UDim2.fromOffset(462, 86)
+	previewStage.Size = UDim2.fromOffset(488, 86)
 	previewStage.Position = UDim2.fromOffset(14, 46)
 	previewStage.BackgroundColor3 = Color3.fromRGB(13, 17, 34)
 	previewStage.BorderSizePixel = 0
@@ -2569,13 +2777,13 @@ function SEC.run3()
 	)
 	UI.skinNextBtn = makeArcadeBtn(
 		showcaseCard, "►",
-		UDim2.fromOffset(38, 42), UDim2.fromOffset(430, 68),
+		UDim2.fromOffset(38, 42), UDim2.fromOffset(456, 68),
 		Color3.fromRGB(64, 224, 58), Color3.fromRGB(22, 152, 36), 12,
 		{ TextSize = 18, ZIndex = 14, Depth = 4, Stroke = 2.4, TextStroke = 2.2 }
 	)
 
 	local skinPill = Instance.new("Frame")
-	skinPill.Size = UDim2.fromOffset(462, 24)
+	skinPill.Size = UDim2.fromOffset(488, 24)
 	skinPill.Position = UDim2.fromOffset(14, 136)
 	skinPill.BackgroundColor3 = Color3.fromRGB(16, 20, 38)
 	skinPill.BorderSizePixel = 0
@@ -2597,7 +2805,7 @@ function SEC.run3()
 
 	-- CHON 4 CHE DO CHOI (CO DIEN, XUYEN TUONG, ME CUNG, SIEU TOC)
 	local modeBar = Instance.new("Frame")
-	modeBar.Size = UDim2.fromOffset(462, 30)
+	modeBar.Size = UDim2.fromOffset(488, 30)
 	modeBar.Position = UDim2.fromOffset(14, 165)
 	modeBar.BackgroundTransparency = 1
 	modeBar.Parent = showcaseCard
@@ -2620,7 +2828,7 @@ function SEC.run3()
 
 	for _, md in ipairs(GAME_MODES) do
 		local mBtn = Instance.new("TextButton")
-		mBtn.Size = UDim2.fromOffset(111, 28)
+		mBtn.Size = UDim2.fromOffset(117, 28)
 		mBtn.BackgroundColor3 = Color3.fromRGB(28, 34, 60)
 		mBtn.Text = ""
 		mBtn.AutoButtonColor = false
@@ -2642,15 +2850,14 @@ function SEC.run3()
 			state.GameMode = md.Id
 			refreshModeBtns()
 			saveData()
-			showToast("Chế độ " .. md.Name .. "  •  " .. md.Desc, THEME.TextGold, 2.0)
 		end)
 	end
 	refreshModeBtns()
 
 	local playBtn, _, playFace = makeArcadeBtn(
 		showcaseCard, "▶  Chơi Ngay",
-		UDim2.fromOffset(312, 58),
-		UDim2.fromOffset(89, 202),
+		UDim2.fromOffset(324, 58),
+		UDim2.fromOffset(96, 202),
 		Color3.fromRGB(76, 210, 62), Color3.fromRGB(28, 148, 44), 20,
 		{
 			TextSize = 21,
@@ -2679,8 +2886,8 @@ function SEC.run3()
 	-- Nut Mua / Mo Khoa thay cho nut Choi Ngay khi dang xem skin chua so huu
 	local lobbyBuyBtn, lobbyBuyLbl, lobbyBuyFace = makeArcadeBtn(
 		showcaseCard, "MUA",
-		UDim2.fromOffset(312, 58),
-		UDim2.fromOffset(89, 202),
+		UDim2.fromOffset(324, 58),
+		UDim2.fromOffset(96, 202),
 		Color3.fromRGB(214, 168, 36), Color3.fromRGB(168, 98, 18), 20,
 		{
 			TextSize = 18,
@@ -2706,8 +2913,8 @@ function SEC.run3()
 	UI.lobbyBuyIconHolder = buyIconHolder
 
 	local bestBar = Instance.new("Frame")
-	bestBar.Size = UDim2.fromOffset(312, 26)
-	bestBar.Position = UDim2.fromOffset(89, 266)
+	bestBar.Size = UDim2.fromOffset(324, 26)
+	bestBar.Position = UDim2.fromOffset(96, 266)
 	bestBar.BackgroundColor3 = Color3.fromRGB(16, 20, 38)
 	bestBar.BorderSizePixel = 0
 	bestBar.Parent = showcaseCard
@@ -2726,8 +2933,8 @@ function SEC.run3()
 
 	-- BANG XEP HANG TIM BEN PHAI
 	local lbOuter = Instance.new("Frame")
-	lbOuter.Size = UDim2.fromOffset(304, 304)
-	lbOuter.Position = UDim2.fromOffset(500, 0)
+	lbOuter.Size = UDim2.fromOffset(314, 304)
+	lbOuter.Position = UDim2.fromOffset(526, 0)
 	lbOuter.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	lbOuter.BorderSizePixel = 0
 	lbOuter.Parent = lobbyPage
@@ -2789,25 +2996,33 @@ function SEC.run3()
 
 	-- THANH 6 NUT DUOI CARTOON 2 TANG (SHOP, VONG QUAY, QUA TANG, NHIEM VU, CAI DAT, THOAT)
 	local bottomBar = Instance.new("Frame")
-	bottomBar.Size = UDim2.fromOffset(804, 76)
+	bottomBar.Size = UDim2.fromOffset(840, 76)
 	bottomBar.Position = UDim2.fromOffset(0, 312)
 	bottomBar.BackgroundTransparency = 1
 	bottomBar.Parent = lobbyPage
 
 	local bLayout = Instance.new("UIListLayout")
 	bLayout.FillDirection = Enum.FillDirection.Horizontal
-	bLayout.Padding = UDim.new(0, 9)
+	bLayout.Padding = UDim.new(0, 7)
 	bLayout.Parent = bottomBar
 
-	local shopBtn, _, shopIcon = makeCartoonNavBtn(bottomBar, "Shop", UDim2.fromOffset(126, 74), {
+	local shopBtn, _, shopIcon = makeCartoonNavBtn(bottomBar, "Shop", UDim2.fromOffset(114, 74), {
 		CardTop = Color3.fromRGB(255, 118, 44), CardBot = Color3.fromRGB(218, 34, 24),
 		RibTop = Color3.fromRGB(246, 62, 42), RibBot = Color3.fromRGB(174, 20, 16),
-		RimColor = Color3.fromRGB(255, 198, 126), TextSize = 13,
+		RimColor = Color3.fromRGB(255, 198, 126), TextSize = 12,
 	})
 	GFX.buildShopIcon(shopIcon, 8)
 	UI.shopBtn = shopBtn
 
-	local wheelBtn, _, wheelIcon = makeCartoonNavBtn(bottomBar, "Vòng Quay", UDim2.fromOffset(126, 74), {
+	local upgBtn, _, upgIcon = makeCartoonNavBtn(bottomBar, "Nâng Cấp", UDim2.fromOffset(114, 74), {
+		CardTop = Color3.fromRGB(48, 224, 158), CardBot = Color3.fromRGB(16, 146, 112),
+		RibTop = Color3.fromRGB(32, 186, 134), RibBot = Color3.fromRGB(12, 114, 86),
+		RimColor = Color3.fromRGB(168, 255, 224), TextSize = 11,
+	})
+	GFX.buildUpgradeIcon(upgIcon, 8)
+	UI.upgradeBtn = upgBtn
+
+	local wheelBtn, _, wheelIcon = makeCartoonNavBtn(bottomBar, "Vòng Quay", UDim2.fromOffset(114, 74), {
 		CardTop = Color3.fromRGB(46, 202, 255), CardBot = Color3.fromRGB(18, 106, 232),
 		RibTop = Color3.fromRGB(28, 138, 246), RibBot = Color3.fromRGB(12, 68, 178),
 		RimColor = Color3.fromRGB(154, 236, 255), TextSize = 11,
@@ -2816,7 +3031,7 @@ function SEC.run3()
 	UI.wheelBtn = wheelBtn
 	UI.wheelDot = makeNotifDot(wheelBtn, 14)
 
-	local giftBtn, _, giftIcon = makeCartoonNavBtn(bottomBar, "Quà Tặng", UDim2.fromOffset(126, 74), {
+	local giftBtn, _, giftIcon = makeCartoonNavBtn(bottomBar, "Quà Tặng", UDim2.fromOffset(114, 74), {
 		CardTop = Color3.fromRGB(224, 68, 255), CardBot = Color3.fromRGB(134, 22, 212),
 		RibTop = Color3.fromRGB(196, 48, 242), RibBot = Color3.fromRGB(122, 18, 188),
 		RimColor = Color3.fromRGB(246, 172, 255), TextSize = 11,
@@ -2825,7 +3040,7 @@ function SEC.run3()
 	UI.giftBtn = giftBtn
 	UI.giftDot = makeNotifDot(giftBtn, 14)
 
-	local questBtn, _, questIcon = makeCartoonNavBtn(bottomBar, "Nhiệm Vụ", UDim2.fromOffset(126, 74), {
+	local questBtn, _, questIcon = makeCartoonNavBtn(bottomBar, "Nhiệm Vụ", UDim2.fromOffset(114, 74), {
 		CardTop = Color3.fromRGB(255, 214, 42), CardBot = Color3.fromRGB(236, 126, 14),
 		RibTop = Color3.fromRGB(248, 168, 22), RibBot = Color3.fromRGB(208, 92, 8),
 		RimColor = Color3.fromRGB(255, 244, 156), TextSize = 11,
@@ -2834,7 +3049,7 @@ function SEC.run3()
 	UI.questBtn = questBtn
 	UI.questDot = makeNotifDot(questBtn, 14)
 
-	local settingsBtn, _, setIcon = makeCartoonNavBtn(bottomBar, "Cài Đặt", UDim2.fromOffset(126, 74), {
+	local settingsBtn, _, setIcon = makeCartoonNavBtn(bottomBar, "Cài Đặt", UDim2.fromOffset(114, 74), {
 		CardTop = Color3.fromRGB(136, 236, 32), CardBot = Color3.fromRGB(42, 174, 24),
 		RibTop = Color3.fromRGB(88, 206, 28), RibBot = Color3.fromRGB(34, 142, 18),
 		RimColor = Color3.fromRGB(208, 255, 138), TextSize = 12,
@@ -2842,7 +3057,7 @@ function SEC.run3()
 	GFX.buildGearIcon(setIcon, 8)
 	UI.settingsBtn = settingsBtn
 
-	local exitBtn, _, exitIcon = makeCartoonNavBtn(bottomBar, "Thoát", UDim2.fromOffset(126, 74), {
+	local exitBtn, _, exitIcon = makeCartoonNavBtn(bottomBar, "Thoát", UDim2.fromOffset(114, 74), {
 		CardTop = Color3.fromRGB(44, 230, 255), CardBot = Color3.fromRGB(14, 146, 198),
 		RibTop = Color3.fromRGB(24, 188, 226), RibBot = Color3.fromRGB(10, 118, 162),
 		RimColor = Color3.fromRGB(172, 248, 255), TextSize = 13,
@@ -4415,6 +4630,147 @@ local function openCodeList()
 end
 
 -- POPUP CAI DAT (CO NHAP GIFTCODE + NUT ? XEM CODE + CHE DO TAY TRAI / TAY PHAI + FULL MAN HINH)
+local openUpgrades
+openUpgrades = function()
+	openModal("Upgrades", "NÂNG CẤP KỸ NĂNG  •  MAX LV." .. SKILL_MAX_LV, false)
+
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0, 8)
+	lay.Parent = UI.modalBody
+
+	local tip = Instance.new("TextLabel")
+	tip.Size = UDim2.new(1, 0, 0, 22)
+	tip.BackgroundTransparency = 1
+	tip.Text = "Mỗi cấp tăng thêm +3 giây thời gian kỹ năng trong trận (tối đa +30 giây ở Lv.10)"
+	tip.TextColor3 = THEME.TextGold
+	tip.Font = THEME.FontBody
+	tip.TextSize = 11
+	tip.ZIndex = 33
+	tip.Parent = UI.modalBody
+
+	for _, sk in ipairs(SKILL_UPGRADES) do
+		local lv = getSkillLevel(sk.Id)
+		local isMax = (lv >= SKILL_MAX_LV)
+		local curDur = getSkillDuration(sk.Id)
+		local nextDur = curDur + 3
+		local cost = (not isMax) and (sk.Costs[lv + 1] or 100) or 0
+		local isRuby = (sk.Currency == "Rubies")
+
+		local card = Instance.new("Frame")
+		card.Size = UDim2.new(1, 0, 0, 68)
+		card.BackgroundColor3 = Color3.fromRGB(26, 30, 54)
+		card.BorderSizePixel = 0
+		card.ZIndex = 33
+		card.Parent = UI.modalBody
+		addCorner(card, 12)
+		addStroke(card, isMax and THEME.TextGreen or sk.Color, 1.8)
+
+		local badge = Instance.new("Frame")
+		badge.Size = UDim2.fromOffset(44, 44)
+		badge.Position = UDim2.fromOffset(10, 12)
+		badge.BackgroundColor3 = sk.Color
+		badge.BorderSizePixel = 0
+		badge.ZIndex = 34
+		badge.Parent = card
+		addCorner(badge, 12)
+		addStroke(badge, THEME.Outline, 2)
+
+		local lvBadge = Instance.new("TextLabel")
+		lvBadge.Size = UDim2.fromScale(1, 1)
+		lvBadge.BackgroundTransparency = 1
+		lvBadge.Text = "Lv." .. lv
+		lvBadge.TextColor3 = THEME.TextMain
+		lvBadge.Font = THEME.FontHead
+		lvBadge.TextSize = 13
+		lvBadge.ZIndex = 35
+		lvBadge.Parent = badge
+		addTextOutline(lvBadge, 1.8, THEME.Outline)
+
+		local title = Instance.new("TextLabel")
+		title.Size = UDim2.new(1, -210, 0, 20)
+		title.Position = UDim2.fromOffset(64, 6)
+		title.BackgroundTransparency = 1
+		title.Text = sk.Name .. "  (" .. lv .. "/" .. SKILL_MAX_LV .. ")"
+		title.TextColor3 = sk.Color
+		title.Font = THEME.FontHead
+		title.TextSize = 13
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.ZIndex = 34
+		title.Parent = card
+		addTextOutline(title, 1.4, THEME.Outline)
+
+		local info = Instance.new("TextLabel")
+		info.Size = UDim2.new(1, -210, 0, 16)
+		info.Position = UDim2.fromOffset(64, 26)
+		info.BackgroundTransparency = 1
+		info.Text = isMax and ("Thời gian: " .. curDur .. " giây (ĐÃ TỐI ĐA)") or ("Thời gian: " .. curDur .. "s  ->  " .. nextDur .. "s (+3s)")
+		info.TextColor3 = THEME.TextMain
+		info.Font = THEME.FontBody
+		info.TextSize = 11
+		info.TextXAlignment = Enum.TextXAlignment.Left
+		info.ZIndex = 34
+		info.Parent = card
+
+		-- Thanh tien do cap do
+		local barBg = Instance.new("Frame")
+		barBg.Size = UDim2.new(1, -214, 0, 10)
+		barBg.Position = UDim2.fromOffset(64, 48)
+		barBg.BackgroundColor3 = Color3.fromRGB(16, 20, 36)
+		barBg.BorderSizePixel = 0
+		barBg.ZIndex = 34
+		barBg.Parent = card
+		addCorner(barBg, 5)
+		addStroke(barBg, THEME.Outline, 1.2)
+
+		local barFill = Instance.new("Frame")
+		barFill.Size = UDim2.fromScale(math.clamp(lv / SKILL_MAX_LV, 0, 1), 1)
+		barFill.BackgroundColor3 = isMax and THEME.TextGreen or sk.Color
+		barFill.BorderSizePixel = 0
+		barFill.ZIndex = 35
+		barFill.Parent = barBg
+		addCorner(barFill, 5)
+
+		-- Nut Nang Cap (Kim Cuong hoac Hong Ngoc)
+		local btnTxt = isMax and "MAX LV.10" or (formatNum(cost) .. (isRuby and " HN" or " KC"))
+		local cTop = isMax and Color3.fromRGB(58, 134, 78) or (isRuby and Color3.fromRGB(196, 62, 224) or Color3.fromRGB(48, 162, 224))
+		local cBot = isMax and Color3.fromRGB(36, 94, 52) or (isRuby and Color3.fromRGB(128, 28, 174) or Color3.fromRGB(24, 92, 178))
+		local uBtn, _, uFace = makeArcadeBtn(
+			card, btnTxt,
+			UDim2.fromOffset(132, 38), UDim2.new(1, -142, 0.5, -19),
+			cTop, cBot, 10,
+			{ TextSize = 12, ZIndex = 35, Depth = 3, LabelPos = isMax and UDim2.new() or UDim2.fromOffset(12, 0), LabelSize = isMax and UDim2.fromScale(1, 1) or UDim2.new(1, -14, 1, 0) }
+		)
+		if not isMax then
+			if isRuby then
+				GFX.makeCartoonRuby(uFace, 16, UDim2.new(0, 12, 0.5, 0), Vector2.new(0, 0.5), 37)
+			else
+				GFX.makeCartoonGem(uFace, 16, UDim2.new(0, 12, 0.5, 0), Vector2.new(0, 0.5), 37)
+			end
+		end
+		uBtn.MouseButton1Click:Connect(function()
+			if isMax then return end
+			if isRuby then
+				if state.Rubies < cost then
+					showToast("Không đủ Hồng Ngọc! Cần " .. formatNum(cost) .. " HN", THEME.TextRed, 2.2)
+					return
+				end
+				state.Rubies -= cost
+			else
+				if state.Gems < cost then
+					showToast("Không đủ Kim Cương! Cần " .. formatNum(cost) .. " KC", THEME.TextRed, 2.2)
+					return
+				end
+				state.Gems -= cost
+			end
+			state.SkillUpgrades[sk.Id] = lv + 1
+			updateTopStats()
+			saveData()
+			showToast("Nâng cấp " .. sk.Name .. " lên Lv." .. (lv + 1) .. " (" .. getSkillDuration(sk.Id) .. "s)!", THEME.TextGreen, 2.4)
+			openUpgrades()
+		end)
+	end
+end
+
 openSettings = function()
 	openModal("Settings", "CÀI ĐẶT", false)
 	local list = Instance.new("UIListLayout")
@@ -4536,6 +4892,8 @@ openSettings = function()
 			end
 			state.GamesPlayed = math.max(state.GamesPlayed or 0, 100)
 			state.TotalApples = math.max(state.TotalApples or 0, 1000)
+			state.SkillUpgrades = state.SkillUpgrades or {}
+			for _, sk in ipairs(SKILL_UPGRADES) do state.SkillUpgrades[sk.Id] = SKILL_MAX_LV end
 			rebuildLobbyPreview()
 		else
 			state.UsedCodes[rawCode] = true
@@ -4648,6 +5006,7 @@ openSettings = function()
 end
 
 UI.shopBtn.MouseButton1Click:Connect(openShop)
+UI.upgradeBtn.MouseButton1Click:Connect(openUpgrades)
 UI.wheelBtn.MouseButton1Click:Connect(openWheel)
 UI.giftBtn.MouseButton1Click:Connect(openGift)
 UI.questBtn.MouseButton1Click:Connect(openQuests)
@@ -4659,7 +5018,7 @@ UI.profileBtn.MouseButton1Click:Connect(openLevelRewards)
 -- ============================================================
 -- 2. MAN HINH CHOI GAME TO HON (17x13, CELL=26) + HO TRO TAY TRAI / PHAI
 -- ============================================================
-local COLS, ROWS, CELL = 21, 14, 26
+local COLS, ROWS, CELL = 22, 14, 26
 
 function SEC.run5()
 	local board = Instance.new("Frame")
@@ -4827,15 +5186,15 @@ function SEC.run5()
 	UI.pauseReplayBtn = pauseReplayBtn
 
 	local sidePanel = Instance.new("Frame")
-	sidePanel.Size = UDim2.fromOffset(248, 364)
-	sidePanel.Position = UDim2.fromOffset(556, 10)
+	sidePanel.Size = UDim2.fromOffset(258, 364)
+	sidePanel.Position = UDim2.fromOffset(582, 10)
 	sidePanel.BackgroundTransparency = 1
 	sidePanel.Parent = gamePage
 	UI.sidePanel = sidePanel
 
 	-- Hang diem gon + 1 nut icon Ngoi Nha duy nhat de mo bang Tam Dung (Choi Tiep / Ve Sanh / Choi Lai)
 	local miniScoreBox = Instance.new("Frame")
-	miniScoreBox.Size = UDim2.fromOffset(198, 34)
+	miniScoreBox.Size = UDim2.fromOffset(208, 34)
 	miniScoreBox.Position = UDim2.fromOffset(0, 0)
 	miniScoreBox.BackgroundColor3 = Color3.fromRGB(20, 24, 44)
 	miniScoreBox.BorderSizePixel = 0
@@ -4856,13 +5215,13 @@ function SEC.run5()
 	addTextOutline(liveScoreLbl, 1.3, THEME.Outline)
 	UI.liveScoreLbl = liveScoreLbl
 
-	local pauseBtn, pauseLbl, pauseFace = makeArcadeBtn(sidePanel, "", UDim2.fromOffset(44, 34), UDim2.fromOffset(204, 0), Color3.fromRGB(142, 74, 214), Color3.fromRGB(92, 34, 168), 10, { Depth = 3, Stroke = 1.8 })
+	local pauseBtn, pauseLbl, pauseFace = makeArcadeBtn(sidePanel, "", UDim2.fromOffset(44, 34), UDim2.fromOffset(214, 0), Color3.fromRGB(142, 74, 214), Color3.fromRGB(92, 34, 168), 10, { Depth = 3, Stroke = 1.8 })
 	GFX.buildHomeIcon(pauseFace, 19, UDim2.fromScale(0.5, 0.5), 10)
 	UI.pauseBtn = pauseBtn
 	UI.pauseLbl = pauseLbl
 
 	local buffBox = Instance.new("Frame")
-	buffBox.Size = UDim2.fromOffset(248, 102)
+	buffBox.Size = UDim2.fromOffset(258, 102)
 	buffBox.Position = UDim2.fromOffset(0, 42)
 	buffBox.BackgroundColor3 = Color3.fromRGB(20, 24, 44)
 	buffBox.BorderSizePixel = 0
@@ -4922,7 +5281,7 @@ function SEC.run5()
 	UI.buffStatusLbl = buffStatusLbl
 
 	local dpadFrame = Instance.new("Frame")
-	dpadFrame.Size = UDim2.fromOffset(248, 212)
+	dpadFrame.Size = UDim2.fromOffset(258, 212)
 	dpadFrame.Position = UDim2.fromOffset(0, 152)
 	dpadFrame.BackgroundColor3 = Color3.fromRGB(20, 24, 44)
 	dpadFrame.BorderSizePixel = 0
@@ -4956,10 +5315,10 @@ SEC.run5()
 applyGameLayout = function()
 	if state.Settings.LeftHanded then
 		UI.sidePanel.Position = UDim2.fromOffset(0, 10)
-		UI.board.Position = UDim2.fromOffset(258, 10)
+		UI.board.Position = UDim2.fromOffset(268, 10)
 	else
 		UI.board.Position = UDim2.fromOffset(0, 10)
-		UI.sidePanel.Position = UDim2.fromOffset(556, 10)
+		UI.sidePanel.Position = UDim2.fromOffset(582, 10)
 	end
 end
 applyGameLayout()
@@ -5296,10 +5655,10 @@ local function updateHUD()
 		end
 	end
 	local timedBuffs = {
-		{ Key = "Double", Label = "2x Điểm",  Max = 10, Col = Color3.fromRGB(224, 184, 52) },
-		{ Key = "Ghost",  Label = "Bóng Ma",  Max = 8,  Col = Color3.fromRGB(178, 142, 224) },
-		{ Key = "Magnet", Label = "Nam Châm", Max = 10, Col = Color3.fromRGB(224, 96, 104) },
-		{ Key = "Speed",  Label = "Tăng Tốc", Max = 7,  Col = Color3.fromRGB(88, 206, 146) },
+		{ Key = "Double", Label = "2x Điểm",  Max = getSkillDuration("Double"), Col = Color3.fromRGB(224, 184, 52) },
+		{ Key = "Ghost",  Label = "Bóng Ma",  Max = getSkillDuration("Ghost"),  Col = Color3.fromRGB(178, 142, 224) },
+		{ Key = "Magnet", Label = "Nam Châm", Max = getSkillDuration("Magnet"), Col = Color3.fromRGB(224, 96, 104) },
+		{ Key = "Speed",  Label = "Tăng Tốc", Max = getSkillDuration("Speed"),  Col = Color3.fromRGB(88, 206, 146) },
 	}
 	local activeCount = 0
 	for _, b in ipairs(timedBuffs) do
@@ -5711,10 +6070,10 @@ local function stepSnakeLogic()
 				table.remove(Game.boardItems, i)
 			elseif it.Type == "Power" then
 				local pId = it.Data.Id
-				if pId == "Double" then Game.buffs.Double = 10
-				elseif pId == "Ghost" then Game.buffs.Ghost = 8
-				elseif pId == "Magnet" then Game.buffs.Magnet = 10
-				elseif pId == "Speed" then Game.buffs.Speed = 7
+				if pId == "Double" then Game.buffs.Double = getSkillDuration("Double")
+				elseif pId == "Ghost" then Game.buffs.Ghost = getSkillDuration("Ghost")
+				elseif pId == "Magnet" then Game.buffs.Magnet = getSkillDuration("Magnet")
+				elseif pId == "Speed" then Game.buffs.Speed = getSkillDuration("Speed")
 				elseif pId == "Shield" then Game.buffs.Shield = true end
 				spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
 				addQuestProgress("power", 1, false)
@@ -6144,5 +6503,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.1 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.3 ERROR]: " .. tostring(_err))
 end
