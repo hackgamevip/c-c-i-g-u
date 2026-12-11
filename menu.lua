@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.6 - HOI SINH TAI CHO 3S BAT TU + FULL MAN HINH + 3 KY NANG MOI + VONG QUAY VIP & TI LE
+-- SNAKE ARCADE v10.8 - XOA DONG BANG & THAN GIAP + DOI TEN TANG TOC + THEM BAY DAO NGUOC 10S & BOM NO
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -134,6 +134,8 @@ local SKINS = {
 	{ Id = "mystic_eclipse", Name = "Nhật Thực Hắc Kim", Rarity = "Mystic", CoinMult = 5.10, GemAdd = 8,  GemBonus = true, GemStep = 120, RubyChance = 7, RubyAdd = 1, Price = 10,   Currency = "Rubies", HeadColor = Color3.fromRGB(20, 18, 28),   Body1 = Color3.fromRGB(24, 20, 32),   Body2 = Color3.fromRGB(226, 176, 44), Body3 = Color3.fromRGB(168, 86, 26),  EyeColor = Color3.fromRGB(234, 192, 62),  GlowColor = Color3.fromRGB(228, 182, 52),  Style = "Cosmic" },
 	{ Id = "mystic_chrono",  Name = "Thần Thời Gian",    Rarity = "Mystic", CoinMult = 5.40, GemAdd = 9,  GemBonus = true, GemStep = 115, RubyChance = 8, RubyAdd = 1, Price = 15,   Currency = "Rubies", Glitch = true, HeadColor = Color3.fromRGB(24, 44, 62),   Body1 = Color3.fromRGB(56, 204, 198), Body2 = Color3.fromRGB(218, 184, 58), Body3 = Color3.fromRGB(28, 48, 76),   EyeColor = Color3.fromRGB(112, 226, 218), GlowColor = Color3.fromRGB(72, 214, 206),  Style = "Void" },
 	{ Id = "mystic_astral",  Name = "Tinh Linh Thần Bí", Rarity = "Mystic", CoinMult = 5.75, GemAdd = 10, GemBonus = true, GemStep = 110, RubyChance = 9, RubyAdd = 1, Price = 22,   Currency = "Rubies", BodyAlpha = 0.28, HeadColor = Color3.fromRGB(92, 214, 212), Body1 = Color3.fromRGB(68, 196, 206), Body2 = Color3.fromRGB(168, 126, 224),Body3 = Color3.fromRGB(212, 226, 232), EyeColor = Color3.fromRGB(216, 232, 236), GlowColor = Color3.fromRGB(96, 220, 216),  Style = "Angel" },
+	{ Id = "mystic_kitsune", Name = "Hồ Ly Cửu Vĩ",      Rarity = "Mystic", CoinMult = 6.10, GemAdd = 11, GemBonus = true, GemStep = 105, RubyChance = 10, RubyAdd = 2, FreeOnly = true, UnlockText = "VÒNG QUAY MAY MẮN", Price = 0, Currency = "Free", HeadColor = Color3.fromRGB(246, 244, 250), Body1 = Color3.fromRGB(244, 242, 248), Body2 = Color3.fromRGB(226, 56, 72),   Body3 = Color3.fromRGB(248, 202, 66),  EyeColor = Color3.fromRGB(255, 184, 38),  GlowColor = Color3.fromRGB(255, 118, 96),  Style = "MysticKitsune" },
+	{ Id = "mystic_lotus",   Name = "Liên Hoa Thần Mộc", Rarity = "Mystic", CoinMult = 6.50, GemAdd = 12, GemBonus = true, GemStep = 100, RubyChance = 12, RubyAdd = 2, FreeOnly = true, UnlockText = "VÒNG QUAY MAY MẮN", Price = 0, Currency = "Free", HeadColor = Color3.fromRGB(36, 178, 156),  Body1 = Color3.fromRGB(42, 198, 168),  Body2 = Color3.fromRGB(244, 112, 178), Body3 = Color3.fromRGB(252, 214, 88),  EyeColor = Color3.fromRGB(255, 132, 202), GlowColor = Color3.fromRGB(248, 132, 196), Style = "MysticLotus" },
 
 	-- BAC BI MAT (PET HAC AM + CAC SKIN CO HIEU UNG DOI MAU RGB / GLITCH + FREE MAX CAP + ADMIN VIP)
 	{ Id = "secret_shades",  Name = "Hắc Xà Ngầu Lòi",    Rarity = "Secret", CoinMult = 3.40, GemAdd = 5, GemBonus = true, GemStep = 100, RubyChance = 5,  RubyAdd = 0, Price = 8,   Currency = "Rubies", HeadColor = Color3.fromRGB(24, 24, 30),  Body1 = Color3.fromRGB(26, 26, 34), Body2 = Color3.fromRGB(204, 208, 218), Body3 = Color3.fromRGB(68, 72, 86),   EyeColor = Color3.fromRGB(220, 224, 232), GlowColor = Color3.fromRGB(186, 192, 208), Style = "SecretShades" },
@@ -160,8 +162,6 @@ local SKINS = {
 	{ Id = "supreme_mecha",    Name = "Cơ Giáp Chiến Thần",    Rarity = "Supreme", CoinMult = 11.20, GemAdd = 25, GemBonus = true, GemStep = 75, RubyChance = 24, RubyAdd = 8, Price = 290, Currency = "Rubies", Glitch = true, HeadColor = Color3.fromRGB(34, 46, 68),  Body1 = Color3.fromRGB(48, 66, 98),   Body2 = Color3.fromRGB(54, 222, 248), Body3 = Color3.fromRGB(246, 192, 48), EyeColor = Color3.fromRGB(74, 236, 255),  GlowColor = Color3.fromRGB(64, 226, 252), Style = "MechaVisor" },
 	{ Id = "supreme_emperor",  Name = "Vua Rắn Tối Thượng",    Rarity = "Supreme", CoinMult = 12.50, GemAdd = 28, GemBonus = true, GemStep = 70, RubyChance = 26, RubyAdd = 9, Price = 360, Currency = "Rubies", Rainbow = true, HeadColor = Color3.fromRGB(26, 20, 38),  Body1 = Color3.fromRGB(255, 206, 48), Body2 = Color3.fromRGB(186, 66, 242), Body3 = Color3.fromRGB(54, 220, 246), EyeColor = Color3.fromRGB(255, 236, 118), GlowColor = Color3.fromRGB(255, 214, 68), Style = "SupremeEmperor" },
 	{ Id = "admin_supreme",    Name = "Thần Rắn Admin",        Rarity = "Supreme", CoinMult = 50.00, GemAdd = 100, GemBonus = true, GemStep = 25, RubyChance = 100, RubyAdd = 25, FreeOnly = true, AdminOnly = true, UnlockText = "CHỈ CODE ADMIN", Price = 0, Currency = "Free", Glitch = true, HeadColor = Color3.fromRGB(16, 18, 32), Body1 = Color3.fromRGB(18, 22, 38), Body2 = Color3.fromRGB(0, 232, 255), Body3 = Color3.fromRGB(255, 48, 128), EyeColor = Color3.fromRGB(0, 244, 255), GlowColor = Color3.fromRGB(0, 236, 255), Style = "AdminOverlord" },
-	{ Id = "wheel_fortune_dragon",  Name = "Kim Long Tài Lộc",      Rarity = "Supreme", CoinMult = 14.00, GemAdd = 30,  GemBonus = true, GemStep = 65, RubyChance = 28,  RubyAdd = 10, FreeOnly = true, UnlockText = "VÒNG QUAY MAY MẮN", Price = 0, Currency = "Free", HeadColor = Color3.fromRGB(246, 198, 42), Body1 = Color3.fromRGB(238, 178, 32), Body2 = Color3.fromRGB(38, 196, 124), Body3 = Color3.fromRGB(218, 56, 52), EyeColor = Color3.fromRGB(255, 246, 168), GlowColor = Color3.fromRGB(255, 214, 62), Style = "SolarDragon" },
-	{ Id = "wheel_starlight_empress", Name = "Nữ Hoàng Tinh Vân",   Rarity = "Supreme", CoinMult = 16.50, GemAdd = 35,  GemBonus = true, GemStep = 60, RubyChance = 32,  RubyAdd = 12, FreeOnly = true, UnlockText = "VÒNG QUAY MAY MẮN", Price = 0, Currency = "Free", Rainbow = true, HeadColor = Color3.fromRGB(142, 54, 224), Body1 = Color3.fromRGB(224, 66, 198), Body2 = Color3.fromRGB(64, 222, 248), Body3 = Color3.fromRGB(255, 212, 74), EyeColor = Color3.fromRGB(172, 244, 255), GlowColor = Color3.fromRGB(216, 108, 255), Style = "GalaxyHalo" },
 	{ Id = "admin_prism_king", Name = "Hoàng Đế Admin RGB",    Rarity = "Supreme", CoinMult = 50.00, GemAdd = 100, GemBonus = true, GemStep = 25, RubyChance = 100, RubyAdd = 25, FreeOnly = true, AdminOnly = true, UnlockText = "CHỈ CODE ADMIN", Price = 0, Currency = "Free", Rainbow = true, HeadColor = Color3.fromRGB(255, 214, 68), Body1 = Color3.fromRGB(255, 206, 48), Body2 = Color3.fromRGB(186, 66, 242), Body3 = Color3.fromRGB(54, 220, 246), EyeColor = Color3.fromRGB(255, 242, 132), GlowColor = Color3.fromRGB(255, 226, 96), Style = "AdminPrismKing" },
 }
 
@@ -207,11 +207,9 @@ local SKILL_MAX_LV = 10
 local SKILL_UPGRADES = {
 	{ Id = "Double", Name = "2x Điểm & Xu",       Base = 12, Color = Color3.fromRGB(232, 188, 48), Currency = "Gems",   Costs = { 30, 50, 75, 105, 140, 180, 230, 290, 360, 450 }, Desc = "Nhân đôi điểm và xu nhận được" },
 	{ Id = "Magnet", Name = "Nam Châm Hút Mồi",   Base = 12, Color = Color3.fromRGB(224, 92, 102), Currency = "Gems",   Costs = { 35, 55, 80, 115, 155, 200, 255, 320, 400, 500 }, Desc = "Tự động hút táo, xu và đá quý" },
-	{ Id = "Freeze", Name = "Đóng Băng Thời Gian",Base = 10, Color = Color3.fromRGB(76, 212, 246), Currency = "Gems",   Costs = { 35, 55, 80, 115, 155, 200, 255, 320, 400, 500 }, Desc = "Làm chậm tốc độ rắn để né cực dễ" },
 	{ Id = "Frenzy", Name = "Bùng Nổ Mồi Vàng",   Base = 10, Color = Color3.fromRGB(248, 152, 46), Currency = "Gems",   Costs = { 40, 65, 95, 130, 175, 225, 285, 355, 440, 540 }, Desc = "Rơi thêm mồi & +35% điểm thưởng" },
 	{ Id = "Ghost",  Name = "Xuyên Thân Bóng Ma", Base = 10, Color = Color3.fromRGB(178, 136, 232),Currency = "Rubies", Costs = { 2, 4, 6, 9, 13, 18, 24, 32, 42, 55 },             Desc = "Đi xuyên qua thân rắn an toàn" },
-	{ Id = "Speed",  Name = "Tăng Tốc Tia Chớp",  Base = 9,  Color = Color3.fromRGB(78, 212, 148), Currency = "Rubies", Costs = { 2, 4, 6, 9, 13, 18, 24, 32, 42, 55 },             Desc = "Tăng tốc độ và +50% điểm thưởng" },
-	{ Id = "Titan",  Name = "Thần Giáp Bất Tử",   Base = 8,  Color = Color3.fromRGB(204, 98, 248), Currency = "Rubies", Costs = { 3, 5, 8, 12, 17, 23, 30, 39, 50, 65 },            Desc = "Bất tử hoàn toàn + 50% điểm thưởng" },
+	{ Id = "Speed",  Name = "Tăng Tốc",           Base = 9,  Color = Color3.fromRGB(78, 212, 148), Currency = "Rubies", Costs = { 2, 4, 6, 9, 13, 18, 24, 32, 42, 55 },             Desc = "Tăng tốc độ và +50% điểm thưởng" },
 }
 
 local function getGameModeDef(id)
@@ -231,14 +229,14 @@ local BOARD_THEMES = {
 local applyBoardThemeForMode
 
 local POWERUPS = {
-	{ Id = "Double", Icon = "⭐", Color = Color3.fromRGB(212, 178, 50),  Name = "2x Điểm" },
-	{ Id = "Ghost",  Icon = "👻", Color = Color3.fromRGB(174, 152, 214), Name = "Bóng Ma" },
-	{ Id = "Shield", Icon = "🛡️", Color = Color3.fromRGB(84, 172, 214),  Name = "Khiên" },
-	{ Id = "Magnet", Icon = "🧲", Color = Color3.fromRGB(208, 100, 104), Name = "Nam Châm" },
-	{ Id = "Speed",  Icon = "⚡", Color = Color3.fromRGB(88, 212, 148),  Name = "Tăng Tốc" },
-	{ Id = "Freeze", Icon = "❄️", Color = Color3.fromRGB(76, 212, 246),  Name = "Đóng Băng" },
-	{ Id = "Frenzy", Icon = "🔥", Color = Color3.fromRGB(248, 152, 46),  Name = "Bùng Nổ" },
-	{ Id = "Titan",  Icon = "👑", Color = Color3.fromRGB(204, 98, 248),  Name = "Thần Giáp" },
+	{ Id = "Double",  Icon = "⭐", Color = Color3.fromRGB(212, 178, 50),  Name = "2x Điểm" },
+	{ Id = "Ghost",   Icon = "👻", Color = Color3.fromRGB(174, 152, 214), Name = "Bóng Ma" },
+	{ Id = "Shield",  Icon = "🛡️", Color = Color3.fromRGB(84, 172, 214),  Name = "Khiên" },
+	{ Id = "Magnet",  Icon = "🧲", Color = Color3.fromRGB(208, 100, 104), Name = "Nam Châm" },
+	{ Id = "Speed",   Icon = "⚡", Color = Color3.fromRGB(88, 212, 148),  Name = "Tăng Tốc" },
+	{ Id = "Frenzy",  Icon = "🔥", Color = Color3.fromRGB(248, 152, 46),  Name = "Bùng Nổ" },
+	{ Id = "Reverse", Icon = "🔄", Color = Color3.fromRGB(228, 62, 168),  Name = "Đảo Ngược" },
+	{ Id = "Bomb",    Icon = "💣", Color = Color3.fromRGB(232, 54, 54),   Name = "Bom Nổ" },
 }
 
 local BOT_SCORES = {
@@ -261,8 +259,8 @@ local WHEEL_SLOTS = {
 	{ Label = "45",      FullName = "45 Kim Cương",        Kind = "Gems",   Amount = 45,   Weight = 140, Color = Color3.fromRGB(56, 116, 218) },
 	{ Label = "1 HN",    FullName = "1 Hồng Ngọc",         Kind = "Rubies", Amount = 1,    Weight = 100, Color = Color3.fromRGB(162, 58, 218) },
 	{ Label = "3 HN",    FullName = "3 Hồng Ngọc",         Kind = "Rubies", Amount = 3,    Weight = 75,  Color = Color3.fromRGB(204, 52, 168) },
-	{ Label = "KIM LONG",FullName = "Skin: Kim Long Tài Lộc",   Kind = "Skin", SkinId = "wheel_fortune_dragon",    DupKind = "Gems",   DupAmount = 300, Weight = 18, Color = Color3.fromRGB(238, 174, 34), IsJackpot = true },
-	{ Label = "TINH VÂN",FullName = "Skin: Nữ Hoàng Tinh Vân",  Kind = "Skin", SkinId = "wheel_starlight_empress", DupKind = "Rubies", DupAmount = 15,  Weight = 7,  Color = Color3.fromRGB(132, 46, 224), IsJackpot = true },
+	{ Label = "HỒ LY",   FullName = "Hồ Ly Cửu Vĩ",             Kind = "Skin", SkinId = "mystic_kitsune",          DupKind = "Gems",   DupAmount = 300, Weight = 18, Color = Color3.fromRGB(224, 62, 84),  IsJackpot = true },
+	{ Label = "LIÊN HOA",FullName = "Liên Hoa Thần Mộc",        Kind = "Skin", SkinId = "mystic_lotus",            DupKind = "Rubies", DupAmount = 15,  Weight = 7,  Color = Color3.fromRGB(34, 176, 146), IsJackpot = true },
 }
 
 local MAX_LEVEL = 100
@@ -387,7 +385,7 @@ local function createDefaultState()
 		EquippedSkin = "classic_green",
 		ClaimedLevels = {},
 		UsedCodes = {},
-		SkillUpgrades = { Double = 0, Magnet = 0, Freeze = 0, Frenzy = 0, Ghost = 0, Speed = 0, Titan = 0 },
+		SkillUpgrades = { Double = 0, Magnet = 0, Frenzy = 0, Ghost = 0, Speed = 0 },
 		Settings = {
 			WallPass = false,
 			SpeedMode = 2,
@@ -577,7 +575,7 @@ local function getSkillDef(id)
 end
 
 local function getSkillLevel(id)
-	state.SkillUpgrades = state.SkillUpgrades or { Double = 0, Magnet = 0, Freeze = 0, Frenzy = 0, Ghost = 0, Speed = 0, Titan = 0 }
+	state.SkillUpgrades = state.SkillUpgrades or { Double = 0, Magnet = 0, Frenzy = 0, Ghost = 0, Speed = 0 }
 	return math.clamp(tonumber(state.SkillUpgrades[id]) or 0, 0, SKILL_MAX_LV)
 end
 
@@ -2357,6 +2355,89 @@ function GFX.buildCartoonHead(parent, sizePx, skin)
 			addCorner(gem, 3)
 			addStroke(gem, THEME.Outline, 1.2)
 		end
+	elseif st == "MysticKitsune" then
+		-- 2 tai Ho Ly cao nhon (trang ngoai + do son ben trong)
+		for _, earCfg in ipairs({ { y = -0.22, rot = -22 }, { y = 0.78, rot = 22 } }) do
+			local ear = Instance.new("Frame")
+			ear.Size = UDim2.fromScale(0.46, 0.42)
+			ear.Position = UDim2.fromScale(0.06, earCfg.y)
+			ear.Rotation = earCfg.rot
+			ear.BackgroundColor3 = Color3.fromRGB(246, 244, 252)
+			ear.BorderSizePixel = 0
+			ear.ZIndex = 7
+			ear.Parent = head
+			addCorner(ear, 5)
+			addStroke(ear, THEME.Outline, 1.4)
+
+			local inner = Instance.new("Frame")
+			inner.Size = UDim2.fromScale(0.58, 0.54)
+			inner.Position = UDim2.fromScale(0.24, 0.24)
+			inner.BackgroundColor3 = Color3.fromRGB(232, 52, 68)
+			inner.BorderSizePixel = 0
+			inner.ZIndex = 8
+			inner.Parent = ear
+			addCorner(inner, 4)
+		end
+		-- Dau an than linh do-vang giua tran + 2 dom lua ho ly bay sau tai
+		local seal = Instance.new("Frame")
+		seal.Size = UDim2.fromScale(0.22, 0.22)
+		seal.Position = UDim2.fromScale(0.18, 0.39)
+		seal.Rotation = 45
+		seal.BackgroundColor3 = Color3.fromRGB(236, 52, 68)
+		seal.BorderSizePixel = 0
+		seal.ZIndex = 9
+		seal.Parent = head
+		addCorner(seal, 3)
+		addStroke(seal, Color3.fromRGB(252, 212, 72), 1.1)
+
+		for _, wy in ipairs({ 0.04, 0.76 }) do
+			local wisp = Instance.new("Frame")
+			wisp.Size = UDim2.fromScale(0.22, 0.22)
+			wisp.Position = UDim2.fromScale(-0.18, wy)
+			wisp.BackgroundColor3 = Color3.fromRGB(255, 206, 68)
+			wisp.BorderSizePixel = 0
+			wisp.ZIndex = 10
+			wisp.Parent = head
+			addCorner(wisp, 99)
+			addStroke(wisp, Color3.fromRGB(236, 68, 72), 1.1)
+		end
+	elseif st == "MysticLotus" then
+		-- 2 la ngoc xanh om 2 ben dau
+		for _, lf in ipairs({ { y = -0.14, rot = -28 }, { y = 0.78, rot = 28 } }) do
+			local leaf = Instance.new("Frame")
+			leaf.Size = UDim2.fromScale(0.42, 0.34)
+			leaf.Position = UDim2.fromScale(0.08, lf.y)
+			leaf.Rotation = lf.rot
+			leaf.BackgroundColor3 = Color3.fromRGB(48, 216, 152)
+			leaf.BorderSizePixel = 0
+			leaf.ZIndex = 7
+			leaf.Parent = head
+			addCorner(leaf, 99)
+			addStroke(leaf, THEME.Outline, 1.3)
+		end
+		-- 3 canh hoa sen hong-vang no ro phia sau tran
+		for _, pt in ipairs({ { y = 0.08, rot = -26, col = Color3.fromRGB(244, 114, 182) }, { y = 0.30, rot = 0, col = Color3.fromRGB(255, 148, 206) }, { y = 0.52, rot = 26, col = Color3.fromRGB(244, 114, 182) } }) do
+			local petal = Instance.new("Frame")
+			petal.Size = UDim2.fromScale(0.36, 0.38)
+			petal.Position = UDim2.fromScale(-0.14, pt.y)
+			petal.Rotation = pt.rot
+			petal.BackgroundColor3 = pt.col
+			petal.BorderSizePixel = 0
+			petal.ZIndex = 8
+			petal.Parent = head
+			addCorner(petal, 99)
+			addStroke(petal, Color3.fromRGB(252, 216, 92), 1.2)
+		end
+		-- Ngoc sen vang giua tran
+		local bindi = Instance.new("Frame")
+		bindi.Size = UDim2.fromScale(0.20, 0.24)
+		bindi.Position = UDim2.fromScale(0.22, 0.38)
+		bindi.BackgroundColor3 = Color3.fromRGB(255, 224, 86)
+		bindi.BorderSizePixel = 0
+		bindi.ZIndex = 10
+		bindi.Parent = head
+		addCorner(bindi, 99)
+		addStroke(bindi, Color3.fromRGB(236, 82, 162), 1.1)
 	end
 
 	for idxEye, yPos in ipairs({ 0.14, 0.54 }) do
@@ -3901,79 +3982,83 @@ local function openWheel()
 	addCorner(disc, 999)
 	addStroke(disc, THEME.Outline, 2.4)
 
-	-- 8 nan hoa vang chia deu 8 o thuong
+	-- 8 MUI QUAT LAP FULL 100% KHOANG TRONG VONG QUAY (KHONG CON VIEN DEN XUNG QUANH!)
+	for idx, slot in ipairs(WHEEL_SLOTS) do
+		local deg = (idx - 1) * 45
+		-- 5 dai quat xoe kin goc 45 do tu tam ra sat vanh tron (ClipsDescendants tu cat tron muot)
+		for _, off in ipairs({ -18, -9, 0, 9, 18 }) do
+			local a = deg + off
+			local rRad = math.rad(a - 90)
+			local ray = Instance.new("Frame")
+			ray.Size = UDim2.fromOffset(22, 114)
+			ray.Position = UDim2.fromOffset(109 + math.cos(rRad) * 57, 109 + math.sin(rRad) * 57)
+			ray.AnchorPoint = Vector2.new(0.5, 0.5)
+			ray.Rotation = a
+			ray.BackgroundColor3 = slot.Color
+			ray.BorderSizePixel = 0
+			ray.ZIndex = 37
+			ray.Parent = disc
+		end
+
+		-- Icon & chu thuong nam gon giua mui quat
+		local rad = math.rad(deg - 90)
+		local rDist = 70
+		local sx = 109 + math.cos(rad) * rDist
+		local sy = 109 + math.sin(rad) * rDist
+
+		local content = Instance.new("Frame")
+		content.Size = UDim2.fromOffset(58, 52)
+		content.Position = UDim2.fromOffset(sx, sy)
+		content.AnchorPoint = Vector2.new(0.5, 0.5)
+		content.Rotation = deg
+		content.BackgroundTransparency = 1
+		content.ZIndex = 40
+		content.Parent = disc
+
+		if slot.Kind == "Skin" then
+			local skObj = getSkinById(slot.SkinId)
+			local headWrap = Instance.new("Frame")
+			headWrap.Size = UDim2.fromOffset(26, 26)
+			headWrap.Position = UDim2.new(0.5, 0, 0, 15)
+			headWrap.AnchorPoint = Vector2.new(0.5, 0.5)
+			headWrap.BackgroundTransparency = 1
+			headWrap.ZIndex = 40
+			headWrap.Parent = content
+			local miniHead = GFX.buildCartoonHead(headWrap, 22, skObj)
+			miniHead.Position = UDim2.fromScale(0.5, 0.5)
+			miniHead.ZIndex = 40
+			for _, d in ipairs(miniHead:GetDescendants()) do
+				if d:IsA("GuiObject") then d.ZIndex = math.max(d.ZIndex, 40) end
+			end
+		else
+			GFX.makeCurrencyIcon(content, slot.Kind, 22, UDim2.new(0.5, 0, 0, 15), Vector2.new(0.5, 0.5), 40)
+		end
+
+		local vLbl = Instance.new("TextLabel")
+		vLbl.Size = UDim2.new(1, 0, 0, 18)
+		vLbl.Position = UDim2.new(0, 0, 1, -20)
+		vLbl.BackgroundTransparency = 1
+		vLbl.Text = slot.Label
+		vLbl.TextColor3 = slot.IsJackpot and Color3.fromRGB(255, 246, 156) or THEME.TextMain
+		vLbl.Font = THEME.FontHead
+		vLbl.TextSize = slot.IsJackpot and 9 or 12
+		vLbl.ZIndex = 41
+		vLbl.Parent = content
+		addTextOutline(vLbl, 1.7, THEME.Outline)
+	end
+
+	-- 8 nan hoa vang sac net chia ranh gioi 8 mui quat (nam tren lop mau nen)
 	for i = 0, 3 do
 		local spoke = Instance.new("Frame")
 		spoke.Size = UDim2.fromOffset(3, 218)
 		spoke.Position = UDim2.fromScale(0.5, 0.5)
 		spoke.AnchorPoint = Vector2.new(0.5, 0.5)
 		spoke.Rotation = 22.5 + (i * 45)
-		spoke.BackgroundColor3 = Color3.fromRGB(246, 206, 68)
+		spoke.BackgroundColor3 = Color3.fromRGB(252, 214, 72)
 		spoke.BorderSizePixel = 0
-		spoke.ZIndex = 38
+		spoke.ZIndex = 39
 		spoke.Parent = disc
-	end
-
-	-- 8 o thuong ruc ro (co 2 o Skin Ran Doc Quyen gan dau ran mini that!)
-	for idx, slot in ipairs(WHEEL_SLOTS) do
-		local deg = (idx - 1) * 45
-		local rad = math.rad(deg - 90)
-		local rDist = 69
-		local sx = 109 + math.cos(rad) * rDist
-		local sy = 109 + math.sin(rad) * rDist
-
-		local pill = Instance.new("Frame")
-		pill.Size = UDim2.fromOffset(60, 58)
-		pill.Position = UDim2.fromOffset(sx, sy)
-		pill.AnchorPoint = Vector2.new(0.5, 0.5)
-		pill.Rotation = deg
-		pill.BackgroundColor3 = slot.Color
-		pill.BorderSizePixel = 0
-		pill.ZIndex = 37
-		pill.Parent = disc
-		addCorner(pill, 12)
-		addStroke(pill, slot.IsJackpot and Color3.fromRGB(255, 234, 112) or THEME.Outline, slot.IsJackpot and 2.2 or 1.8)
-
-		local pGloss = Instance.new("Frame")
-		pGloss.Size = UDim2.new(0.84, 0, 0.32, 0)
-		pGloss.Position = UDim2.new(0.08, 0, 0.06, 0)
-		pGloss.BackgroundColor3 = Color3.fromRGB(248, 250, 255)
-		pGloss.BackgroundTransparency = 0.72
-		pGloss.BorderSizePixel = 0
-		pGloss.ZIndex = 38
-		pGloss.Parent = pill
-		addCorner(pGloss, 6)
-
-		if slot.Kind == "Skin" then
-			local skObj = getSkinById(slot.SkinId)
-			local headWrap = Instance.new("Frame")
-			headWrap.Size = UDim2.fromOffset(24, 24)
-			headWrap.Position = UDim2.new(0.5, 0, 0, 17)
-			headWrap.AnchorPoint = Vector2.new(0.5, 0.5)
-			headWrap.BackgroundTransparency = 1
-			headWrap.ZIndex = 39
-			headWrap.Parent = pill
-			local miniHead = GFX.buildCartoonHead(headWrap, 22, skObj)
-			miniHead.Position = UDim2.fromScale(0.5, 0.5)
-			miniHead.ZIndex = 39
-			for _, d in ipairs(miniHead:GetDescendants()) do
-				if d:IsA("GuiObject") then d.ZIndex = math.max(d.ZIndex, 39) end
-			end
-		else
-			GFX.makeCurrencyIcon(pill, slot.Kind, 20, UDim2.new(0.5, 0, 0, 17), Vector2.new(0.5, 0.5), 39)
-		end
-
-		local vLbl = Instance.new("TextLabel")
-		vLbl.Size = UDim2.new(1, -4, 0, 18)
-		vLbl.Position = UDim2.new(0, 2, 1, -21)
-		vLbl.BackgroundTransparency = 1
-		vLbl.Text = slot.Label
-		vLbl.TextColor3 = slot.IsJackpot and Color3.fromRGB(255, 244, 152) or THEME.TextMain
-		vLbl.Font = THEME.FontHead
-		vLbl.TextSize = slot.IsJackpot and 8 or 11
-		vLbl.ZIndex = 40
-		vLbl.Parent = pill
-		addTextOutline(vLbl, 1.5, THEME.Outline)
+		addStroke(spoke, Color3.fromRGB(118, 66, 12), 0.7)
 	end
 
 	-- Tam giua ngoi sao vang 3D
@@ -4090,7 +4175,7 @@ local function openWheel()
 	resultLbl.Size = UDim2.new(1, -12, 1, 0)
 	resultLbl.Position = UDim2.fromOffset(6, 0)
 	resultLbl.BackgroundTransparency = 1
-	resultLbl.Text = "Chọn QUAY x1, x5 hoặc x10 để săn 2 Skin Tối Thượng!"
+	resultLbl.Text = "Chọn QUAY x1, x5 hoặc x10 để săn 2 Skin Thần Bí!"
 	resultLbl.TextColor3 = THEME.TextMain
 	resultLbl.Font = THEME.FontHead
 	resultLbl.TextSize = 11
@@ -4965,7 +5050,6 @@ openUpgrades = function()
 			state.SkillUpgrades[sk.Id] = lv + 1
 			updateTopStats()
 			saveData()
-			showToast("Nâng cấp " .. sk.Name .. " lên Lv." .. (lv + 1) .. " (" .. getSkillDuration(sk.Id) .. "s)!", THEME.TextGreen, 2.4)
 			openUpgrades()
 		end)
 	end
@@ -5588,7 +5672,7 @@ local Game = {
 	stepDuration = 0.23,
 	powerSpawnTimer = 0,
 	goldenSpawnTimer = 14,
-	buffs = { Double = 0, Ghost = 0, Magnet = 0, Speed = 0, Freeze = 0, Frenzy = 0, Titan = 0, Shield = false, Invuln = 0 },
+	buffs = { Double = 0, Ghost = 0, Magnet = 0, Speed = 0, Frenzy = 0, Reverse = 0, Shield = false, Invuln = 0 },
 	boardItems = {},
 	obstacles = {},
 	obstacleNodes = {},
@@ -6009,14 +6093,13 @@ local function updateHUD()
 	end
 
 	local timedBuffs = {
-		{ Key = "Invuln", Label = "Bất Tử",     Max = 3.0,                       Col = Color3.fromRGB(82, 236, 255) },
-		{ Key = "Titan",  Label = "Thần Giáp",  Max = getSkillDuration("Titan"), Col = Color3.fromRGB(204, 98, 248) },
-		{ Key = "Double", Label = "2x Điểm",    Max = getSkillDuration("Double"),Col = Color3.fromRGB(236, 192, 52) },
-		{ Key = "Magnet", Label = "Nam Châm",   Max = getSkillDuration("Magnet"),Col = Color3.fromRGB(232, 92, 102) },
-		{ Key = "Frenzy", Label = "Bùng Nổ",    Max = getSkillDuration("Frenzy"),Col = Color3.fromRGB(248, 152, 46) },
-		{ Key = "Freeze", Label = "Đóng Băng",  Max = getSkillDuration("Freeze"),Col = Color3.fromRGB(76, 212, 246) },
-		{ Key = "Ghost",  Label = "Bóng Ma",    Max = getSkillDuration("Ghost"), Col = Color3.fromRGB(178, 142, 232) },
-		{ Key = "Speed",  Label = "Tăng Tốc",   Max = getSkillDuration("Speed"), Col = Color3.fromRGB(84, 214, 148) },
+		{ Key = "Reverse", Label = "Đảo Ngược", Max = 10.0,                      Col = Color3.fromRGB(236, 66, 172) },
+		{ Key = "Invuln",  Label = "Bất Tử",    Max = 3.0,                       Col = Color3.fromRGB(82, 236, 255) },
+		{ Key = "Double",  Label = "2x Điểm",   Max = getSkillDuration("Double"),Col = Color3.fromRGB(236, 192, 52) },
+		{ Key = "Magnet",  Label = "Nam Châm",  Max = getSkillDuration("Magnet"),Col = Color3.fromRGB(232, 92, 102) },
+		{ Key = "Frenzy",  Label = "Bùng Nổ",   Max = getSkillDuration("Frenzy"),Col = Color3.fromRGB(248, 152, 46) },
+		{ Key = "Ghost",   Label = "Bóng Ma",   Max = getSkillDuration("Ghost"), Col = Color3.fromRGB(178, 142, 232) },
+		{ Key = "Speed",   Label = "Tăng Tốc",  Max = getSkillDuration("Speed"), Col = Color3.fromRGB(84, 214, 148) },
 	}
 
 	local activeCount = 0
@@ -6192,6 +6275,9 @@ end
 
 local function queueTurn(dx, dy)
 	if not Game.playing or Game.paused then return end
+	if (Game.buffs.Reverse or 0) > 0 then
+		dx, dy = -dx, -dy
+	end
 	local last = (#Game.turnQueue > 0) and Game.turnQueue[#Game.turnQueue] or Game.dir
 	if dx == last.x and dy == last.y then return end
 	if #Game.turnQueue == 1 and dx == -last.x and dy == -last.y then
@@ -6319,7 +6405,7 @@ local function startNewRun()
 	Game.runScore, Game.runCoins, Game.runGems, Game.runRubies = 0, 0, 0, 0
 	Game.runSettled = false
 	Game.comboCount, Game.comboTimer, Game.mythicGemStep, Game.nextEventScore = 0, 0, 0, 250
-	Game.buffs = { Double = 0, Ghost = 0, Magnet = 0, Speed = 0, Freeze = 0, Frenzy = 0, Titan = 0, Shield = false, Invuln = 0 }
+	Game.buffs = { Double = 0, Ghost = 0, Magnet = 0, Speed = 0, Frenzy = 0, Reverse = 0, Shield = false, Invuln = 0 }
 	Game.stepTimer, Game.powerSpawnTimer, Game.goldenSpawnTimer = 0, 4, 15
 	if UI.fxLayer then for _, ch in ipairs(UI.fxLayer:GetChildren()) do ch:Destroy() end end
 	if UI.boardStroke then
@@ -6371,7 +6457,7 @@ local function stepSnakeLogic()
 	local nx, ny = head.x + Game.dir.x, head.y + Game.dir.y
 
 	local modeDef = getGameModeDef(state.GameMode)
-	local canWrap = state.Settings.WallPass or (state.GameMode == "Portal") or Game.buffs.Ghost > 0 or Game.buffs.Invuln > 0 or Game.buffs.Titan > 0
+	local canWrap = state.Settings.WallPass or (state.GameMode == "Portal") or Game.buffs.Ghost > 0 or Game.buffs.Invuln > 0
 	if nx < 1 or nx > COLS or ny < 1 or ny > ROWS then
 		if canWrap then
 			if nx < 1 then nx = COLS elseif nx > COLS then nx = 1 end
@@ -6387,7 +6473,7 @@ local function stepSnakeLogic()
 		end
 	end
 
-	if isObstacleCell(nx, ny) and Game.buffs.Ghost <= 0 and Game.buffs.Invuln <= 0 and Game.buffs.Titan <= 0 then
+	if isObstacleCell(nx, ny) and Game.buffs.Ghost <= 0 and Game.buffs.Invuln <= 0 then
 		if Game.buffs.Shield then
 			Game.buffs.Shield = false
 			Game.buffs.Invuln = 1.6
@@ -6419,7 +6505,7 @@ local function stepSnakeLogic()
 		local it = Game.boardItems[i]
 		if it.X == nx and it.Y == ny then
 			local modeMult = modeDef.Mult or 1.0
-			local mult = (Game.buffs.Double > 0 and 2 or 1) * (Game.buffs.Speed > 0 and 1.5 or 1) * (Game.buffs.Frenzy > 0 and 1.35 or 1) * (Game.buffs.Titan > 0 and 1.5 or 1) * modeMult
+			local mult = (Game.buffs.Double > 0 and 2 or 1) * (Game.buffs.Speed > 0 and 1.5 or 1) * (Game.buffs.Frenzy > 0 and 1.35 or 1) * modeMult
 			if it.Type == "Food" or it.Type == "GoldenFood" then
 				local isGold = (it.Type == "GoldenFood")
 				grew = true
@@ -6488,18 +6574,39 @@ local function stepSnakeLogic()
 				table.remove(Game.boardItems, i)
 			elseif it.Type == "Power" then
 				local pId = it.Data.Id
-				if pId == "Double" then Game.buffs.Double = getSkillDuration("Double")
-				elseif pId == "Ghost" then Game.buffs.Ghost = getSkillDuration("Ghost")
-				elseif pId == "Magnet" then Game.buffs.Magnet = getSkillDuration("Magnet")
-				elseif pId == "Speed" then Game.buffs.Speed = getSkillDuration("Speed")
-				elseif pId == "Freeze" then Game.buffs.Freeze = getSkillDuration("Freeze")
+				if pId == "Double" then
+					Game.buffs.Double = getSkillDuration("Double")
+					spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
+				elseif pId == "Ghost" then
+					Game.buffs.Ghost = getSkillDuration("Ghost")
+					spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
+				elseif pId == "Magnet" then
+					Game.buffs.Magnet = getSkillDuration("Magnet")
+					spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
+				elseif pId == "Speed" then
+					Game.buffs.Speed = getSkillDuration("Speed")
+					spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
 				elseif pId == "Frenzy" then
 					Game.buffs.Frenzy = getSkillDuration("Frenzy")
 					for _ = 1, 4 do spawnItem("Food", FOODS[math.random(1, 5)], 11) end
 					for _ = 1, 2 do spawnItem("Coin", nil, 11) end
-				elseif pId == "Titan" then Game.buffs.Titan = getSkillDuration("Titan")
-				elseif pId == "Shield" then Game.buffs.Shield = true end
-				spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
+					spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
+				elseif pId == "Reverse" then
+					Game.buffs.Reverse = 10.0
+					spawnBoardPop(nx, ny, "ĐẢO NGƯỢC 10s!", Color3.fromRGB(236, 66, 172))
+				elseif pId == "Bomb" then
+					Game.runCoins = math.floor(Game.runCoins / 2)
+					local keepLen = math.max(3, math.ceil(#Game.snake / 2))
+					while #Game.snake > keepLen do
+						table.remove(Game.snake)
+						if #Game.prevSnake > keepLen then table.remove(Game.prevSnake) end
+					end
+					syncSnakeNodes()
+					spawnBoardPop(nx, ny, "BÙM! -50% XU & ĐUÔI!", Color3.fromRGB(246, 62, 62))
+				elseif pId == "Shield" then
+					Game.buffs.Shield = true
+					spawnBoardPop(nx, ny, it.Data.Name, it.Data.Color)
+				end
 				addQuestProgress("power", 1, false)
 				it.Node:Destroy()
 				table.remove(Game.boardItems, i)
@@ -6542,7 +6649,7 @@ local function stepSnakeLogic()
 		table.insert(Game.prevSnake, Game.prevSnake[#Game.prevSnake])
 	end
 
-	if Game.buffs.Ghost <= 0 and Game.buffs.Invuln <= 0 and Game.buffs.Titan <= 0 then
+	if Game.buffs.Ghost <= 0 and Game.buffs.Invuln <= 0 then
 		for _, seg in ipairs(Game.snake) do
 			if seg.x == nx and seg.y == ny then
 				if Game.buffs.Shield then
@@ -6734,7 +6841,7 @@ track(RunService.RenderStepped:Connect(function(dt)
 	if not mainFrame.Visible or not gamePage.Visible or not Game.playing or Game.paused then return end
 
 	local hudChanged = false
-	for _, key in ipairs({ "Double", "Ghost", "Magnet", "Speed", "Freeze", "Frenzy", "Titan", "Invuln" }) do
+	for _, key in ipairs({ "Double", "Ghost", "Magnet", "Speed", "Frenzy", "Reverse", "Invuln" }) do
 		if Game.buffs[key] > 0 then
 			Game.buffs[key] = math.max(0, Game.buffs[key] - dt)
 			hudChanged = true
@@ -6781,7 +6888,6 @@ track(RunService.RenderStepped:Connect(function(dt)
 	local speed = (baseSpeeds[state.Settings.SpeedMode] or 0.23) * (modeDef.SpeedMult or 1.0)
 	speed = math.max(0.105, speed - math.min(0.032, Game.runScore * 0.000055))
 	if Game.buffs.Speed > 0 then speed *= 0.78 end
-	if Game.buffs.Freeze > 0 then speed *= 1.38 end
 	Game.stepDuration = speed
 
 	Game.stepTimer += dt
@@ -6794,7 +6900,7 @@ track(RunService.RenderStepped:Connect(function(dt)
 		local alpha = state.Settings.SmoothMove and math.clamp(Game.stepTimer / Game.stepDuration, 0, 1) or 1
 		renderSnakeSmooth(alpha)
 		if Game.snakeNodes and Game.snakeNodes[1] then
-			local isInv = (Game.buffs.Invuln > 0 or Game.buffs.Titan > 0)
+			local isInv = (Game.buffs.Invuln > 0)
 			Game.snakeNodes[1].BackgroundTransparency = isInv and ((math.floor(os.clock() * 14) % 2 == 0) and 0.42 or 0) or 0
 		end
 		if hudChanged then updateHUD() end
@@ -6952,5 +7058,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.6 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.8 ERROR]: " .. tostring(_err))
 end
