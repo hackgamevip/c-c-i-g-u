@@ -1,5 +1,5 @@
 -- ============================================================
--- SNAKE ARCADE v10.4 - XOA CHU VANG NANG CAP + THEM RAN ADMIN CAU VONG (HOANG DE ADMIN)
+-- SNAKE ARCADE v10.5 - VET SANG TOI THUONG + SU KIEN GIUA VAN + DOI CHU DE SAN CHOI
 -- Tu dong luu ngam (giu nguyen tien trinh cu) | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -216,6 +216,15 @@ local function getGameModeDef(id)
 	return GAME_MODES[1]
 end
 
+local BOARD_THEMES = {
+	{ Id = 1, Name = "Đêm Neon",  Bg = Color3.fromRGB(13, 17, 30), Tile = Color3.fromRGB(19, 24, 42), Stroke = Color3.fromRGB(112, 86, 214) },
+	{ Id = 2, Name = "Rừng Rậm",  Bg = Color3.fromRGB(13, 27, 19), Tile = Color3.fromRGB(19, 39, 27), Stroke = Color3.fromRGB(76, 198, 118) },
+	{ Id = 3, Name = "Dung Nham", Bg = Color3.fromRGB(28, 14, 14), Tile = Color3.fromRGB(41, 20, 18), Stroke = Color3.fromRGB(238, 112, 58) },
+	{ Id = 4, Name = "Băng Giá",  Bg = Color3.fromRGB(12, 24, 38), Tile = Color3.fromRGB(18, 36, 54), Stroke = Color3.fromRGB(92, 206, 242) },
+}
+
+local applyBoardThemeForMode
+
 local POWERUPS = {
 	{ Id = "Double", Icon = "⭐", Color = Color3.fromRGB(212, 178, 50), Name = "2x Điểm" },
 	{ Id = "Ghost",  Icon = "👻", Color = Color3.fromRGB(174, 152, 214), Name = "Bóng Ma" },
@@ -378,6 +387,7 @@ local function createDefaultState()
 			ShowDpad = true,
 			LeftHanded = false,
 			FullScreen = true,
+			BoardTheme = 1,
 		},
 		Quests = createDefaultQuests(),
 	}
@@ -566,6 +576,14 @@ end
 local function getSkillDuration(id)
 	local def = getSkillDef(id)
 	return (def and def.Base or 10) + getSkillLevel(id) * 3
+end
+
+local function getBoardTheme()
+	state.Settings = state.Settings or {}
+	local idx = tonumber(state.Settings.BoardTheme) or 1
+	if idx < 1 or idx > #BOARD_THEMES then idx = 1 end
+	state.Settings.BoardTheme = idx
+	return BOARD_THEMES[idx], idx
 end
 
 local function addCorner(parent, r)
@@ -5034,6 +5052,16 @@ openSettings = function()
 		saveData()
 	end)
 
+	addSettingRow("Chủ đề sân chơi", function()
+		local th = getBoardTheme()
+		return th.Name
+	end, function()
+		local _, cur = getBoardTheme()
+		state.Settings.BoardTheme = (cur % #BOARD_THEMES) + 1
+		saveData()
+		if applyBoardThemeForMode then applyBoardThemeForMode() end
+	end)
+
 	local confirmReset = false
 	addSettingRow("Xóa toàn bộ dữ liệu đã lưu", function()
 		return confirmReset and "BẤM LẠI ĐỂ XÓA!" or "RESET DỮ LIỆU"
@@ -5401,6 +5429,7 @@ local Game = {
 	comboCount = 0,
 	comboTimer = 0,
 	mythicGemStep = 0,
+	nextEventScore = 250,
 	stepTimer = 0,
 	stepDuration = 0.23,
 	powerSpawnTimer = 0,
@@ -5468,15 +5497,17 @@ local MAZE_MAPS = {
 	},
 }
 
-local function applyBoardThemeForMode()
-	local isMaze = (state.GameMode == "Maze")
+applyBoardThemeForMode = function()
+	local th = getBoardTheme()
 	if UI.board then
-		UI.board.BackgroundColor3 = isMaze and Color3.fromRGB(18, 22, 30) or Color3.fromRGB(13, 17, 30)
+		UI.board.BackgroundColor3 = th.Bg
+	end
+	if UI.boardStroke then
+		UI.boardStroke.Color = th.Stroke
 	end
 	if UI.boardTiles then
-		local tileCol = isMaze and Color3.fromRGB(26, 32, 44) or Color3.fromRGB(19, 24, 42)
 		for _, t in ipairs(UI.boardTiles) do
-			t.BackgroundColor3 = tileCol
+			t.BackgroundColor3 = th.Tile
 		end
 	end
 end
@@ -5636,6 +5667,70 @@ local function findFreeCell(avoidCorner)
 	return #free > 0 and free[math.random(1, #free)] or nil
 end
 
+local function getSupremeTrailColor(skin)
+	if not skin then return Color3.fromRGB(246, 212, 72) end
+	local hs = skin.HeadStyle
+	if hs == "AdminOverlord" then
+		return (math.floor(os.clock() * 6) % 2 == 0) and Color3.fromRGB(64, 238, 255) or Color3.fromRGB(246, 68, 214)
+	elseif hs == "AdminPrismKing" or skin.Rainbow then
+		return Color3.fromHSV((os.clock() * 0.72) % 1, 0.82, 1)
+	elseif hs == "SolarDragon" then
+		return Color3.fromRGB(252, 206, 62)
+	elseif hs == "PhoenixCrown" then
+		return Color3.fromRGB(252, 114, 48)
+	elseif hs == "GalaxyHalo" then
+		return Color3.fromRGB(172, 112, 255)
+	elseif hs == "TigerFangs" then
+		return Color3.fromRGB(172, 232, 255)
+	elseif hs == "MechaVisor" then
+		return Color3.fromRGB(68, 234, 198)
+	elseif hs == "SupremeEmperor" then
+		return Color3.fromRGB(248, 212, 74)
+	end
+	return skin.Accent or Color3.fromRGB(246, 212, 72)
+end
+
+local function spawnSupremeTailTrail(gx, gy, skin)
+	if not skin or skin.Rarity ~= "Supreme" then return end
+	if not UI.fxLayer or not UI.fxLayer.Parent then return end
+	local cx, cy = cellToCenter(gx, gy)
+	local col = getSupremeTrailColor(skin)
+
+	local orb = Instance.new("Frame")
+	orb.Size = UDim2.fromOffset(11, 11)
+	orb.Position = UDim2.fromOffset(cx, cy)
+	orb.AnchorPoint = Vector2.new(0.5, 0.5)
+	orb.BackgroundColor3 = col
+	orb.BackgroundTransparency = 0.28
+	orb.BorderSizePixel = 0
+	orb.ZIndex = 11
+	orb.Parent = UI.fxLayer
+	addCorner(orb, 99)
+	TweenService:Create(orb, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.fromOffset(2, 2),
+		BackgroundTransparency = 1,
+	}):Play()
+	task.delay(0.44, function() if orb and orb.Parent then orb:Destroy() end end)
+
+	local sp = Instance.new("Frame")
+	sp.Size = UDim2.fromOffset(5, 5)
+	sp.Position = UDim2.fromOffset(cx + math.random(-6, 6), cy + math.random(-6, 6))
+	sp.AnchorPoint = Vector2.new(0.5, 0.5)
+	sp.Rotation = 45
+	sp.BackgroundColor3 = Color3.fromRGB(255, 252, 236)
+	sp.BackgroundTransparency = 0.15
+	sp.BorderSizePixel = 0
+	sp.ZIndex = 12
+	sp.Parent = UI.fxLayer
+	addCorner(sp, 1)
+	TweenService:Create(sp, TweenInfo.new(0.36, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = UDim2.fromOffset(cx + math.random(-12, 12), cy + math.random(-12, 12)),
+		Size = UDim2.fromOffset(1, 1),
+		BackgroundTransparency = 1,
+	}):Play()
+	task.delay(0.38, function() if sp and sp.Parent then sp:Destroy() end end)
+end
+
 local function spawnItem(itemType, customData, lifeTime)
 	local pos = findFreeCell(itemType == "Food" or itemType == "GoldenFood")
 	if not pos then return end
@@ -5661,6 +5756,57 @@ local function spawnItem(itemType, customData, lifeTime)
 		ring.Parent = node
 		addCorner(ring, 99)
 		addStroke(ring, Color3.fromRGB(248, 224, 96), 1.6)
+	elseif itemType == "Chest" then
+		node = Instance.new("Frame")
+		node.Size = UDim2.fromOffset(CELL + 2, CELL + 2)
+		node.Position = UDim2.fromOffset(cx, cy)
+		node.AnchorPoint = Vector2.new(0.5, 0.5)
+		node.BackgroundTransparency = 1
+		node.ZIndex = 4
+		node.Parent = UI.itemLayer
+
+		local aura = Instance.new("Frame")
+		aura.Size = UDim2.fromOffset(CELL + 4, CELL + 4)
+		aura.Position = UDim2.fromScale(0.5, 0.5)
+		aura.AnchorPoint = Vector2.new(0.5, 0.5)
+		aura.BackgroundColor3 = Color3.fromRGB(250, 198, 56)
+		aura.BackgroundTransparency = 0.72
+		aura.BorderSizePixel = 0
+		aura.ZIndex = 3
+		aura.Parent = node
+		addCorner(aura, 99)
+		addStroke(aura, Color3.fromRGB(255, 224, 96), 1.6)
+
+		local body = Instance.new("Frame")
+		body.Size = UDim2.fromOffset(CELL - 4, CELL - 8)
+		body.Position = UDim2.fromScale(0.5, 0.56)
+		body.AnchorPoint = Vector2.new(0.5, 0.5)
+		body.BackgroundColor3 = Color3.fromRGB(164, 78, 28)
+		body.BorderSizePixel = 0
+		body.ZIndex = 5
+		body.Parent = node
+		addCorner(body, 5)
+		addStroke(body, Color3.fromRGB(248, 204, 66), 1.8)
+
+		local lid = Instance.new("Frame")
+		lid.Size = UDim2.new(1, 2, 0, 7)
+		lid.Position = UDim2.fromOffset(-1, -2)
+		lid.BackgroundColor3 = Color3.fromRGB(204, 104, 34)
+		lid.BorderSizePixel = 0
+		lid.ZIndex = 6
+		lid.Parent = body
+		addCorner(lid, 4)
+		addStroke(lid, Color3.fromRGB(248, 212, 82), 1.4)
+
+		local clasp = Instance.new("Frame")
+		clasp.Size = UDim2.fromOffset(6, 7)
+		clasp.Position = UDim2.new(0.5, 0, 0, 3)
+		clasp.AnchorPoint = Vector2.new(0.5, 0)
+		clasp.BackgroundColor3 = Color3.fromRGB(252, 224, 92)
+		clasp.BorderSizePixel = 0
+		clasp.ZIndex = 7
+		clasp.Parent = body
+		addCorner(clasp, 2)
 	elseif itemType == "Food" then
 		node = GFX.makeCartoonFruit(UI.itemLayer, CELL, UDim2.fromOffset(cx, cy), customData)
 	else
@@ -5961,7 +6107,7 @@ local function startNewRun()
 	Game.turnQueue = {}
 	Game.runScore, Game.runCoins, Game.runGems, Game.runRubies = 0, 0, 0, 0
 	Game.runSettled = false
-	Game.comboCount, Game.comboTimer, Game.mythicGemStep = 0, 0, 0
+	Game.comboCount, Game.comboTimer, Game.mythicGemStep, Game.nextEventScore = 0, 0, 0, 250
 	Game.buffs = { Double = 0, Ghost = 0, Magnet = 0, Speed = 0, Shield = false, Invuln = 0 }
 	Game.stepTimer, Game.powerSpawnTimer, Game.goldenSpawnTimer = 0, 4, 15
 	if UI.fxLayer then for _, ch in ipairs(UI.fxLayer:GetChildren()) do ch:Destroy() end end
@@ -6042,7 +6188,7 @@ local function stepSnakeLogic()
 
 	if Game.buffs.Magnet > 0 then
 		for _, it in ipairs(Game.boardItems) do
-			if it.Type == "Food" or it.Type == "GoldenFood" or it.Type == "Coin" or it.Type == "Gem" or it.Type == "Ruby" then
+			if it.Type == "Food" or it.Type == "GoldenFood" or it.Type == "Coin" or it.Type == "Gem" or it.Type == "Ruby" or it.Type == "Chest" then
 				local dist = math.abs(it.X - nx) + math.abs(it.Y - ny)
 				if dist > 0 and dist <= 3 then
 					if it.X < nx then it.X += 1 elseif it.X > nx then it.X -= 1 end
@@ -6116,6 +6262,19 @@ local function stepSnakeLogic()
 				spawnBoardPop(nx, ny, "+" .. formatNum(addRb) .. " HN", THEME.TextRuby)
 				it.Node:Destroy()
 				table.remove(Game.boardItems, i)
+			elseif it.Type == "Chest" then
+				local addCn = math.floor(120 * mult * skinCoinMult)
+				local addGm = math.max(3, math.floor((3 + (skin.GemAdd or 0)) * modeMult + 0.5))
+				local addRb = (1 + (skin.RubyAdd or 0))
+				local addSc = math.floor(80 * mult)
+				Game.runCoins += addCn
+				Game.runGems += addGm
+				Game.runRubies += addRb
+				Game.runScore += addSc
+				spawnBoardPop(nx, ny, "KHO BÁU +" .. formatNum(addCn) .. " Xu!", Color3.fromRGB(252, 214, 68))
+				showToast("Mở Kho Báu Rồng: +" .. formatNum(addCn) .. " Xu · +" .. formatNum(addGm) .. " KC · +" .. formatNum(addRb) .. " HN", THEME.TextGold, 2.8)
+				it.Node:Destroy()
+				table.remove(Game.boardItems, i)
 			elseif it.Type == "Power" then
 				local pId = it.Data.Id
 				if pId == "Double" then Game.buffs.Double = getSkillDuration("Double")
@@ -6138,6 +6297,26 @@ local function stepSnakeLogic()
 			Game.runGems += (curStep - Game.mythicGemStep)
 			Game.mythicGemStep = curStep
 		end
+	end
+
+	if Game.runScore >= (Game.nextEventScore or 250) then
+		while Game.runScore >= (Game.nextEventScore or 250) do
+			Game.nextEventScore = (Game.nextEventScore or 250) + 250
+		end
+		if math.random(1, 2) == 1 then
+			for _ = 1, 6 do
+				spawnItem("Coin", nil, 12)
+			end
+			showToast("SỰ KIỆN: MƯA VÀNG! 6 đồng xu vừa rơi xuống sân!", THEME.TextGold, 2.6)
+		else
+			spawnItem("Chest", nil, 13)
+			showToast("SỰ KIỆN: KHO BÁU RỒNG xuất hiện! Ăn nhanh trong 13 giây!", Color3.fromRGB(250, 178, 56), 2.8)
+		end
+	end
+
+	local tailSeg = Game.snake[#Game.snake]
+	if tailSeg then
+		spawnSupremeTailTrail(tailSeg.x, tailSeg.y, skin)
 	end
 
 	if not grew then
@@ -6551,5 +6730,5 @@ updateTopStats()
 if not hadSavedData then saveData() end
 end)
 if not _ok then
-	warn("[SnakeArcade v10.4 ERROR]: " .. tostring(_err))
+	warn("[SnakeArcade v10.5 ERROR]: " .. tostring(_err))
 end
