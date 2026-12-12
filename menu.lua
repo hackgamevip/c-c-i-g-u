@@ -1,12 +1,14 @@
 --[[
     ========================================================================
-    CỜ CARO PRO - STANDALONE v4.0 (REDESIGNED EDITION)
+    CỜ CARO PRO - STANDALONE v4.1 (VIP LOBBY & ROUND MENU EDITION)
     Game Cờ Caro 2D Toàn Màn Hình cho Roblox Mobile & PC
-    - Thiết kế lại toàn bộ giao diện 3D Tactile Arcade sang trọng & sắc nét
-    - Sảnh Chính mới: Logo X vs O phát sáng, thẻ Thống Kê trực quan, hiện thưởng Xu từng độ khó, chấm màu xem trước 4 chủ đề bàn cờ
-    - Trong Trận mới: Bảng tỉ số X vs O ngay giữa TopBar, quân cờ 3D nổi bật, hiệu ứng pháo sáng khi thắng, nút gạt Bật/Tắt hiện đại
-    - Hộp thoại Xác Nhận Thoát Game khi bấm nút X (tránh bấm nhầm)
-    - Giữ nguyên 100% AI 4 cấp độ, 8 màn (3x3 -> 100x100) & tương thích dữ liệu lưu cũ
+    - Nút mở lại game dạng tròn 3D nổi bật với biểu tượng X-O sắc nét
+    - Sảnh Chính phong cách VIP viền vàng: Xem Trước Bàn Cờ trực tiếp theo chủ đề,
+      Thống kê Thắng / Hòa / Thua, tóm tắt Cấu Hình Đã Chọn & nút Bắt Đầu Ván Cờ 3D
+    - Đưa Chế Độ Chơi (Đấu Với Máy / 2 Người Chơi) lên trên cùng; nút Độ Khó &
+      Chủ Đề Bàn Cờ dạng 3D bóng đẹp mắt (không còn chấm tròn phía trước)
+    - Loại bỏ hoàn toàn hệ thống Xu (Đi lại & Gợi ý miễn phí 100%)
+    - Giữ nguyên 100% AI 4 cấp độ, 8 màn (3x3 -> 100x100) & hộp thoại xác nhận thoát
     ========================================================================
 ]]
 
@@ -55,7 +57,8 @@ local UITheme = {
 local BoardThemes = {
     Dark = {
         Name        = "Tối",
-        Swatch      = Color3.fromRGB(26, 38, 66),
+        BtnTop      = Color3.fromRGB(54, 72, 114),
+        BtnBot      = Color3.fromRGB(28, 38, 66),
         BoardOuter  = Color3.fromRGB(12, 18, 34),
         BoardBg     = Color3.fromRGB(21, 31, 52),
         GridLine    = Color3.fromRGB(44, 66, 98),
@@ -71,7 +74,8 @@ local BoardThemes = {
     },
     Wood = {
         Name        = "Gỗ",
-        Swatch      = Color3.fromRGB(166, 128, 84),
+        BtnTop      = Color3.fromRGB(186, 134, 82),
+        BtnBot      = Color3.fromRGB(122, 78, 40),
         BoardOuter  = Color3.fromRGB(48, 32, 20),
         BoardBg     = Color3.fromRGB(164, 128, 88),
         GridLine    = Color3.fromRGB(104, 74, 44),
@@ -87,7 +91,8 @@ local BoardThemes = {
     },
     Emerald = {
         Name        = "Ngọc",
-        Swatch      = Color3.fromRGB(32, 82, 68),
+        BtnTop      = Color3.fromRGB(58, 152, 106),
+        BtnBot      = Color3.fromRGB(28, 92, 66),
         BoardOuter  = Color3.fromRGB(12, 30, 26),
         BoardBg     = Color3.fromRGB(24, 56, 48),
         GridLine    = Color3.fromRGB(46, 92, 78),
@@ -103,7 +108,8 @@ local BoardThemes = {
     },
     Paper = {
         Name        = "Vở Ô Ly",
-        Swatch      = Color3.fromRGB(214, 210, 200),
+        BtnTop      = Color3.fromRGB(168, 178, 196),
+        BtnBot      = Color3.fromRGB(112, 124, 146),
         BoardOuter  = Color3.fromRGB(154, 150, 140),
         BoardBg     = Color3.fromRGB(214, 210, 200),
         GridLine    = Color3.fromRGB(142, 158, 178),
@@ -133,10 +139,10 @@ local STAGES = {
 }
 
 local DIFF_META = {
-    { key = "Easy",   label = "Dễ",       reward = 100,  col = Color3.fromRGB(72, 206, 134),  bg = Color3.fromRGB(24, 66, 52) },
-    { key = "Medium", label = "Vừa",      reward = 200,  col = Color3.fromRGB(74, 198, 228),  bg = Color3.fromRGB(24, 60, 84) },
-    { key = "Hard",   label = "Khó",      reward = 500,  col = Color3.fromRGB(242, 186, 64),  bg = Color3.fromRGB(72, 56, 24) },
-    { key = "Master", label = "Siêu Khó", reward = 1999, col = Color3.fromRGB(232, 92, 146),  bg = Color3.fromRGB(68, 26, 56) },
+    { key = "Easy",   label = "Dễ",       top = Color3.fromRGB(64, 196, 118), bot = Color3.fromRGB(28, 128, 72) },
+    { key = "Medium", label = "Vừa",      top = Color3.fromRGB(56, 152, 224), bot = Color3.fromRGB(28, 92, 164) },
+    { key = "Hard",   label = "Khó",      top = Color3.fromRGB(234, 142, 52), bot = Color3.fromRGB(168, 82, 24) },
+    { key = "Master", label = "Siêu Khó", top = Color3.fromRGB(218, 62, 82),  bot = Color3.fromRGB(142, 26, 44) },
 }
 
 local TIME_CYCLE = { 0, 15, 30, 60 }
@@ -187,7 +193,6 @@ local Stats = {
     Draws      = 0,
     Streak     = 0,
     BestStreak = 0,
-    Xu         = 0,
 }
 
 local UI = {
@@ -214,17 +219,11 @@ local function cellKey(r, c)
     return r * 1000 + c
 end
 
-local function getDiffReward(diffKey)
+local function getDiffLabel(diffKey)
     for _, d in ipairs(DIFF_META) do
-        if d.key == diffKey then return d.reward end
+        if d.key == diffKey then return d.label end
     end
-    return 100
-end
-
-local function formatXu(n)
-    local s = tostring(math.floor(tonumber(n) or 0))
-    local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-    return out:gsub("^,", "")
+    return "Vừa"
 end
 
 local function loadStats()
@@ -240,7 +239,6 @@ local function loadStats()
                     Stats.Draws      = tonumber(data.Draws) or 0
                     Stats.Streak     = tonumber(data.Streak) or 0
                     Stats.BestStreak = tonumber(data.BestStreak) or 0
-                    Stats.Xu         = tonumber(data.Xu) or 0
                     if data.ThemeKey and BoardThemes[data.ThemeKey] then
                         Config.ThemeKey = data.ThemeKey
                     end
@@ -259,7 +257,6 @@ local function saveStats()
                 Draws      = Stats.Draws,
                 Streak     = Stats.Streak,
                 BestStreak = Stats.BestStreak,
-                Xu         = Stats.Xu,
                 ThemeKey   = Config.ThemeKey,
             }))
         end)
@@ -546,72 +543,6 @@ function Icons.drawSpeaker(parent, muted, color)
         end
     end
     return wrap
-end
-
-function Icons.drawCoin(parent)
-    local coin = Instance.new("Frame")
-    coin.Name = "CoinIcon"
-    coin.Size = UDim2.new(0, 22, 0, 22)
-    coin.AnchorPoint = Vector2.new(0, 0.5)
-    coin.Position = UDim2.new(0, 7, 0.5, 0)
-    coin.BackgroundColor3 = Color3.fromRGB(238, 178, 38)
-    coin.BorderSizePixel = 0
-    coin.ZIndex = 6
-    coin.Parent = parent
-    addCorner(coin, 12)
-    addStroke(coin, Color3.fromRGB(118, 72, 12), 1.6, 0)
-
-    local inner = Instance.new("Frame")
-    inner.Size = UDim2.new(0, 14, 0, 14)
-    inner.AnchorPoint = Vector2.new(0.5, 0.5)
-    inner.Position = UDim2.new(0.5, 0, 0.5, 0)
-    inner.BackgroundColor3 = Color3.fromRGB(252, 214, 78)
-    inner.BorderSizePixel = 0
-    inner.ZIndex = 7
-    inner.Parent = coin
-    addCorner(inner, 10)
-
-    for _, rot in ipairs({ 0, 45 }) do
-        local star = Instance.new("Frame")
-        star.Size = UDim2.new(0, 6, 0, 6)
-        star.AnchorPoint = Vector2.new(0.5, 0.5)
-        star.Position = UDim2.new(0.5, 0, 0.5, 0)
-        star.Rotation = rot
-        star.BackgroundColor3 = Color3.fromRGB(178, 118, 22)
-        star.BorderSizePixel = 0
-        star.ZIndex = 8
-        star.Parent = inner
-        addCorner(star, 1)
-    end
-    return coin
-end
-
-local function createXuPill(parent)
-    local pill = Instance.new("Frame")
-    pill.Name = "XuPill"
-    pill.Size = UDim2.new(0, 128, 0, 34)
-    pill.Position = UDim2.new(1, -222, 0.5, -17)
-    pill.BackgroundColor3 = Color3.fromRGB(22, 26, 48)
-    pill.BorderSizePixel = 0
-    pill.ZIndex = 5
-    pill.Parent = parent
-    addCorner(pill, 17)
-    addStroke(pill, UITheme.ColorGold, 1.6, 0.1)
-    Icons.drawCoin(pill)
-
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -38, 1, 0)
-    lbl.Position = UDim2.new(0, 34, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = "0 Xu"
-    lbl.Font = FONT_MAIN
-    lbl.TextSize = 13
-    lbl.TextColor3 = UITheme.ColorGold
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.ZIndex = 6
-    lbl.Parent = pill
-    addTextStroke(lbl, 1.2, UITheme.Outline)
-    return lbl
 end
 
 local SoundFolder = nil
@@ -1179,26 +1110,80 @@ do
     addCorner(glow2, 999)
 end
 
--- Nút nổi thu gọn dạng huy hiệu X-O tròn đẹp mắt
+-- Nút nổi thu gọn dạng tròn 3D sang trọng với biểu tượng X-O sắc nét
 local FloatBtn = Instance.new("TextButton")
 FloatBtn.Name = "FloatingReopen"
-FloatBtn.Size = UDim2.new(0, 114, 0, 40)
-FloatBtn.Position = UDim2.new(0, 16, 0, 74)
-FloatBtn.BackgroundColor3 = Color3.fromRGB(24, 38, 68)
+FloatBtn.Size = UDim2.fromOffset(56, 56)
+FloatBtn.Position = UDim2.new(0, 18, 0, 74)
+FloatBtn.BackgroundColor3 = Color3.fromRGB(20, 32, 62)
 FloatBtn.BorderSizePixel = 0
 FloatBtn.AutoButtonColor = false
-FloatBtn.Text = "CỜ CARO"
-FloatBtn.Font = FONT_MAIN
-FloatBtn.TextSize = 14
-FloatBtn.TextColor3 = UITheme.AccentCyan
+FloatBtn.Text = ""
 FloatBtn.Visible = false
 FloatBtn.ZIndex = 60
 FloatBtn.Parent = ScreenGui
-addCorner(FloatBtn, 20)
-addStroke(FloatBtn, UITheme.AccentCyan, 2, 0.08)
-addTextStroke(FloatBtn, 1.3, UITheme.Outline)
+addCorner(FloatBtn, 99)
+addStroke(FloatBtn, UITheme.ColorGold, 2.2, 0.05)
+addGradient(FloatBtn, Color3.fromRGB(36, 56, 102), Color3.fromRGB(14, 22, 46), 135)
 
 do
+    local innerRing = Instance.new("Frame")
+    innerRing.Size = UDim2.new(1, -8, 1, -8)
+    innerRing.AnchorPoint = Vector2.new(0.5, 0.5)
+    innerRing.Position = UDim2.fromScale(0.5, 0.5)
+    innerRing.BackgroundColor3 = Color3.fromRGB(16, 26, 52)
+    innerRing.BorderSizePixel = 0
+    innerRing.ZIndex = 61
+    innerRing.Parent = FloatBtn
+    addCorner(innerRing, 99)
+    addStroke(innerRing, UITheme.AccentCyan, 1.3, 0.25)
+
+    -- Đường lưới caro mini mờ bên trong vòng tròn
+    local gH = Instance.new("Frame")
+    gH.Size = UDim2.new(0.72, 0, 0, 1)
+    gH.AnchorPoint = Vector2.new(0.5, 0.5)
+    gH.Position = UDim2.fromScale(0.5, 0.5)
+    gH.BackgroundColor3 = UITheme.StrokeSubtle
+    gH.BackgroundTransparency = 0.45
+    gH.BorderSizePixel = 0
+    gH.ZIndex = 62
+    gH.Parent = innerRing
+
+    local gV = Instance.new("Frame")
+    gV.Size = UDim2.new(0, 1, 0.72, 0)
+    gV.AnchorPoint = Vector2.new(0.5, 0.5)
+    gV.Position = UDim2.fromScale(0.5, 0.5)
+    gV.BackgroundColor3 = UITheme.StrokeSubtle
+    gV.BackgroundTransparency = 0.45
+    gV.BorderSizePixel = 0
+    gV.ZIndex = 62
+    gV.Parent = innerRing
+
+    -- Quân X góc trên-trái
+    for _, rot in ipairs({ 45, -45 }) do
+        local xb = Instance.new("Frame")
+        xb.Size = UDim2.fromOffset(14, 3.2)
+        xb.AnchorPoint = Vector2.new(0.5, 0.5)
+        xb.Position = UDim2.fromScale(0.32, 0.34)
+        xb.Rotation = rot
+        xb.BackgroundColor3 = UITheme.ColorX
+        xb.BorderSizePixel = 0
+        xb.ZIndex = 63
+        xb.Parent = innerRing
+        addCorner(xb, 2)
+    end
+
+    -- Quân O góc dưới-phải
+    local ob = Instance.new("Frame")
+    ob.Size = UDim2.fromOffset(12, 12)
+    ob.AnchorPoint = Vector2.new(0.5, 0.5)
+    ob.Position = UDim2.fromScale(0.68, 0.66)
+    ob.BackgroundTransparency = 1
+    ob.ZIndex = 63
+    ob.Parent = innerRing
+    addCorner(ob, 99)
+    addStroke(ob, UITheme.ColorO, 2.8, 0)
+
     local dragging, dragStart, startPos, moved = false, nil, nil, false
     trackConn(FloatBtn.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -1268,7 +1253,7 @@ do
     sub.Size = UDim2.new(1, -32, 0, 44)
     sub.Position = UDim2.fromOffset(16, 52)
     sub.BackgroundTransparency = 1
-    sub.Text = "Bạn có muốn đóng game Cờ Caro không?\nXu và thống kê của bạn đã được lưu tự động."
+    sub.Text = "Bạn có muốn đóng game Cờ Caro không?\nThống kê của bạn đã được lưu tự động."
     sub.Font = FONT_BODY
     sub.TextSize = 12
     sub.TextColor3 = UITheme.TextSecondary
@@ -1298,7 +1283,7 @@ openExitConfirm = function()
 end
 
 -- ========================================================================
--- [PHẦN 06] SẢNH CHÍNH (HOME SCREEN - 3D TACTILE REDESIGN)
+-- [PHẦN 06] SẢNH CHÍNH (HOME SCREEN - VIP GOLD & LIVE BOARD PREVIEW)
 -- ========================================================================
 local HomeScreen = Instance.new("Frame")
 HomeScreen.Name = "HomeScreen"
@@ -1309,9 +1294,11 @@ HomeScreen.ZIndex = 2
 HomeScreen.Parent = Root
 UI.HomeScreen = HomeScreen
 
+local renderPreviewBoard
+
 do
     local HomeTop = Instance.new("Frame")
-    HomeTop.Size = UDim2.new(1, 0, 0, 54)
+    HomeTop.Size = UDim2.new(1, 0, 0, 50)
     HomeTop.BackgroundColor3 = UITheme.BgPanel
     HomeTop.BorderSizePixel = 0
     HomeTop.ZIndex = 4
@@ -1321,28 +1308,28 @@ do
     local topBarLine = Instance.new("Frame")
     topBarLine.Size = UDim2.new(1, 0, 0, 2)
     topBarLine.Position = UDim2.new(0, 0, 1, -2)
-    topBarLine.BackgroundColor3 = UITheme.AccentCyan
-    topBarLine.BackgroundTransparency = 0.55
+    topBarLine.BackgroundColor3 = UITheme.AccentPurple
+    topBarLine.BackgroundTransparency = 0.45
     topBarLine.BorderSizePixel = 0
     topBarLine.ZIndex = 5
     topBarLine.Parent = HomeTop
 
-    -- Mini X-O Emblem tren goc trai
+    -- Huy hiệu X-O viền vàng góc trái
     local miniBadge = Instance.new("Frame")
-    miniBadge.Size = UDim2.fromOffset(36, 36)
-    miniBadge.Position = UDim2.new(0, 14, 0.5, -18)
-    miniBadge.BackgroundColor3 = Color3.fromRGB(24, 38, 72)
+    miniBadge.Size = UDim2.fromOffset(34, 34)
+    miniBadge.Position = UDim2.new(0, 14, 0.5, -17)
+    miniBadge.BackgroundColor3 = Color3.fromRGB(24, 34, 62)
     miniBadge.BorderSizePixel = 0
     miniBadge.ZIndex = 5
     miniBadge.Parent = HomeTop
-    addCorner(miniBadge, 10)
-    addStroke(miniBadge, UITheme.AccentCyan, 1.5, 0.15)
+    addCorner(miniBadge, 9)
+    addStroke(miniBadge, UITheme.ColorGold, 1.6, 0.08)
 
     for _, rot in ipairs({ 45, -45 }) do
         local xb = Instance.new("Frame")
-        xb.Size = UDim2.fromOffset(12, 2.6)
+        xb.Size = UDim2.fromOffset(11, 2.5)
         xb.AnchorPoint = Vector2.new(0.5, 0.5)
-        xb.Position = UDim2.fromOffset(11, 18)
+        xb.Position = UDim2.fromOffset(11, 17)
         xb.Rotation = rot
         xb.BackgroundColor3 = UITheme.ColorX
         xb.BorderSizePixel = 0
@@ -1351,9 +1338,9 @@ do
         addCorner(xb, 2)
     end
     local mo = Instance.new("Frame")
-    mo.Size = UDim2.fromOffset(10, 10)
+    mo.Size = UDim2.fromOffset(9, 9)
     mo.AnchorPoint = Vector2.new(0.5, 0.5)
-    mo.Position = UDim2.fromOffset(25, 18)
+    mo.Position = UDim2.fromOffset(24, 17)
     mo.BackgroundTransparency = 1
     mo.ZIndex = 6
     mo.Parent = miniBadge
@@ -1361,22 +1348,44 @@ do
     addStroke(mo, UITheme.ColorO, 2.2, 0)
 
     local HomeBrand = Instance.new("TextLabel")
-    HomeBrand.Size = UDim2.new(0, 190, 1, 0)
-    HomeBrand.Position = UDim2.new(0, 58, 0, 0)
+    HomeBrand.Size = UDim2.new(0, 160, 1, 0)
+    HomeBrand.Position = UDim2.new(0, 56, 0, 0)
     HomeBrand.BackgroundTransparency = 1
-    HomeBrand.Text = "CỜ CARO PRO"
+    HomeBrand.Text = "CỜ CARO"
     HomeBrand.Font = FONT_MAIN
     HomeBrand.TextSize = 18
-    HomeBrand.TextColor3 = UITheme.TextPrimary
+    HomeBrand.TextColor3 = UITheme.ColorGold
     HomeBrand.TextXAlignment = Enum.TextXAlignment.Left
     HomeBrand.ZIndex = 5
     HomeBrand.Parent = HomeTop
     addTextStroke(HomeBrand, 1.4, UITheme.Outline)
 
-    UI.HomeXuLabel = createXuPill(HomeTop)
+    -- Thanh trạng thái giữa TopBar giống Cờ Vua
+    local StatusPill = Instance.new("Frame")
+    StatusPill.Size = UDim2.new(0, 260, 0, 32)
+    StatusPill.AnchorPoint = Vector2.new(0.5, 0.5)
+    StatusPill.Position = UDim2.new(0.5, 0, 0.5, 0)
+    StatusPill.BackgroundColor3 = Color3.fromRGB(16, 22, 42)
+    StatusPill.BorderSizePixel = 0
+    StatusPill.ZIndex = 5
+    StatusPill.Parent = HomeTop
+    addCorner(StatusPill, 10)
+    addStroke(StatusPill, UITheme.StrokeSubtle, 1.4, 0.2)
 
-    local _, _, minFace = makeTactileBtn(HomeTop, "", UDim2.fromOffset(36, 34), UDim2.new(1, -88, 0.5, -17),
-        Color3.fromRGB(54, 72, 112), Color3.fromRGB(32, 44, 76), UITheme.AccentCyan,
+    local StatusLbl = Instance.new("TextLabel")
+    StatusLbl.Size = UDim2.new(1, -16, 1, 0)
+    StatusLbl.Position = UDim2.fromOffset(8, 0)
+    StatusLbl.BackgroundTransparency = 1
+    StatusLbl.Text = "Sẵn sàng khai cuộc"
+    StatusLbl.Font = FONT_BODY
+    StatusLbl.TextSize = 12
+    StatusLbl.TextColor3 = UITheme.AccentCyan
+    StatusLbl.ZIndex = 6
+    StatusLbl.Parent = StatusPill
+    UI.HomeStatusLbl = StatusLbl
+
+    local _, _, minFace = makeTactileBtn(HomeTop, "", UDim2.fromOffset(36, 32), UDim2.new(1, -88, 0.5, -16),
+        Color3.fromRGB(72, 88, 126), Color3.fromRGB(40, 52, 82), UITheme.StrokeSubtle,
         { Radius = 9, ZIndex = 5, OnTap = function()
             State.Minimized = true
             Root.Visible = false
@@ -1386,102 +1395,165 @@ do
     )
     Icons.drawMinus(minFace, UITheme.TextPrimary, 8)
 
-    local _, _, closeFace = makeTactileBtn(HomeTop, "", UDim2.fromOffset(36, 34), UDim2.new(1, -44, 0.5, -17),
+    local _, _, closeFace = makeTactileBtn(HomeTop, "", UDim2.fromOffset(36, 32), UDim2.new(1, -44, 0.5, -16),
         Color3.fromRGB(224, 68, 76), Color3.fromRGB(152, 28, 38), UITheme.ColorDanger,
         { Radius = 9, ZIndex = 5, OnTap = openExitConfirm }
     )
     Icons.drawCloseX(closeFace, UITheme.TextPrimary, 8)
 
     local HomeBody = Instance.new("Frame")
-    HomeBody.Size = UDim2.new(1, -24, 1, -70)
-    HomeBody.Position = UDim2.new(0, 12, 0, 62)
+    HomeBody.Size = UDim2.new(1, -24, 1, -64)
+    HomeBody.Position = UDim2.new(0, 12, 0, 57)
     HomeBody.BackgroundTransparency = 1
     HomeBody.ZIndex = 3
     HomeBody.Parent = HomeScreen
 
-    -- CỘT TRÁI: HERO SHOWCASE + THỐNG KÊ + 2 NÚT CHƠI 3D
+    -- ====================================================================
+    -- CỘT TRÁI: XEM TRƯỚC BÀN CỜ + THẮNG/HÒA/THUA + CẤU HÌNH + BẮT ĐẦU
+    -- ====================================================================
     local LeftCard = Instance.new("Frame")
-    LeftCard.Size = UDim2.new(0.38, -8, 1, 0)
+    LeftCard.Size = UDim2.new(0.355, -6, 1, 0)
     LeftCard.BackgroundColor3 = UITheme.BgPanel
     LeftCard.BorderSizePixel = 0
     LeftCard.ZIndex = 3
     LeftCard.Parent = HomeBody
     addCorner(LeftCard, 14)
-    addStroke(LeftCard, UITheme.StrokeSubtle, 1.5, 0.1)
+    addStroke(LeftCard, UITheme.ColorGold, 1.8, 0.12)
     addGradient(LeftCard, UITheme.BgPanelLight, UITheme.BgPanel, 135)
 
-    -- Logo 3D X vs O rực rỡ
-    local LogoWrap = Instance.new("Frame")
-    LogoWrap.Size = UDim2.new(0, 168, 0, 76)
-    LogoWrap.AnchorPoint = Vector2.new(0.5, 0)
-    LogoWrap.Position = UDim2.new(0.5, 0, 0, 20)
-    LogoWrap.BackgroundColor3 = Color3.fromRGB(20, 28, 54)
-    LogoWrap.BorderSizePixel = 0
-    LogoWrap.ZIndex = 4
-    LogoWrap.Parent = LeftCard
-    addCorner(LogoWrap, 16)
-    addStroke(LogoWrap, UITheme.AccentCyan, 2, 0.15)
-    addGradient(LogoWrap, Color3.fromRGB(32, 46, 86), Color3.fromRGB(16, 22, 44), 90)
+    -- Khung Xem Trước Bàn Cờ (tự đổi màu khi chọn Tối / Gỗ / Ngọc / Vở Ô Ly)
+    local PreviewCard = Instance.new("Frame")
+    PreviewCard.Size = UDim2.new(1, -20, 0.35, 0)
+    PreviewCard.Position = UDim2.fromOffset(10, 10)
+    PreviewCard.BackgroundColor3 = Color3.fromRGB(15, 21, 40)
+    PreviewCard.BorderSizePixel = 0
+    PreviewCard.ZIndex = 4
+    PreviewCard.Parent = LeftCard
+    addCorner(PreviewCard, 11)
+    addStroke(PreviewCard, UITheme.StrokeSubtle, 1.3, 0.25)
 
-    local lx = Instance.new("Frame")
-    lx.Size = UDim2.fromOffset(40, 40)
-    lx.Position = UDim2.new(0, 18, 0.5, -20)
-    lx.BackgroundTransparency = 1
-    lx.ZIndex = 5
-    lx.Parent = LogoWrap
-    for _, rot in ipairs({ 45, -45 }) do
-        local b = Instance.new("Frame")
-        b.Size = UDim2.new(1, 0, 0, 7)
-        b.AnchorPoint = Vector2.new(0.5, 0.5)
-        b.Position = UDim2.fromScale(0.5, 0.5)
-        b.Rotation = rot
-        b.BackgroundColor3 = UITheme.ColorX
-        b.BorderSizePixel = 0
-        b.ZIndex = 5
-        b.Parent = lx
-        addCorner(b, 4)
-        addStroke(b, UITheme.Outline, 1.2, 0.2)
+    local PrevTitle = Instance.new("TextLabel")
+    PrevTitle.Size = UDim2.new(1, 0, 0, 18)
+    PrevTitle.Position = UDim2.fromOffset(0, 5)
+    PrevTitle.BackgroundTransparency = 1
+    PrevTitle.Text = "XEM TRƯỚC BÀN CỜ"
+    PrevTitle.Font = FONT_MAIN
+    PrevTitle.TextSize = 10
+    PrevTitle.TextColor3 = UITheme.AccentCyan
+    PrevTitle.ZIndex = 5
+    PrevTitle.Parent = PreviewCard
+
+    local PreviewOuter = Instance.new("Frame")
+    PreviewOuter.Size = UDim2.new(1, -24, 1, -30)
+    PreviewOuter.AnchorPoint = Vector2.new(0.5, 0)
+    PreviewOuter.Position = UDim2.new(0.5, 0, 0, 24)
+    PreviewOuter.BackgroundColor3 = getTheme().BoardOuter
+    PreviewOuter.BorderSizePixel = 0
+    PreviewOuter.ClipsDescendants = true
+    PreviewOuter.ZIndex = 5
+    PreviewOuter.Parent = PreviewCard
+    addCorner(PreviewOuter, 8)
+    addStroke(PreviewOuter, UITheme.ColorGold, 1.5, 0.15)
+    UI.PreviewOuter = PreviewOuter
+
+    local PreviewBoard = Instance.new("Frame")
+    PreviewBoard.Size = UDim2.new(1, -8, 1, -8)
+    PreviewBoard.AnchorPoint = Vector2.new(0.5, 0.5)
+    PreviewBoard.Position = UDim2.fromScale(0.5, 0.5)
+    PreviewBoard.BackgroundColor3 = getTheme().BoardBg
+    PreviewBoard.BorderSizePixel = 0
+    PreviewBoard.ClipsDescendants = true
+    PreviewBoard.ZIndex = 6
+    PreviewBoard.Parent = PreviewOuter
+    addCorner(PreviewBoard, 4)
+    UI.PreviewBoard = PreviewBoard
+
+    renderPreviewBoard = function()
+        local th = getTheme()
+        PreviewOuter.BackgroundColor3 = th.BoardOuter
+        PreviewBoard.BackgroundColor3 = th.BoardBg
+        for _, ch in ipairs(PreviewBoard:GetChildren()) do
+            if not ch:IsA("UICorner") then ch:Destroy() end
+        end
+
+        local cols, rows = 5, 3
+        -- Lưới caro mini 5x3
+        for c = 1, cols - 1 do
+            local vl = Instance.new("Frame")
+            vl.Size = UDim2.new(0, 1, 1, 0)
+            vl.Position = UDim2.fromScale(c / cols, 0)
+            vl.BackgroundColor3 = th.GridLine
+            vl.BorderSizePixel = 0
+            vl.ZIndex = 7
+            vl.Parent = PreviewBoard
+        end
+        for r = 1, rows - 1 do
+            local hl = Instance.new("Frame")
+            hl.Size = UDim2.new(1, 0, 0, 1)
+            hl.Position = UDim2.fromScale(0, r / rows)
+            hl.BackgroundColor3 = th.GridLine
+            hl.BorderSizePixel = 0
+            hl.ZIndex = 7
+            hl.Parent = PreviewBoard
+        end
+
+        -- Highlight ô đi gần nhất
+        local lastCell = Instance.new("Frame")
+        lastCell.Size = UDim2.fromScale(1 / cols, 1 / rows)
+        lastCell.Position = UDim2.fromScale(2 / cols, 1 / rows)
+        lastCell.BackgroundColor3 = th.CellLast
+        lastCell.BorderSizePixel = 0
+        lastCell.ZIndex = 7
+        lastCell.Parent = PreviewBoard
+
+        -- Các quân mẫu X & O sắc nét
+        local samples = {
+            { r = 1, c = 2, p = 1 },
+            { r = 1, c = 3, p = 2 },
+            { r = 2, c = 2, p = 2 },
+            { r = 2, c = 3, p = 1 },
+            { r = 2, c = 4, p = 2 },
+            { r = 3, c = 4, p = 1 },
+        }
+        for _, s in ipairs(samples) do
+            local cell = Instance.new("Frame")
+            cell.Size = UDim2.fromScale(1 / cols, 1 / rows)
+            cell.Position = UDim2.fromScale((s.c - 1) / cols, (s.r - 1) / rows)
+            cell.BackgroundTransparency = 1
+            cell.ZIndex = 8
+            cell.Parent = PreviewBoard
+
+            if s.p == 1 then
+                for _, rot in ipairs({ 45, -45 }) do
+                    local bar = Instance.new("Frame")
+                    bar.Size = UDim2.new(0.58, 0, 0, 3)
+                    bar.AnchorPoint = Vector2.new(0.5, 0.5)
+                    bar.Position = UDim2.fromScale(0.5, 0.5)
+                    bar.Rotation = rot
+                    bar.BackgroundColor3 = th.PieceX
+                    bar.BorderSizePixel = 0
+                    bar.ZIndex = 9
+                    bar.Parent = cell
+                    addCorner(bar, 2)
+                end
+            else
+                local ring = Instance.new("Frame")
+                ring.Size = UDim2.fromOffset(14, 14)
+                ring.AnchorPoint = Vector2.new(0.5, 0.5)
+                ring.Position = UDim2.fromScale(0.5, 0.5)
+                ring.BackgroundTransparency = 1
+                ring.ZIndex = 9
+                ring.Parent = cell
+                addCorner(ring, 99)
+                addStroke(ring, th.PieceO, 2.6, 0)
+            end
+        end
     end
 
-    local vsBadge = Instance.new("TextLabel")
-    vsBadge.Size = UDim2.fromOffset(30, 22)
-    vsBadge.AnchorPoint = Vector2.new(0.5, 0.5)
-    vsBadge.Position = UDim2.fromScale(0.5, 0.5)
-    vsBadge.BackgroundColor3 = Color3.fromRGB(48, 36, 86)
-    vsBadge.Text = "VS"
-    vsBadge.Font = FONT_MAIN
-    vsBadge.TextSize = 11
-    vsBadge.TextColor3 = UITheme.ColorGold
-    vsBadge.ZIndex = 6
-    vsBadge.Parent = LogoWrap
-    addCorner(vsBadge, 7)
-    addStroke(vsBadge, UITheme.ColorGold, 1.2, 0.2)
-
-    local lo = Instance.new("Frame")
-    lo.Size = UDim2.fromOffset(36, 36)
-    lo.Position = UDim2.new(1, -54, 0.5, -18)
-    lo.BackgroundTransparency = 1
-    lo.ZIndex = 5
-    lo.Parent = LogoWrap
-    addCorner(lo, 99)
-    addStroke(lo, UITheme.ColorO, 5.2, 0)
-
-    local HeroTitle = Instance.new("TextLabel")
-    HeroTitle.Size = UDim2.new(1, -20, 0, 30)
-    HeroTitle.Position = UDim2.new(0, 10, 0, 104)
-    HeroTitle.BackgroundTransparency = 1
-    HeroTitle.Text = "CỜ CARO"
-    HeroTitle.Font = FONT_MAIN
-    HeroTitle.TextSize = 24
-    HeroTitle.TextColor3 = UITheme.TextPrimary
-    HeroTitle.ZIndex = 4
-    HeroTitle.Parent = LeftCard
-    addTextStroke(HeroTitle, 1.6, UITheme.Outline)
-
-    -- 3 Thẻ Thống Kê Mini lấp đầy khoảng trống đẹp mắt (Thắng / Chuỗi / Tỉ lệ)
+    -- 3 Thẻ Thống Kê (THẮNG / HÒA / THUA) giống Cờ Vua
     local StatsRow = Instance.new("Frame")
-    StatsRow.Size = UDim2.new(1, -28, 0, 52)
-    StatsRow.Position = UDim2.new(0, 14, 0, 142)
+    StatsRow.Size = UDim2.new(1, -20, 0.15, 0)
+    StatsRow.Position = UDim2.new(0, 10, 0.37, 10)
     StatsRow.BackgroundTransparency = 1
     StatsRow.ZIndex = 4
     StatsRow.Parent = LeftCard
@@ -1498,8 +1570,8 @@ do
         addStroke(box, UITheme.StrokeSubtle, 1.2, 0.25)
 
         local val = Instance.new("TextLabel")
-        val.Size = UDim2.new(1, -4, 0, 24)
-        val.Position = UDim2.fromOffset(2, 6)
+        val.Size = UDim2.new(1, -4, 0.54, 0)
+        val.Position = UDim2.new(0, 2, 0.08, 0)
         val.BackgroundTransparency = 1
         val.Text = "0"
         val.Font = FONT_MAIN
@@ -1509,48 +1581,76 @@ do
         val.Parent = box
 
         local sub = Instance.new("TextLabel")
-        sub.Size = UDim2.new(1, -4, 0, 16)
-        sub.Position = UDim2.fromOffset(2, 30)
+        sub.Size = UDim2.new(1, -4, 0.32, 0)
+        sub.Position = UDim2.new(0, 2, 0.62, 0)
         sub.BackgroundTransparency = 1
         sub.Text = titleTxt
         sub.Font = FONT_BODY
-        sub.TextSize = 10
+        sub.TextSize = 9
         sub.TextColor3 = UITheme.TextMuted
         sub.ZIndex = 5
         sub.Parent = box
         return val
     end
 
-    UI.StatWinLbl = makeStatMini(0, "THẮNG", UITheme.ColorGreen)
-    UI.StatStreakLbl = makeStatMini(0.342, "CHUỖI", UITheme.ColorGold)
-    UI.StatRateLbl = makeStatMini(0.684, "TỈ LỆ", UITheme.AccentCyan)
+    UI.StatWinLbl  = makeStatMini(0,     "THẮNG", UITheme.ColorGreen)
+    UI.StatDrawLbl = makeStatMini(0.342, "HÒA",   UITheme.ColorGold)
+    UI.StatLossLbl = makeStatMini(0.684, "THUA",  UITheme.ColorX)
 
-    -- 2 Nút chơi 3D nổi bật
-    local _, playAILbl = makeTactileBtn(LeftCard, "VÀO TRẬN ĐẤU MÁY (+200 Xu)",
-        UDim2.new(1, -28, 0, 48), UDim2.new(0, 14, 1, -114),
-        Color3.fromRGB(54, 196, 114), Color3.fromRGB(24, 128, 72), UITheme.ColorGreen,
-        { Radius = 11, Depth = 4, TextSize = 14, ZIndex = 4, OnTap = function()
-            Config.Mode = "AI"
+    -- Khung CẤU HÌNH ĐÃ CHỌN giống ảnh 3
+    local SummaryBox = Instance.new("Frame")
+    SummaryBox.Size = UDim2.new(1, -20, 0.46, -68)
+    SummaryBox.Position = UDim2.new(0, 10, 0.54, 10)
+    SummaryBox.BackgroundColor3 = Color3.fromRGB(15, 21, 40)
+    SummaryBox.BorderSizePixel = 0
+    SummaryBox.ZIndex = 4
+    SummaryBox.Parent = LeftCard
+    addCorner(SummaryBox, 10)
+    addStroke(SummaryBox, UITheme.StrokeSubtle, 1.2, 0.25)
+
+    local SumTitle = Instance.new("TextLabel")
+    SumTitle.Size = UDim2.new(1, -16, 0, 16)
+    SumTitle.Position = UDim2.fromOffset(10, 6)
+    SumTitle.BackgroundTransparency = 1
+    SumTitle.Text = "CẤU HÌNH ĐÃ CHỌN"
+    SumTitle.Font = FONT_MAIN
+    SumTitle.TextSize = 9
+    SumTitle.TextColor3 = UITheme.TextMuted
+    SumTitle.TextXAlignment = Enum.TextXAlignment.Left
+    SumTitle.ZIndex = 5
+    SumTitle.Parent = SummaryBox
+
+    local SumBody = Instance.new("TextLabel")
+    SumBody.Size = UDim2.new(1, -18, 1, -24)
+    SumBody.Position = UDim2.fromOffset(10, 22)
+    SumBody.BackgroundTransparency = 1
+    SumBody.Text = ""
+    SumBody.Font = FONT_BODY
+    SumBody.TextSize = 10
+    SumBody.TextColor3 = UITheme.TextPrimary
+    SumBody.TextXAlignment = Enum.TextXAlignment.Left
+    SumBody.TextYAlignment = Enum.TextYAlignment.Top
+    SumBody.TextWrapped = true
+    SumBody.ZIndex = 5
+    SumBody.Parent = SummaryBox
+    UI.SummaryBodyLbl = SumBody
+
+    -- Nút BẮT ĐẦU VÁN CỜ 3D xanh lá lớn ở đáy cột trái
+    makeTactileBtn(LeftCard, "BẮT ĐẦU VÁN CỜ",
+        UDim2.new(1, -20, 0, 42), UDim2.new(0, 10, 1, -52),
+        Color3.fromRGB(64, 214, 126), Color3.fromRGB(24, 134, 72), UITheme.ColorGreen,
+        { Radius = 12, Depth = 4, TextSize = 15, ZIndex = 4, OnTap = function()
             sfxClick()
             enterGameScreen()
         end }
     )
-    UI.PlayAILbl = playAILbl
 
-    makeTactileBtn(LeftCard, "ĐẤU 2 NGƯỜI CÙNG MÁY",
-        UDim2.new(1, -28, 0, 44), UDim2.new(0, 14, 1, -56),
-        Color3.fromRGB(48, 152, 218), Color3.fromRGB(24, 88, 156), UITheme.AccentCyan,
-        { Radius = 11, Depth = 4, TextSize = 14, ZIndex = 4, OnTap = function()
-            Config.Mode = "PVP"
-            sfxClick()
-            enterGameScreen()
-        end }
-    )
-
-    -- CỘT PHẢI: THIẾT LẬP TRẬN ĐẤU
+    -- ====================================================================
+    -- CỘT PHẢI: CÁC KHUNG CON ĐẸP MẮT GIỐNG CỜ VUA (KHÔNG BỊ CẮT ĐẦU)
+    -- ====================================================================
     local RightCard = Instance.new("ScrollingFrame")
-    RightCard.Size = UDim2.new(0.62, -4, 1, 0)
-    RightCard.Position = UDim2.new(0.38, 4, 0, 0)
+    RightCard.Size = UDim2.new(0.645, -4, 1, 0)
+    RightCard.Position = UDim2.new(0.355, 4, 0, 0)
     RightCard.BackgroundColor3 = UITheme.BgPanel
     RightCard.BorderSizePixel = 0
     RightCard.ScrollBarThickness = 4
@@ -1560,14 +1660,14 @@ do
     RightCard.ZIndex = 3
     RightCard.Parent = HomeBody
     addCorner(RightCard, 14)
-    addStroke(RightCard, UITheme.StrokeSubtle, 1.5, 0.1)
+    addStroke(RightCard, UITheme.StrokeSubtle, 1.5, 0.15)
     addGradient(RightCard, UITheme.BgPanelLight, UITheme.BgPanel, 135)
 
     local rPad = Instance.new("UIPadding")
-    rPad.PaddingTop = UDim.new(0, 12)
+    rPad.PaddingTop = UDim.new(0, 10)
     rPad.PaddingBottom = UDim.new(0, 12)
-    rPad.PaddingLeft = UDim.new(0, 14)
-    rPad.PaddingRight = UDim.new(0, 14)
+    rPad.PaddingLeft = UDim.new(0, 10)
+    rPad.PaddingRight = UDim.new(0, 10)
     rPad.Parent = RightCard
 
     local rList = Instance.new("UIListLayout")
@@ -1575,66 +1675,96 @@ do
     rList.Padding = UDim.new(0, 8)
     rList.Parent = RightCard
 
-    local function makeHomeHeader(text, order)
-        local lbl = Instance.new("TextLabel")
-        lbl.LayoutOrder = order
-        lbl.Size = UDim2.new(1, 0, 0, 18)
-        lbl.BackgroundTransparency = 1
-        lbl.Text = text
-        lbl.Font = FONT_MAIN
-        lbl.TextSize = 11
-        lbl.TextColor3 = UITheme.AccentCyan
-        lbl.TextXAlignment = Enum.TextXAlignment.Left
-        lbl.ZIndex = 4
-        lbl.Parent = RightCard
-        return lbl
+    local function makeSubCard(titleText, order, totalH)
+        local box = Instance.new("Frame")
+        box.LayoutOrder = order
+        box.Size = UDim2.new(1, 0, 0, totalH)
+        box.BackgroundColor3 = Color3.fromRGB(15, 21, 40)
+        box.BorderSizePixel = 0
+        box.ZIndex = 4
+        box.Parent = RightCard
+        addCorner(box, 11)
+        addStroke(box, UITheme.StrokeSubtle, 1.3, 0.25)
+
+        local hdr = Instance.new("TextLabel")
+        hdr.Size = UDim2.new(1, -18, 0, 16)
+        hdr.Position = UDim2.fromOffset(10, 6)
+        hdr.BackgroundTransparency = 1
+        hdr.Text = titleText
+        hdr.Font = FONT_MAIN
+        hdr.TextSize = 10
+        hdr.TextColor3 = UITheme.AccentCyan
+        hdr.TextXAlignment = Enum.TextXAlignment.Left
+        hdr.ZIndex = 5
+        hdr.Parent = box
+
+        local content = Instance.new("Frame")
+        content.Size = UDim2.new(1, -16, 1, -28)
+        content.Position = UDim2.fromOffset(8, 24)
+        content.BackgroundTransparency = 1
+        content.ZIndex = 5
+        content.Parent = box
+        return box, content
     end
 
-    makeHomeHeader("CHỌN MÀN CHƠI", 1)
+    -- 1. CHẾ ĐỘ CHƠI (Đưa 2 Người Chơi & Đấu Với Máy lên trên cùng)
+    local _, modeHolder = makeSubCard("CHẾ ĐỘ CHƠI", 1, 64)
+    UI.HomeModeBtns = {}
+    local modeDefs = {
+        { key = "AI",  label = "Đấu Với Máy",  x = 0,     top = Color3.fromRGB(62, 164, 236), bot = Color3.fromRGB(28, 96, 174) },
+        { key = "PVP", label = "2 Người Chơi", x = 0.512, top = Color3.fromRGB(168, 96, 242), bot = Color3.fromRGB(102, 42, 184) },
+    }
+    for _, md in ipairs(modeDefs) do
+        local btn, lbl, face, st = makeTactileBtn(modeHolder, md.label,
+            UDim2.new(0.488, 0, 1, 0), UDim2.fromScale(md.x, 0),
+            md.top, md.bot, UITheme.Outline,
+            { Radius = 10, Depth = 3, TextSize = 13, ZIndex = 5, OnTap = function()
+                Config.Mode = md.key
+                sfxClick()
+                updateHomeUI()
+            end }
+        )
+        UI.HomeModeBtns[md.key] = { btn = btn, lbl = lbl, face = face, stroke = st }
+    end
 
-    local StageGridHolder = Instance.new("Frame")
-    StageGridHolder.LayoutOrder = 2
-    StageGridHolder.Size = UDim2.new(1, 0, 0, 112)
-    StageGridHolder.BackgroundTransparency = 1
-    StageGridHolder.ZIndex = 4
-    StageGridHolder.Parent = RightCard
-
+    -- 2. CHỌN MÀN CHƠI (2 hàng x 4 ô gọn gàng)
+    local _, stageHolder = makeSubCard("CHỌN MÀN CHƠI", 2, 114)
     UI.HomeStageBtns = {}
     for idx, stg in ipairs(STAGES) do
         local col = (idx - 1) % 4
         local row = math.floor((idx - 1) / 4)
         local card = Instance.new("TextButton")
-        card.Size = UDim2.new(0.238, 0, 0, 52)
-        card.Position = UDim2.new(col * 0.254, 0, 0, row * 58)
+        card.Size = UDim2.new(0.238, 0, 0, 40)
+        card.Position = UDim2.new(col * 0.254, 0, 0, row * 44)
         card.BackgroundColor3 = UITheme.BgCard
         card.BorderSizePixel = 0
         card.AutoButtonColor = false
         card.Text = ""
-        card.ZIndex = 4
-        card.Parent = StageGridHolder
-        addCorner(card, 10)
-        local st = addStroke(card, UITheme.StrokeSubtle, 1.4, 0.2)
+        card.ZIndex = 5
+        card.Parent = stageHolder
+        addCorner(card, 9)
+        local st = addStroke(card, UITheme.StrokeSubtle, 1.4, 0.25)
 
         local t1 = Instance.new("TextLabel")
-        t1.Size = UDim2.new(1, 0, 0, 24)
-        t1.Position = UDim2.new(0, 0, 0, 6)
+        t1.Size = UDim2.new(1, 0, 0, 19)
+        t1.Position = UDim2.new(0, 0, 0, 4)
         t1.BackgroundTransparency = 1
         t1.Text = stg.title
         t1.Font = FONT_MAIN
-        t1.TextSize = 14
+        t1.TextSize = 13
         t1.TextColor3 = UITheme.TextPrimary
-        t1.ZIndex = 5
+        t1.ZIndex = 6
         t1.Parent = card
 
         local t2 = Instance.new("TextLabel")
-        t2.Size = UDim2.new(1, 0, 0, 16)
-        t2.Position = UDim2.new(0, 0, 0, 30)
+        t2.Size = UDim2.new(1, 0, 0, 13)
+        t2.Position = UDim2.new(0, 0, 0, 23)
         t2.BackgroundTransparency = 1
         t2.Text = stg.sub
         t2.Font = FONT_BODY
-        t2.TextSize = 10
+        t2.TextSize = 9
         t2.TextColor3 = UITheme.TextSecondary
-        t2.ZIndex = 5
+        t2.ZIndex = 6
         t2.Parent = card
 
         local szVal = stg.size
@@ -1643,168 +1773,89 @@ do
             sfxClick()
             updateHomeUI()
         end)
-
         UI.HomeStageBtns[szVal] = { card = card, stroke = st, t1 = t1 }
     end
 
-    makeHomeHeader("ĐỘ KHÓ MÁY & THƯỞNG XU", 3)
-
-    local HomeDiffRow = Instance.new("Frame")
-    HomeDiffRow.LayoutOrder = 4
-    HomeDiffRow.Size = UDim2.new(1, 0, 0, 44)
-    HomeDiffRow.BackgroundTransparency = 1
-    HomeDiffRow.ZIndex = 4
-    HomeDiffRow.Parent = RightCard
-
+    -- 3. ĐỘ KHÓ MÁY (4 nút 3D màu nổi bật giống Cờ Vua, không còn Xu)
+    local diffSubCard, diffHolder = makeSubCard("ĐỘ KHÓ MÁY", 3, 64)
+    UI.DiffSubCard = diffSubCard
     UI.HomeDiffBtns = {}
     for idx, d in ipairs(DIFF_META) do
-        local b = Instance.new("TextButton")
-        b.Size = UDim2.new(0.238, 0, 1, 0)
-        b.Position = UDim2.new((idx - 1) * 0.254, 0, 0, 0)
-        b.BackgroundColor3 = UITheme.BgCard
-        b.BorderSizePixel = 0
-        b.AutoButtonColor = false
-        b.Text = ""
-        b.ZIndex = 4
-        b.Parent = HomeDiffRow
-        addCorner(b, 9)
-        local st = addStroke(b, UITheme.StrokeSubtle, 1.4, 0.25)
-
-        local l1 = Instance.new("TextLabel")
-        l1.Size = UDim2.new(1, 0, 0, 20)
-        l1.Position = UDim2.fromOffset(0, 4)
-        l1.BackgroundTransparency = 1
-        l1.Text = d.label
-        l1.Font = FONT_MAIN
-        l1.TextSize = 12
-        l1.TextColor3 = UITheme.TextPrimary
-        l1.ZIndex = 5
-        l1.Parent = b
-
-        local l2 = Instance.new("TextLabel")
-        l2.Size = UDim2.new(1, 0, 0, 14)
-        l2.Position = UDim2.fromOffset(0, 24)
-        l2.BackgroundTransparency = 1
-        l2.Text = "+" .. formatXu(d.reward) .. " Xu"
-        l2.Font = FONT_BODY
-        l2.TextSize = 10
-        l2.TextColor3 = UITheme.ColorGold
-        l2.ZIndex = 5
-        l2.Parent = b
-
-        bindInstantTap(b, function()
-            Config.Difficulty = d.key
-            sfxClick()
-            updateHomeUI()
-        end)
-        UI.HomeDiffBtns[d.key] = { btn = b, stroke = st, l1 = l1, meta = d }
+        local btn, lbl, face, st = makeTactileBtn(diffHolder, d.label,
+            UDim2.new(0.238, 0, 1, 0), UDim2.fromScale((idx - 1) * 0.254, 0),
+            d.top, d.bot, UITheme.Outline,
+            { Radius = 10, Depth = 3, TextSize = 12, ZIndex = 5, OnTap = function()
+                Config.Difficulty = d.key
+                sfxClick()
+                updateHomeUI()
+            end }
+        )
+        UI.HomeDiffBtns[d.key] = { btn = btn, lbl = lbl, face = face, stroke = st, meta = d }
     end
 
-    makeHomeHeader("GIAO DIỆN BÀN CỜ", 5)
-
-    local HomeThemeRow = Instance.new("Frame")
-    HomeThemeRow.LayoutOrder = 6
-    HomeThemeRow.Size = UDim2.new(1, 0, 0, 34)
-    HomeThemeRow.BackgroundTransparency = 1
-    HomeThemeRow.ZIndex = 4
-    HomeThemeRow.Parent = RightCard
-
+    -- 4. CHỦ ĐỀ BÀN CỜ (4 nút 3D theo màu chủ đề giống ảnh 3, xóa chấm tròn đứng trước)
+    local _, themeHolder = makeSubCard("CHỦ ĐỀ BÀN CỜ", 4, 64)
     UI.HomeThemeBtns = {}
     for idx, key in ipairs(THEME_ORDER) do
         local th = BoardThemes[key]
-        local b = Instance.new("TextButton")
-        b.Size = UDim2.new(0.238, 0, 1, 0)
-        b.Position = UDim2.new((idx - 1) * 0.254, 0, 0, 0)
-        b.BackgroundColor3 = UITheme.BgCard
-        b.BorderSizePixel = 0
-        b.AutoButtonColor = false
-        b.Text = ""
-        b.ZIndex = 4
-        b.Parent = HomeThemeRow
-        addCorner(b, 9)
-        local st = addStroke(b, UITheme.StrokeSubtle, 1.4, 0.25)
+        local btn, lbl, face, st = makeTactileBtn(themeHolder, th.Name,
+            UDim2.new(0.238, 0, 1, 0), UDim2.fromScale((idx - 1) * 0.254, 0),
+            th.BtnTop, th.BtnBot, UITheme.Outline,
+            { Radius = 10, Depth = 3, TextSize = 12, ZIndex = 5, OnTap = function()
+                Config.ThemeKey = key
+                saveStats()
+                sfxClick()
+                updateHomeUI()
+            end }
+        )
+        UI.HomeThemeBtns[key] = { btn = btn, lbl = lbl, face = face, stroke = st }
+    end
 
-        local sw = Instance.new("Frame")
-        sw.Size = UDim2.fromOffset(14, 14)
-        sw.AnchorPoint = Vector2.new(0, 0.5)
-        sw.Position = UDim2.new(0, 8, 0.5, 0)
-        sw.BackgroundColor3 = th.Swatch
-        sw.BorderSizePixel = 0
-        sw.ZIndex = 5
-        sw.Parent = b
-        addCorner(sw, 99)
-        addStroke(sw, UITheme.TextSecondary, 1.1, 0.3)
+    -- 5. TÙY CHỌN TRẬN ĐẤU (Thời gian / Quân / Chặn 2 đầu)
+    local _, optHolder = makeSubCard("TÙY CHỌN TRẬN ĐẤU", 5, 64)
 
-        local lbl = Instance.new("TextLabel")
-        lbl.Size = UDim2.new(1, -26, 1, 0)
-        lbl.Position = UDim2.fromOffset(24, 0)
-        lbl.BackgroundTransparency = 1
-        lbl.Text = th.Name
-        lbl.Font = FONT_MAIN
-        lbl.TextSize = 11
-        lbl.TextColor3 = UITheme.TextSecondary
-        lbl.TextXAlignment = Enum.TextXAlignment.Left
-        lbl.ZIndex = 5
-        lbl.Parent = b
+    local function makeHomeOptBtn(parent, xScale, wScale, text, topC, botC, onTap)
+        local btn, lbl, face, st = makeTactileBtn(parent, text,
+            UDim2.new(wScale, 0, 1, 0), UDim2.fromScale(xScale, 0),
+            topC, botC, UITheme.StrokeSubtle,
+            { Radius = 9, Depth = 3, TextSize = 11, ZIndex = 5, OnTap = onTap }
+        )
+        return btn, lbl, st
+    end
 
-        bindInstantTap(b, function()
-            Config.ThemeKey = key
-            saveStats()
+    UI.HomeTimeSingleBtn, UI.HomeTimeSingleLbl, UI.HomeTimeSingleStroke = makeHomeOptBtn(
+        optHolder, 0, 0.39, "Thời gian: Không hẹn giờ",
+        Color3.fromRGB(54, 108, 186), Color3.fromRGB(28, 62, 126),
+        function()
+            local curIdx = 1
+            for i, v in ipairs(TIME_CYCLE) do
+                if v == Config.TurnTimeLimit then curIdx = i; break end
+            end
+            Config.TurnTimeLimit = TIME_CYCLE[(curIdx % #TIME_CYCLE) + 1]
             sfxClick()
             updateHomeUI()
-        end)
-        UI.HomeThemeBtns[key] = { btn = b, stroke = st, lbl = lbl }
-    end
-
-    makeHomeHeader("CHẾ ĐỘ CHƠI", 7)
-
-    local HomeModeRow = Instance.new("Frame")
-    HomeModeRow.LayoutOrder = 8
-    HomeModeRow.Size = UDim2.new(1, 0, 0, 36)
-    HomeModeRow.BackgroundTransparency = 1
-    HomeModeRow.ZIndex = 4
-    HomeModeRow.Parent = RightCard
-
-    local function makeHomeOptBtn(parent, xScale, wScale, text, onTap)
-        local b = Instance.new("TextButton")
-        b.Size = UDim2.new(wScale, 0, 1, 0)
-        b.Position = UDim2.new(xScale, 0, 0, 0)
-        b.BackgroundColor3 = UITheme.BgCard
-        b.BorderSizePixel = 0
-        b.AutoButtonColor = false
-        b.Text = text
-        b.Font = FONT_MAIN
-        b.TextSize = 11
-        b.TextColor3 = UITheme.TextPrimary
-        b.ZIndex = 4
-        b.Parent = parent
-        addCorner(b, 9)
-        local st = addStroke(b, UITheme.StrokeSubtle, 1.4, 0.25)
-        bindInstantTap(b, onTap)
-        return b, st
-    end
-
-    UI.HomeTimeSingleBtn, UI.HomeTimeSingleStroke = makeHomeOptBtn(HomeModeRow, 0, 0.38, "Thời gian: Không giới hạn", function()
-        local curIdx = 1
-        for i, v in ipairs(TIME_CYCLE) do
-            if v == Config.TurnTimeLimit then curIdx = i; break end
         end
-        Config.TurnTimeLimit = TIME_CYCLE[(curIdx % #TIME_CYCLE) + 1]
-        sfxClick()
-        updateHomeUI()
-    end)
+    )
 
-    UI.HomeSideBtn, UI.HomeSideStroke = makeHomeOptBtn(HomeModeRow, 0.40, 0.26, "Quân: X", function()
-        Config.PlayerSide = (Config.PlayerSide == 1) and 2 or 1
-        sfxClick()
-        updateHomeUI()
-    end)
+    UI.HomeSideBtn, UI.HomeSideLbl, UI.HomeSideStroke = makeHomeOptBtn(
+        optHolder, 0.408, 0.254, "Quân: X",
+        Color3.fromRGB(168, 64, 78), Color3.fromRGB(108, 34, 48),
+        function()
+            Config.PlayerSide = (Config.PlayerSide == 1) and 2 or 1
+            sfxClick()
+            updateHomeUI()
+        end
+    )
 
-    UI.HomeRuleBtn, UI.HomeRuleStroke = makeHomeOptBtn(HomeModeRow, 0.68, 0.32, "Chặn 2 đầu: Bật", function()
-        Config.BlockTwoEnds = not Config.BlockTwoEnds
-        sfxClick()
-        updateHomeUI()
-    end)
+    UI.HomeRuleBtn, UI.HomeRuleLbl, UI.HomeRuleStroke = makeHomeOptBtn(
+        optHolder, 0.68, 0.32, "Chặn 2 đầu: Bật",
+        Color3.fromRGB(156, 118, 44), Color3.fromRGB(98, 70, 24),
+        function()
+            Config.BlockTwoEnds = not Config.BlockTwoEnds
+            sfxClick()
+            updateHomeUI()
+        end
+    )
 end
 
 -- ========================================================================
@@ -1917,8 +1968,6 @@ do
     TimerBarFill.ZIndex = 7
     TimerBarFill.Parent = TimerBarBg
     UI.TimerBarFill = TimerBarFill
-
-    UI.GameXuLabel = createXuPill(TopBar)
 
     local _, _, minFace = makeTactileBtn(TopBar, "", UDim2.fromOffset(36, 34), UDim2.new(1, -88, 0.5, -17),
         Color3.fromRGB(54, 72, 112), Color3.fromRGB(32, 44, 76), UITheme.AccentCyan,
@@ -2177,7 +2226,7 @@ do
         end }
     )
 
-    makeTactileBtn(QuickRow1, "Đi lại 20 Xu", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0.52, 0),
+    makeTactileBtn(QuickRow1, "Đi lại", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0.52, 0),
         Color3.fromRGB(46, 146, 208), Color3.fromRGB(24, 84, 146), UITheme.AccentCyan,
         { Radius = 9, TextSize = 11, ZIndex = 4, OnTap = function()
             sfxClick()
@@ -2192,7 +2241,7 @@ do
     QuickRow2.ZIndex = 4
     QuickRow2.Parent = SidePanel
 
-    makeTactileBtn(QuickRow2, "Gợi ý 10 Xu", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0, 0),
+    makeTactileBtn(QuickRow2, "Gợi ý", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0, 0),
         Color3.fromRGB(218, 162, 44), Color3.fromRGB(154, 98, 18), UITheme.ColorGold,
         { Radius = 9, TextSize = 11, ZIndex = 4, OnTap = function()
             sfxClick()
@@ -2254,7 +2303,7 @@ do
         local now = os.clock()
         if (now - State.ResetConfirmAt) <= 3.0 then
             State.ResetConfirmAt = 0
-            Stats.Wins, Stats.Losses, Stats.Draws, Stats.Streak, Stats.BestStreak, Stats.Xu = 0, 0, 0, 0, 0, 0
+            Stats.Wins, Stats.Losses, Stats.Draws, Stats.Streak, Stats.BestStreak = 0, 0, 0, 0, 0
             State.SessionX, State.SessionO = 0, 0
             saveStats()
             sfxClick()
@@ -2565,66 +2614,77 @@ end
 -- [PHẦN 10] CẬP NHẬT SẢNH CHÍNH, TRẠNG THÁI TRONG TRẬN & CHUYỂN MÀN HÌNH
 -- ========================================================================
 updateHomeUI = function()
-    if UI.HomeXuLabel then UI.HomeXuLabel.Text = formatXu(Stats.Xu) .. " Xu" end
     if UI.StatWinLbl then UI.StatWinLbl.Text = tostring(Stats.Wins) end
-    if UI.StatStreakLbl then UI.StatStreakLbl.Text = tostring(Stats.Streak) end
-    if UI.StatRateLbl then
-        local total = Stats.Wins + Stats.Losses + Stats.Draws
-        local rate = (total > 0) and math.floor((Stats.Wins / total) * 100 + 0.5) or 0
-        UI.StatRateLbl.Text = tostring(rate) .. "%"
-    end
-    if UI.PlayAILbl then
-        UI.PlayAILbl.Text = "VÀO TRẬN ĐẤU MÁY (+" .. formatXu(getDiffReward(Config.Difficulty)) .. " Xu)"
+    if UI.StatDrawLbl then UI.StatDrawLbl.Text = tostring(Stats.Draws) end
+    if UI.StatLossLbl then UI.StatLossLbl.Text = tostring(Stats.Losses) end
+
+    for key, pack in pairs(UI.HomeModeBtns) do
+        local active = (Config.Mode == key)
+        pack.stroke.Color = active and UITheme.ColorGold or UITheme.Outline
+        pack.stroke.Thickness = active and 2.4 or 1.4
+        pack.stroke.Transparency = active and 0 or 0.2
     end
 
     for sz, pack in pairs(UI.HomeStageBtns) do
         local active = (Config.BoardSize == sz)
         pack.card.BackgroundColor3 = active and UITheme.BgActive or UITheme.BgCard
-        pack.stroke.Color = active and UITheme.AccentCyan or UITheme.StrokeSubtle
-        pack.stroke.Thickness = active and 2 or 1.4
-        pack.t1.TextColor3 = active and UITheme.AccentCyan or UITheme.TextPrimary
+        pack.stroke.Color = active and UITheme.ColorGold or UITheme.StrokeSubtle
+        pack.stroke.Thickness = active and 2.2 or 1.3
+        pack.t1.TextColor3 = active and UITheme.ColorGold or UITheme.TextPrimary
     end
 
     for key, pack in pairs(UI.HomeDiffBtns) do
         local active = (Config.Difficulty == key)
-        pack.btn.BackgroundColor3 = active and pack.meta.bg or UITheme.BgCard
-        pack.l1.TextColor3 = active and pack.meta.col or UITheme.TextPrimary
-        pack.stroke.Color = active and pack.meta.col or UITheme.StrokeSubtle
-        pack.stroke.Thickness = active and 2 or 1.4
+        pack.stroke.Color = active and UITheme.ColorGold or UITheme.Outline
+        pack.stroke.Thickness = active and 2.4 or 1.4
+        pack.stroke.Transparency = active and 0 or 0.25
     end
 
     for key, pack in pairs(UI.HomeThemeBtns) do
         local active = (Config.ThemeKey == key)
-        pack.btn.BackgroundColor3 = active and UITheme.BgActive or UITheme.BgCard
-        pack.lbl.TextColor3 = active and UITheme.TextPrimary or UITheme.TextSecondary
-        pack.stroke.Color = active and UITheme.ColorGreen or UITheme.StrokeSubtle
-        pack.stroke.Thickness = active and 2 or 1.4
+        pack.stroke.Color = active and UITheme.ColorGold or UITheme.Outline
+        pack.stroke.Thickness = active and 2.4 or 1.4
+        pack.stroke.Transparency = active and 0 or 0.25
     end
 
-    if Config.TurnTimeLimit == 0 then
-        UI.HomeTimeSingleBtn.Text = "Thời gian: Không giới hạn"
-        UI.HomeTimeSingleBtn.TextColor3 = UITheme.TextPrimary
-        UI.HomeTimeSingleStroke.Color = UITheme.StrokeStrong
-    else
-        UI.HomeTimeSingleBtn.Text = "Thời gian: " .. Config.TurnTimeLimit .. "s"
-        UI.HomeTimeSingleBtn.TextColor3 = UITheme.AccentCyan
-        UI.HomeTimeSingleStroke.Color = UITheme.AccentCyan
+    local timeTxt = (Config.TurnTimeLimit == 0) and "Không hẹn giờ" or (Config.TurnTimeLimit .. " giây/lượt")
+    if UI.HomeTimeSingleLbl then
+        UI.HomeTimeSingleLbl.Text = (Config.TurnTimeLimit == 0) and "Thời gian: Không hẹn giờ" or ("Thời gian: " .. Config.TurnTimeLimit .. "s")
+        UI.HomeTimeSingleStroke.Color = (Config.TurnTimeLimit == 0) and UITheme.StrokeStrong or UITheme.ColorGold
     end
 
-    UI.HomeSideBtn.Text = (Config.PlayerSide == 1) and "Quân: X" or "Quân: O"
-    UI.HomeSideBtn.TextColor3 = (Config.PlayerSide == 1) and UITheme.ColorX or UITheme.AccentCyan
-    UI.HomeSideStroke.Color = (Config.PlayerSide == 1) and UITheme.ColorX or UITheme.AccentCyan
+    if UI.HomeSideLbl then
+        UI.HomeSideLbl.Text = (Config.PlayerSide == 1) and "Quân: X" or "Quân: O"
+        UI.HomeSideStroke.Color = (Config.PlayerSide == 1) and UITheme.ColorX or UITheme.AccentCyan
+    end
 
     local ruleAllowed = getWinLength(Config.BoardSize) >= 5
-    if ruleAllowed then
-        UI.HomeRuleBtn.Text = Config.BlockTwoEnds and "Chặn 2 đầu: Bật" or "Chặn 2 đầu: Tắt"
-        UI.HomeRuleBtn.TextColor3 = Config.BlockTwoEnds and UITheme.ColorGold or UITheme.TextSecondary
-        UI.HomeRuleStroke.Color = Config.BlockTwoEnds and UITheme.ColorGold or UITheme.StrokeSubtle
-    else
-        UI.HomeRuleBtn.Text = "3x3: Tự do"
-        UI.HomeRuleBtn.TextColor3 = UITheme.TextMuted
-        UI.HomeRuleStroke.Color = UITheme.StrokeSubtle
+    local ruleTxt = ruleAllowed and (Config.BlockTwoEnds and "Bật" or "Tắt") or "Tự do (3x3)"
+    if UI.HomeRuleLbl then
+        if ruleAllowed then
+            UI.HomeRuleLbl.Text = Config.BlockTwoEnds and "Chặn 2 đầu: Bật" or "Chặn 2 đầu: Tắt"
+            UI.HomeRuleStroke.Color = Config.BlockTwoEnds and UITheme.ColorGold or UITheme.StrokeSubtle
+        else
+            UI.HomeRuleLbl.Text = "3x3: Tự do"
+            UI.HomeRuleStroke.Color = UITheme.StrokeSubtle
+        end
     end
+
+    local modeTxt = (Config.Mode == "AI") and ("Đấu Máy • " .. getDiffLabel(Config.Difficulty)) or "2 Người Chơi"
+    local sideTxt = (Config.PlayerSide == 1) and "Quân X" or "Quân O"
+    if UI.HomeStatusLbl then
+        UI.HomeStatusLbl.Text = string.format("%s  •  Màn %dx%d", modeTxt, Config.BoardSize, Config.BoardSize)
+    end
+    if UI.SummaryBodyLbl then
+        UI.SummaryBodyLbl.Text = string.format(
+            "Chế độ: %s
+Màn: %dx%d • %s • %s
+Bàn cờ: %s • Chặn 2 đầu: %s",
+            modeTxt, Config.BoardSize, Config.BoardSize, sideTxt, timeTxt, getTheme().Name, ruleTxt
+        )
+    end
+
+    if renderPreviewBoard then renderPreviewBoard() end
 end
 
 openHomeScreen = function()
@@ -2646,8 +2706,6 @@ enterGameScreen = function()
 end
 
 updateTopStatus = function()
-    if UI.GameXuLabel then UI.GameXuLabel.Text = formatXu(Stats.Xu) .. " Xu" end
-    if UI.HomeXuLabel then UI.HomeXuLabel.Text = formatXu(Stats.Xu) .. " Xu" end
     local moves = #State.History
     UI.StageInfoLabel.Text = string.format("Màn %dx%d", Config.BoardSize, Config.BoardSize)
 
@@ -2729,14 +2787,12 @@ local function finishMatch(winnerSide, reasonText)
     local titleText, subText, accent
     if Config.Mode == "AI" then
         if winnerSide == Config.PlayerSide then
-            local reward = getDiffReward(Config.Difficulty)
             Stats.Wins = Stats.Wins + 1
             Stats.Streak = Stats.Streak + 1
             if Stats.Streak > Stats.BestStreak then Stats.BestStreak = Stats.Streak end
-            Stats.Xu = Stats.Xu + reward
             saveStats()
             titleText = "BẠN ĐÃ THẮNG!"
-            subText = string.format("+%s Xu  |  Chuỗi thắng: %d", formatXu(reward), Stats.Streak)
+            subText = string.format("Chuỗi thắng: %d  •  Hoàn thành sau %d nước", Stats.Streak, #State.History)
             accent = UITheme.ColorGreen
         else
             Stats.Losses = Stats.Losses + 1
@@ -2853,13 +2909,6 @@ end
 
 undoMove = function()
     if State.AIThinking or #State.History == 0 then return end
-    if Stats.Xu < 20 then
-        sfxWarn()
-        showTempAlert("Không đủ Xu! Cần 20 Xu để Đi lại")
-        return
-    end
-    Stats.Xu = Stats.Xu - 20
-    saveStats()
 
     local steps = 1
     if Config.Mode == "AI" then
@@ -2903,15 +2952,8 @@ end
 showHint = function()
     if State.GameOver or State.AIThinking then return end
     if State.HintCell then return end
-    if Stats.Xu < 10 then
-        sfxWarn()
-        showTempAlert("Không đủ Xu! Cần 10 Xu để Gợi ý")
-        return
-    end
     local r, c = AI.chooseMove(State.CurrentTurn, "Master")
     if r and c then
-        Stats.Xu = Stats.Xu - 10
-        saveStats()
         State.HintCell = { r = r, c = c }
         refreshBoardVisuals()
         updateTopStatus()
