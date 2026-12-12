@@ -1,6 +1,6 @@
 --[[
     ========================================================================
-    DÒ MÌN PRO - STANDALONE v3.1 (VIP GOLD & PINCH ZOOM EDITION)
+    DÒ MÌN PRO - STANDALONE v3.2 (VIP GOLD & PINCH ZOOM EDITION)
     Game Dò Mìn 2D Toàn Màn Hình cho Roblox Mobile & PC
     - Thiết kế đồng bộ phong cách VIP viền vàng: Nút mở lại dạng tròn 3D (biểu tượng Bom)
     - Sảnh Chính mới: Xem Trước Bàn Cờ trực tiếp theo 8 chủ đề, Thống kê Thắng / Thua / Tỉ lệ,
@@ -19,6 +19,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -100,6 +101,7 @@ end
 -- [PHẦN 02] CẤU HÌNH, BẢNG MÀU ROYAL-NAVY VIP & 8 CHỦ ĐỀ BÀN CỜ
 -- ========================================================================
 local SAVE_FILE = "DoMin_Stats_v1.json"
+local GAME_SAVE_FILE = "DoMin_SavedGame_v1.json"
 
 local UITheme = {
     BgMain        = Color3.fromRGB(10, 14, 28),
@@ -362,9 +364,11 @@ local State = {
 }
 
 local Stats = {
-    Wins   = 0,
-    Losses = 0,
+    Wins      = 0,
+    Losses    = 0,
+    BestTimes = {},
 }
+local CachedSavedGame = nil
 
 local UI = {
     CellNodes   = {},
@@ -388,6 +392,13 @@ local function loadStats()
                 if okDec and type(data) == "table" then
                     Stats.Wins   = tonumber(data.Wins) or 0
                     Stats.Losses = tonumber(data.Losses) or 0
+                    Stats.BestTimes = {}
+                    if type(data.BestTimes) == "table" then
+                        for k, v in pairs(data.BestTimes) do
+                            local num = tonumber(v)
+                            if num and num > 0 then Stats.BestTimes[tostring(k)] = num end
+                        end
+                    end
                     if data.ThemeKey and BoardThemes[data.ThemeKey] then Config.ThemeKey = data.ThemeKey end
                 end
             end
@@ -399,10 +410,99 @@ local function saveStats()
     if type(writefile) == "function" then
         pcall(function()
             writefile(SAVE_FILE, HttpService:JSONEncode({
-                Wins     = Stats.Wins,
-                Losses   = Stats.Losses,
-                ThemeKey = Config.ThemeKey,
+                Wins      = Stats.Wins,
+                Losses    = Stats.Losses,
+                BestTimes = Stats.BestTimes,
+                ThemeKey  = Config.ThemeKey,
             }))
+        end)
+    end
+end
+
+local function encodeBoolGrid(grid, n)
+    local buf = table.create and table.create(n * n) or {}
+    local idx = 1
+    for r = 1, n do
+        local row = grid[r]
+        for c = 1, n do
+            buf[idx] = (row and row[c]) and "1" or "0"
+            idx = idx + 1
+        end
+    end
+    return table.concat(buf)
+end
+
+local function decodeBoolGrid(str, n)
+    local grid = {}
+    local idx = 1
+    for r = 1, n do
+        grid[r] = {}
+        for c = 1, n do
+            grid[r][c] = (string.sub(str, idx, idx) == "1")
+            idx = idx + 1
+        end
+    end
+    return grid
+end
+
+local function loadSavedGameMeta()
+    CachedSavedGame = nil
+    if type(isfile) == "function" and type(readfile) == "function" then
+        local ok, exists = pcall(isfile, GAME_SAVE_FILE)
+        if ok and exists then
+            local okRead, raw = pcall(readfile, GAME_SAVE_FILE)
+            if okRead and type(raw) == "string" and #raw > 10 then
+                local okDec, data = pcall(function() return HttpService:JSONDecode(raw) end)
+                if okDec and type(data) == "table" then
+                    local sIdx = tonumber(data.StageIndex)
+                    local stg = sIdx and STAGES[sIdx] or nil
+                    if stg and tonumber(data.Size) == stg.size
+                        and type(data.Mines) == "string" and #data.Mines == stg.size * stg.size
+                        and type(data.Revealed) == "string" and #data.Revealed == stg.size * stg.size
+                        and type(data.Flagged) == "string" and #data.Flagged == stg.size * stg.size then
+                        CachedSavedGame = {
+                            StageIndex = sIdx,
+                            Size       = stg.size,
+                            Mines      = data.Mines,
+                            Revealed   = data.Revealed,
+                            Flagged    = data.Flagged,
+                            Elapsed    = tonumber(data.Elapsed) or 0,
+                        }
+                    end
+                end
+            end
+        end
+    end
+    return CachedSavedGame
+end
+
+local function clearSavedGame()
+    CachedSavedGame = nil
+    if type(delfile) == "function" and type(isfile) == "function" then
+        pcall(function()
+            if isfile(GAME_SAVE_FILE) then delfile(GAME_SAVE_FILE) end
+        end)
+    elseif type(writefile) == "function" then
+        pcall(function() writefile(GAME_SAVE_FILE, "") end)
+    end
+end
+
+local function saveInProgressGame()
+    if not State.Generated or State.GameOver or State.Won then return end
+    local stg = getStage()
+    local n = stg.size
+    local payload = {
+        StageIndex = Config.StageIndex,
+        Size       = n,
+        Mines      = encodeBoolGrid(State.Mines, n),
+        Revealed   = encodeBoolGrid(State.Revealed, n),
+        Flagged    = encodeBoolGrid(State.Flagged, n),
+        Elapsed    = math.floor(State.Elapsed),
+    }
+    CachedSavedGame = payload
+    if type(writefile) == "function" then
+        pcall(function()
+            writefile(GAME_SAVE_FILE, HttpService:JSONEncode(payload))
         end)
     end
 end
@@ -897,7 +997,7 @@ do
     end))
 end
 
-local openHomeScreen, enterGameScreen, rebuildBoard, renderCell, updateTopStatus, updateControlsUI, updateHomeUI
+local openHomeScreen, enterGameScreen, resumeSavedGame, rebuildBoard, renderCell, updateTopStatus, updateControlsUI, updateHomeUI
 local startNewGame, handleDig, handleFlag, useHint, reviveFromMine, showBanner, hideBanner, showTempAlert
 
 -- Hộp thoại xác nhận đa năng (Thoát game / Về sảnh / Ván mới)
@@ -1306,6 +1406,7 @@ do
     SummaryBox.Parent = LeftCard
     addCorner(SummaryBox, 10)
     addStroke(SummaryBox, UITheme.StrokeSubtle, 1.2, 0.25)
+    UI.SummaryBox = SummaryBox
 
     local SumTitle = Instance.new("TextLabel")
     SumTitle.Size = UDim2.new(1, -16, 0, 16)
@@ -1333,6 +1434,15 @@ do
     SumBody.ZIndex = 5
     SumBody.Parent = SummaryBox
     UI.SummaryBodyLbl = SumBody
+
+    UI.ContinueBtn, UI.ContinueLbl = makeTactileBtn(LeftCard, "TIẾP TỤC VÁN CŨ",
+        UDim2.new(1, -20, 0, 36), UDim2.new(0, 10, 1, -94),
+        Color3.fromRGB(238, 178, 48), Color3.fromRGB(168, 108, 18), UITheme.ColorGold,
+        { Radius = 11, Depth = 3, TextSize = 13, ZIndex = 4, OnTap = function()
+            resumeSavedGame()
+        end }
+    )
+    UI.ContinueBtn.Visible = false
 
     makeTactileBtn(LeftCard, "BẮT ĐẦU VÁN MỚI",
         UDim2.new(1, -20, 0, 42), UDim2.new(0, 10, 1, -52),
@@ -1483,7 +1593,7 @@ do
             local now = os.clock()
             if (now - State.ResetConfirmAt) <= 3.0 then
                 State.ResetConfirmAt = 0
-                Stats.Wins, Stats.Losses = 0, 0
+                Stats.Wins, Stats.Losses, Stats.BestTimes = 0, 0, {}
                 saveStats()
                 UI.HomeResetLbl.Text = "Đặt lại thống kê"
                 updateHomeUI()
@@ -1721,16 +1831,70 @@ local function screenToCell(screenPos)
     return math.floor((screenPos.Y - absPos.Y) / cs) + 1, math.floor((screenPos.X - absPos.X) / cs) + 1
 end
 
-bindInstantTap(InputOverlay, function(screenPos)
-    if State.GameOver or State.Pinching or (os.clock() - State.LastPinchAt) < 0.28 then return end
-    local r, c = screenToCell(screenPos)
-    if not inBounds(r, c) then return end
-    if State.TouchMode == "FLAG" then handleFlag(r, c) else handleDig(r, c) end
-end, function(screenPos)
-    if State.GameOver or State.Pinching or (os.clock() - State.LastPinchAt) < 0.28 then return end
-    local r, c = screenToCell(screenPos)
-    if inBounds(r, c) then handleFlag(r, c) end
-end)
+-- Chạm mở ô / Nhấn giữ 0.28s để cắm hoặc gỡ cờ nhanh / Chuột phải cắm cờ
+do
+    local pressPos, pressType, lastFire = nil, nil, 0
+    local pressToken, longPressed = 0, false
+
+    trackConn(InputOverlay.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch
+            or input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.MouseButton2 then
+            pressPos = input.Position
+            pressType = input.UserInputType
+            longPressed = false
+            pressToken = pressToken + 1
+            local myToken = pressToken
+            local startP = input.Position
+
+            if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+                task.delay(0.28, function()
+                    if State.Destroyed or pressToken ~= myToken or not pressPos or longPressed then return end
+                    if State.GameOver or State.Pinching or (os.clock() - State.LastPinchAt) < 0.28 then return end
+                    local r, c = screenToCell(startP)
+                    if inBounds(r, c) and not State.Revealed[r][c] then
+                        longPressed = true
+                        handleFlag(r, c)
+                    end
+                end)
+            end
+        end
+    end))
+
+    trackConn(InputOverlay.InputChanged:Connect(function(input)
+        if not pressPos then return end
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
+            if State.Pinching or (input.Position - pressPos).Magnitude > 10 then
+                pressToken = pressToken + 1
+            end
+        end
+    end))
+
+    trackConn(InputOverlay.InputEnded:Connect(function(input)
+        if not pressPos or input.UserInputType ~= pressType then return end
+        pressToken = pressToken + 1
+        local delta = (input.Position - pressPos).Magnitude
+        local pType = pressType
+        local wasLong = longPressed
+        pressPos, pressType, longPressed = nil, nil, false
+        if wasLong then return end
+
+        local now = os.clock()
+        if delta <= 14 and (now - lastFire) >= 0.07 then
+            lastFire = now
+            if State.GameOver or State.Pinching or (now - State.LastPinchAt) < 0.28 then return end
+            local r, c = screenToCell(input.Position)
+            if not inBounds(r, c) then return end
+            if pType == Enum.UserInputType.MouseButton2 then
+                handleFlag(r, c)
+            elseif State.TouchMode == "FLAG" then
+                handleFlag(r, c)
+            else
+                handleDig(r, c)
+            end
+        end
+    end))
+end
 
 -- Phóng to / thu nhỏ mượt bằng 2 ngón tay (Pinch-to-Zoom) & cuộn chuột trên bàn cờ
 do
@@ -2182,6 +2346,41 @@ local function centerBoardScroll()
     end)
 end
 
+local function scrollToCell(r, c)
+    local cs = Config.CellSize
+    local vw, vh = math.max(1, BoardScroll.AbsoluteSize.X), math.max(1, BoardScroll.AbsoluteSize.Y)
+    local cw, ch = BoardScroll.CanvasSize.X.Offset, BoardScroll.CanvasSize.Y.Offset
+    local targetX = BoardFrame.Position.X.Offset + (c - 0.5) * cs - vw * 0.5
+    local targetY = BoardFrame.Position.Y.Offset + (r - 0.5) * cs - vh * 0.5
+    local maxX = math.max(0, cw - vw)
+    local maxY = math.max(0, ch - vh)
+    local dest = Vector2.new(math.clamp(math.floor(targetX), 0, maxX), math.clamp(math.floor(targetY), 0, maxY))
+    pcall(function()
+        TweenService:Create(BoardScroll, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            CanvasPosition = dest,
+        }):Play()
+    end)
+end
+
+local function flashHintRing(r, c)
+    local cs = Config.CellSize
+    local ring = Instance.new("Frame")
+    ring.Size = UDim2.new(0, cs + 4, 0, cs + 4)
+    ring.Position = UDim2.new(0, (c - 1) * cs - 2, 0, (r - 1) * cs - 2)
+    ring.BackgroundColor3 = UITheme.ColorGold
+    ring.BackgroundTransparency = 0.65
+    ring.BorderSizePixel = 0
+    ring.ZIndex = 12
+    ring.Parent = CellsLayer
+    addCorner(ring, 5)
+    addStroke(ring, UITheme.ColorGold, 2.4, 0)
+    task.delay(0.85, function()
+        if ring and ring.Parent then
+            pcall(function() ring:Destroy() end)
+        end
+    end)
+end
+
 rebuildBoard = function(preserveScroll)
     local th = getTheme()
     local n = getStage().size
@@ -2293,11 +2492,28 @@ updateHomeUI = function()
     if UI.HomeStatusLbl then
         UI.HomeStatusLbl.Text = string.format("%s %dx%d  •  %d mìn", stg.title, stg.size, stg.size, stg.mines)
     end
+    local bestSec = Stats.BestTimes[stg.key]
+    local bestTxt = bestSec and formatTime(bestSec) or "Chưa có"
     if UI.SummaryBodyLbl then
         UI.SummaryBodyLbl.Text = string.format(
-            "Màn chơi: %s • %dx%d (%d mìn)\nChủ đề bàn cờ: %s\nMở nhanh ô số: %s",
-            stg.title, stg.size, stg.size, stg.mines, getTheme().Name, Config.QuickChord and "Bật" or "Tắt"
+            "Màn chơi: %s • %dx%d (%d mìn)\nKỷ lục màn này: %s\nChủ đề: %s  •  Mở nhanh: %s",
+            stg.title, stg.size, stg.size, stg.mines, bestTxt, getTheme().Name, Config.QuickChord and "Bật" or "Tắt"
         )
+    end
+
+    local saved = CachedSavedGame or loadSavedGameMeta()
+    if UI.ContinueBtn and UI.SummaryBox then
+        if saved and STAGES[saved.StageIndex] then
+            local sStg = STAGES[saved.StageIndex]
+            UI.ContinueBtn.Visible = true
+            if UI.ContinueLbl then
+                UI.ContinueLbl.Text = string.format("TIẾP TỤC (%dx%d • %s)", sStg.size, sStg.size, formatTime(saved.Elapsed))
+            end
+            UI.SummaryBox.Size = UDim2.new(1, -20, 0.46, -110)
+        else
+            UI.ContinueBtn.Visible = false
+            UI.SummaryBox.Size = UDim2.new(1, -20, 0.46, -68)
+        end
     end
 
     if renderPreviewBoard then renderPreviewBoard() end
@@ -2352,7 +2568,14 @@ local function checkVictory()
         State.GameOver = true
         State.Won = true
         Stats.Wins = Stats.Wins + 1
+        local sec = math.max(1, math.floor(State.Elapsed + 0.5))
+        local prevBest = Stats.BestTimes[stg.key]
+        local isNewRecord = (not prevBest) or (sec < prevBest)
+        if isNewRecord then
+            Stats.BestTimes[stg.key] = sec
+        end
         saveStats()
+        clearSavedGame()
 
         local n = stg.size
         for r = 1, n do
@@ -2365,7 +2588,10 @@ local function checkVictory()
             end
         end
         updateTopStatus()
-        showBanner(true, "CHIẾN THẮNG!", string.format("Hoàn thành màn %dx%d  •  Thời gian: %s", n, n, formatTime(State.Elapsed)))
+        local subMsg = isNewRecord
+            and string.format("Màn %dx%d • %s  ★ KỶ LỤC MỚI!", n, n, formatTime(sec))
+            or string.format("Màn %dx%d • %s  •  Kỷ lục: %s", n, n, formatTime(sec), formatTime(prevBest))
+        showBanner(true, "CHIẾN THẮNG!", subMsg)
         return true
     end
     return false
@@ -2405,6 +2631,7 @@ local function triggerMineHit(r, c)
     State.HitMineCell = { r = r, c = c }
     Stats.Losses = Stats.Losses + 1
     saveStats()
+    clearSavedGame()
 
     local n = getStage().size
     for rr = 1, n do
@@ -2443,7 +2670,10 @@ handleDig = function(r, c)
                     end
                 end
             end
-            if openedAny then updateTopStatus(); checkVictory() end
+            if openedAny then
+                updateTopStatus()
+                if not checkVictory() then saveInProgressGame() end
+            end
         end
         return
     end
@@ -2451,7 +2681,7 @@ handleDig = function(r, c)
     if State.Mines[r][c] then triggerMineHit(r, c); return end
     floodReveal(r, c)
     updateTopStatus()
-    checkVictory()
+    if not checkVictory() then saveInProgressGame() end
 end
 
 handleFlag = function(r, c)
@@ -2460,6 +2690,7 @@ handleFlag = function(r, c)
     State.FlagsPlaced = State.FlagsPlaced + (State.Flagged[r][c] and 1 or -1)
     renderCell(r, c)
     updateTopStatus()
+    if State.Generated then saveInProgressGame() end
 end
 
 useHint = function()
@@ -2467,7 +2698,9 @@ useHint = function()
     local n = getStage().size
     if not State.Generated then
         local mid = math.floor((n + 1) / 2)
+        scrollToCell(mid, mid)
         handleDig(mid, mid)
+        flashHintRing(mid, mid)
         return
     end
     local frontier, fallback = {}, {}
@@ -2488,9 +2721,11 @@ useHint = function()
     local pool = (#frontier > 0) and frontier or fallback
     if #pool == 0 then return end
     local pick = pool[math.random(1, #pool)]
+    scrollToCell(pick[1], pick[2])
     floodReveal(pick[1], pick[2])
+    flashHintRing(pick[1], pick[2])
     updateTopStatus()
-    checkVictory()
+    if not checkVictory() then saveInProgressGame() end
 end
 
 reviveFromMine = function()
@@ -2512,10 +2747,14 @@ reviveFromMine = function()
         end
     end
     updateTopStatus()
+    saveInProgressGame()
     showTempAlert("Đã gỡ mìn thành công! Tiếp tục chơi nhé")
 end
 
 openHomeScreen = function()
+    if State.Screen == "GAME" and State.Generated and not State.GameOver and not State.Won then
+        saveInProgressGame()
+    end
     State.Screen = "HOME"
     HomeScreen.Visible = true
     GameScreen.Visible = false
@@ -2531,7 +2770,70 @@ enterGameScreen = function()
     end)
 end
 
+resumeSavedGame = function()
+    local saved = CachedSavedGame or loadSavedGameMeta()
+    if not saved or not STAGES[saved.StageIndex] then
+        enterGameScreen()
+        return
+    end
+    Config.StageIndex = saved.StageIndex
+    local stg = getStage()
+    local n = stg.size
+
+    State.Screen = "GAME"
+    HomeScreen.Visible = false
+    GameScreen.Visible = true
+
+    State.TouchMode = "DIG"
+    State.Mines = decodeBoolGrid(saved.Mines, n)
+    State.Revealed = decodeBoolGrid(saved.Revealed, n)
+    State.Flagged = decodeBoolGrid(saved.Flagged, n)
+    State.Counts = {}
+    State.RevealedCount = 0
+    State.FlagsPlaced = 0
+
+    for r = 1, n do
+        State.Counts[r] = {}
+        for c = 1, n do
+            if State.Revealed[r][c] then State.RevealedCount = State.RevealedCount + 1 end
+            if State.Flagged[r][c] then State.FlagsPlaced = State.FlagsPlaced + 1 end
+            local cnt = 0
+            if not State.Mines[r][c] then
+                for dr = -1, 1 do
+                    for dc = -1, 1 do
+                        if not (dr == 0 and dc == 0) and inBounds(r + dr, c + dc) and State.Mines[r + dr][c + dc] then
+                            cnt = cnt + 1
+                        end
+                    end
+                end
+            end
+            State.Counts[r][c] = cnt
+        end
+    end
+
+    State.Generated = true
+    State.GameOver = false
+    State.Won = false
+    State.Elapsed = saved.Elapsed or 0
+    State.HitMineCell = nil
+    State.HintCell = nil
+    hideBanner()
+
+    task.defer(function()
+        if State.Destroyed then return end
+        local availW = math.max(180, BoardScroll.AbsoluteSize.X - 20)
+        local availH = math.max(180, BoardScroll.AbsoluteSize.Y - 20)
+        local fit = math.floor(math.min(availW, availH) / n)
+        Config.CellSize = math.clamp(fit, (n >= 25 and 24 or 22), 44)
+        rebuildBoard(false)
+        updateControlsUI()
+        updateTopStatus()
+        showTempAlert("Đã khôi phục ván chơi dở!")
+    end)
+end
+
 startNewGame = function(forceResize)
+    clearSavedGame()
     local stg = getStage()
     State.TouchMode = "DIG"
     State.Generated = false
@@ -2589,6 +2891,9 @@ trackConn(UserInputService.InputBegan:Connect(function(input, gameProcessed)
 end))
 
 _G.DoMinStandaloneCleanup = function()
+    if State.Screen == "GAME" and State.Generated and not State.GameOver and not State.Won then
+        saveInProgressGame()
+    end
     State.Destroyed = true
     for _, conn in ipairs(UI.Connections) do
         pcall(function() conn:Disconnect() end)
