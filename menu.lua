@@ -1,6 +1,6 @@
 --[[
     ========================================================================
-    CỜ CARO PRO - STANDALONE v4.1 (VIP LOBBY & ROUND MENU EDITION)
+    CỜ CARO PRO - STANDALONE v4.2 (VIP LOBBY & ROUND MENU EDITION)
     Game Cờ Caro 2D Toàn Màn Hình cho Roblox Mobile & PC
     - Nút mở lại game dạng tròn 3D nổi bật với biểu tượng X-O sắc nét
     - Sảnh Chính phong cách VIP viền vàng: Xem Trước Bàn Cờ trực tiếp theo chủ đề,
@@ -2677,9 +2677,7 @@ updateHomeUI = function()
     end
     if UI.SummaryBodyLbl then
         UI.SummaryBodyLbl.Text = string.format(
-            "Chế độ: %s
-Màn: %dx%d • %s • %s
-Bàn cờ: %s • Chặn 2 đầu: %s",
+            "Chế độ: %s\nMàn: %dx%d • %s • %s\nBàn cờ: %s • Chặn 2 đầu: %s",
             modeTxt, Config.BoardSize, Config.BoardSize, sideTxt, timeTxt, getTheme().Name, ruleTxt
         )
     end
