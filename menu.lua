@@ -1,6 +1,6 @@
 --[[
     ========================================================================
-    DÒ MÌN PRO - STANDALONE v3.2 (VIP GOLD & PINCH ZOOM EDITION)
+    DÒ MÌN PRO - STANDALONE v3.3 (VIP GOLD & PINCH ZOOM EDITION)
     Game Dò Mìn 2D Toàn Màn Hình cho Roblox Mobile & PC
     - Thiết kế đồng bộ phong cách VIP viền vàng: Nút mở lại dạng tròn 3D (biểu tượng Bom)
     - Sảnh Chính mới: Xem Trước Bàn Cờ trực tiếp theo 8 chủ đề, Thống kê Thắng / Thua / Tỉ lệ,
@@ -319,15 +319,15 @@ local BoardThemes = {
 local THEME_ORDER = { "Cartoon", "Dark", "Emerald", "Paper", "Wood", "Lava", "Ice", "Sunset" }
 
 local STAGES = {
-    { key = "Easy",      title = "Dễ",          size = 9,  mines = 10,  top = Color3.fromRGB(64, 196, 118), bot = Color3.fromRGB(28, 128, 72) },
-    { key = "Medium",    title = "Vừa",         size = 12, mines = 22,  top = Color3.fromRGB(56, 152, 224), bot = Color3.fromRGB(28, 92, 164) },
-    { key = "Hard",      title = "Khó",         size = 16, mines = 40,  top = Color3.fromRGB(68, 124, 218), bot = Color3.fromRGB(36, 72, 152) },
-    { key = "Pro",       title = "Cao Thủ",     size = 20, mines = 70,  top = Color3.fromRGB(234, 142, 52), bot = Color3.fromRGB(168, 82, 24) },
-    { key = "Master",    title = "Siêu Khó",    size = 25, mines = 120, top = Color3.fromRGB(218, 62, 82),  bot = Color3.fromRGB(142, 26, 44) },
-    { key = "Hell",      title = "Địa Ngục",    size = 30, mines = 190, top = Color3.fromRGB(156, 52, 184), bot = Color3.fromRGB(92, 22, 118) },
-    { key = "Nightmare", title = "Ác Mộng",     size = 35, mines = 270, top = Color3.fromRGB(214, 48, 134), bot = Color3.fromRGB(134, 22, 82) },
-    { key = "Legend",    title = "Huyền Thoại", size = 40, mines = 370, top = Color3.fromRGB(32, 186, 178), bot = Color3.fromRGB(16, 112, 116) },
-    { key = "Godlike",   title = "Thần Thánh",  size = 50, mines = 600, top = Color3.fromRGB(238, 178, 44), bot = Color3.fromRGB(166, 108, 18) },
+    { key = "Easy",      title = "Gà",         size = 9,  mines = 10,  top = Color3.fromRGB(64, 196, 118), bot = Color3.fromRGB(28, 128, 72) },
+    { key = "Medium",    title = "Dễ",         size = 12, mines = 22,  top = Color3.fromRGB(56, 152, 224), bot = Color3.fromRGB(28, 92, 164) },
+    { key = "Hard",      title = "Khó",        size = 16, mines = 40,  top = Color3.fromRGB(68, 124, 218), bot = Color3.fromRGB(36, 72, 152) },
+    { key = "Pro",       title = "Rất Khó",    size = 20, mines = 70,  top = Color3.fromRGB(234, 142, 52), bot = Color3.fromRGB(168, 82, 24) },
+    { key = "Master",    title = "Siêu Khó",   size = 25, mines = 120, top = Color3.fromRGB(218, 62, 82),  bot = Color3.fromRGB(142, 26, 44) },
+    { key = "Hell",      title = "Max Khó",    size = 30, mines = 190, top = Color3.fromRGB(156, 52, 184), bot = Color3.fromRGB(92, 22, 118) },
+    { key = "Nightmare", title = "Cao Thủ",    size = 35, mines = 270, top = Color3.fromRGB(214, 48, 134), bot = Color3.fromRGB(134, 22, 82) },
+    { key = "Legend",    title = "Chuyên Gia", size = 40, mines = 370, top = Color3.fromRGB(32, 186, 178), bot = Color3.fromRGB(16, 112, 116) },
+    { key = "Godlike",   title = "Thần Đồng",  size = 50, mines = 600, top = Color3.fromRGB(238, 178, 44), bot = Color3.fromRGB(166, 108, 18) },
 }
 
 local FONT_MAIN = Enum.Font.GothamBold
