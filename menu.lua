@@ -1,14 +1,13 @@
 --[[
     ========================================================================
-    CỜ CARO PRO - STANDALONE v4.2 (VIP LOBBY & ROUND MENU EDITION)
+    CỜ CARO PRO - STANDALONE v4.3 (SMART AI + PINCH ZOOM + CONFIRM MODALS)
     Game Cờ Caro 2D Toàn Màn Hình cho Roblox Mobile & PC
-    - Nút mở lại game dạng tròn 3D nổi bật với biểu tượng X-O sắc nét
-    - Sảnh Chính phong cách VIP viền vàng: Xem Trước Bàn Cờ trực tiếp theo chủ đề,
-      Thống kê Thắng / Hòa / Thua, tóm tắt Cấu Hình Đã Chọn & nút Bắt Đầu Ván Cờ 3D
-    - Đưa Chế Độ Chơi (Đấu Với Máy / 2 Người Chơi) lên trên cùng; nút Độ Khó &
-      Chủ Đề Bàn Cờ dạng 3D bóng đẹp mắt (không còn chấm tròn phía trước)
-    - Loại bỏ hoàn toàn hệ thống Xu (Đi lại & Gợi ý miễn phí 100%)
-    - Giữ nguyên 100% AI 4 cấp độ, 8 màn (3x3 -> 100x100) & hộp thoại xác nhận thoát
+    - Nâng cấp AI mức Khó (Depth-2 Minimax) & Siêu Khó (Minimax bất bại 3x3,
+      VCF ép chiếu 4 liên hoàn & Depth-3 Alpha-Beta thông minh vượt trội)
+    - Hộp thoại xác nhận an toàn khi bấm X, Ngôi nhà (Về sảnh), Ván mới & Đầu hàng
+    - Đổi vị trí Gợi ý / Ván mới gọn gàng: Hàng trên (Gợi ý | Đi lại), Hàng dưới (Ván mới | Đầu hàng)
+    - Xóa hoàn toàn hệ thống âm thanh trong game
+    - Cải thiện phóng to / thu nhỏ trực tiếp bằng 2 ngón tay (Pinch-to-Zoom) & cuộn chuột
     ========================================================================
 ]]
 
@@ -160,7 +159,6 @@ local Config = {
     TurnTimeLimit   = 0,
     ConfirmTwoTap   = false,
     ShowMoveNumbers = false,
-    SoundEnabled    = true,
     CellSize        = 30,
 }
 
@@ -185,6 +183,8 @@ local State = {
     SessionO        = 0,
     ThreatAlert     = "",
     ResetConfirmAt  = 0,
+    Pinching        = false,
+    LastPinchAt     = 0,
 }
 
 local Stats = {
@@ -487,92 +487,6 @@ function Icons.drawHome(parent, color, z)
     addCorner(door, 1)
 end
 
-function Icons.drawSpeaker(parent, muted, color)
-    local col = color or UITheme.AccentCyan
-    local wrap = Instance.new("Frame")
-    wrap.Name = "SpeakerIcon"
-    wrap.Size = UDim2.new(0, 20, 0, 16)
-    wrap.AnchorPoint = Vector2.new(0, 0.5)
-    wrap.Position = UDim2.new(0, 10, 0.5, 0)
-    wrap.BackgroundTransparency = 1
-    wrap.ZIndex = 6
-    wrap.Parent = parent
-
-    local box = Instance.new("Frame")
-    box.Size = UDim2.new(0, 5, 0, 7)
-    box.Position = UDim2.new(0, 1, 0.5, -3)
-    box.BackgroundColor3 = col
-    box.BorderSizePixel = 0
-    box.ZIndex = 6
-    box.Parent = wrap
-    addCorner(box, 1)
-
-    local cone = Instance.new("Frame")
-    cone.Size = UDim2.new(0, 5, 0, 12)
-    cone.Position = UDim2.new(0, 5, 0.5, -6)
-    cone.BackgroundColor3 = col
-    cone.BorderSizePixel = 0
-    cone.ZIndex = 6
-    cone.Parent = wrap
-    addCorner(cone, 2)
-
-    if muted then
-        for _, rot in ipairs({ 45, -45 }) do
-            local xbar = Instance.new("Frame")
-            xbar.Size = UDim2.new(0, 8, 0, 2.2)
-            xbar.AnchorPoint = Vector2.new(0.5, 0.5)
-            xbar.Position = UDim2.new(0, 15, 0.5, 0)
-            xbar.Rotation = rot
-            xbar.BackgroundColor3 = UITheme.ColorX
-            xbar.BorderSizePixel = 0
-            xbar.ZIndex = 6
-            xbar.Parent = wrap
-            addCorner(xbar, 1)
-        end
-    else
-        for idx, h in ipairs({ 6, 11 }) do
-            local wave = Instance.new("Frame")
-            wave.Size = UDim2.new(0, 2, 0, h)
-            wave.AnchorPoint = Vector2.new(0.5, 0.5)
-            wave.Position = UDim2.new(0, 11 + idx * 3, 0.5, 0)
-            wave.BackgroundColor3 = col
-            wave.BorderSizePixel = 0
-            wave.ZIndex = 6
-            wave.Parent = wrap
-            addCorner(wave, 2)
-        end
-    end
-    return wrap
-end
-
-local SoundFolder = nil
-local function playSfx(soundId, volume, pitch)
-    if not Config.SoundEnabled or State.Destroyed or not SoundFolder then return end
-    pcall(function()
-        local snd = Instance.new("Sound")
-        snd.SoundId = soundId
-        snd.Volume = volume or 0.35
-        snd.PlaybackSpeed = pitch or 1.0
-        snd.Parent = SoundFolder
-        snd:Play()
-        task.delay(1.2, function()
-            if snd and snd.Parent then snd:Destroy() end
-        end)
-    end)
-end
-
-local function sfxPlace(player)
-    playSfx("rbxassetid://421058925", 0.34, (player == 1) and 1.15 or 0.92)
-end
-local function sfxWin()   playSfx("rbxassetid://4590662766", 0.45, 1.0) end
-local function sfxWarn()  playSfx("rbxassetid://421058925", 0.38, 0.72) end
-local function sfxClick() playSfx("rbxassetid://421058925", 0.22, 1.35) end
-
-local function formatTime(sec)
-    local s = math.max(0, math.floor(sec))
-    return string.format("%02d:%02d", math.floor(s / 60), s % 60)
-end
-
 -- ========================================================================
 -- [PHẦN 03] LOGIC BÀN CỜ (3 Ô CHO 3x3 & 5 Ô CHO 12x12..100x100)
 -- ========================================================================
@@ -682,9 +596,103 @@ local function isBoardFull()
 end
 
 -- ========================================================================
--- [PHẦN 04] AI 4 CẤP ĐỘ CÂN BẰNG RÕ RỆT (DỄ / VỪA / KHÓ / SIÊU KHÓ)
+-- [PHẦN 04] AI 4 CẤP ĐỘ NÂNG CẤP (DỄ / VỪA / KHÓ / SIÊU KHÓ - VCF + ALPHA-BETA)
 -- ========================================================================
 local AI = {}
+
+-- Kiểm tra thắng nhanh cho 3x3 (dùng cho Minimax bất bại)
+local function checkWin3x3(grid)
+    for i = 1, 3 do
+        local a = grid[i][1]
+        if a ~= 0 and a == grid[i][2] and a == grid[i][3] then return a end
+        local b = grid[1][i]
+        if b ~= 0 and b == grid[2][i] and b == grid[3][i] then return b end
+    end
+    local c = grid[2][2]
+    if c ~= 0 then
+        if grid[1][1] == c and grid[3][3] == c then return c end
+        if grid[1][3] == c and grid[3][1] == c then return c end
+    end
+    return 0
+end
+
+local function minimax3x3(grid, turn, aiSide, depth, alpha, beta)
+    local w = checkWin3x3(grid)
+    if w ~= 0 then
+        return (w == aiSide) and (100 - depth) or (depth - 100)
+    end
+    local hasEmpty = false
+    for r = 1, 3 do
+        for c = 1, 3 do
+            if grid[r][c] == 0 then hasEmpty = true; break end
+        end
+        if hasEmpty then break end
+    end
+    if not hasEmpty then return 0 end
+
+    local nextTurn = (turn == 1) and 2 or 1
+    if turn == aiSide then
+        local best = -999
+        for r = 1, 3 do
+            for c = 1, 3 do
+                if grid[r][c] == 0 then
+                    grid[r][c] = turn
+                    local val = minimax3x3(grid, nextTurn, aiSide, depth + 1, alpha, beta)
+                    grid[r][c] = 0
+                    if val > best then best = val end
+                    if best > alpha then alpha = best end
+                    if beta <= alpha then return best end
+                end
+            end
+        end
+        return best
+    else
+        local best = 999
+        for r = 1, 3 do
+            for c = 1, 3 do
+                if grid[r][c] == 0 then
+                    grid[r][c] = turn
+                    local val = minimax3x3(grid, nextTurn, aiSide, depth + 1, alpha, beta)
+                    grid[r][c] = 0
+                    if val < best then best = val end
+                    if best < beta then beta = best end
+                    if beta <= alpha then return best end
+                end
+            end
+        end
+        return best
+    end
+end
+
+function AI.chooseMove3x3(side, difficulty)
+    local grid = State.Grid
+    if #State.History == 0 then
+        return 2, 2
+    end
+    local bestVal = -999
+    local bestMoves = {}
+    local opp = (side == 1) and 2 or 1
+    for r = 1, 3 do
+        for c = 1, 3 do
+            if grid[r][c] == 0 then
+                grid[r][c] = side
+                local val = minimax3x3(grid, opp, side, 0, -999, 999)
+                grid[r][c] = 0
+                if val > bestVal then
+                    bestVal = val
+                    bestMoves = { { r = r, c = c } }
+                elseif val == bestVal then
+                    table.insert(bestMoves, { r = r, c = c })
+                end
+            end
+        end
+    end
+    if #bestMoves > 0 then
+        local pick = bestMoves[math.random(1, #bestMoves)]
+        return pick.r, pick.c
+    end
+    return nil
+end
 
 function AI.scoreLine(r, c, dr, dc, p, useGaps)
     local grid = State.Grid
@@ -716,6 +724,8 @@ function AI.scoreLine(r, c, dr, dc, p, useGaps)
         elseif grid[nr][nc] == opp then
             blockedByOpp = blockedByOpp + 1
         end
+    else
+        blockedByOpp = blockedByOpp + 1
     end
 
     local pr, pc = r - dr, c - dc
@@ -740,6 +750,8 @@ function AI.scoreLine(r, c, dr, dc, p, useGaps)
         elseif grid[pr][pc] == opp then
             blockedByOpp = blockedByOpp + 1
         end
+    else
+        blockedByOpp = blockedByOpp + 1
     end
 
     if count >= winLen then
@@ -754,29 +766,39 @@ function AI.scoreLine(r, c, dr, dc, p, useGaps)
     local score, tag = 0, "NONE"
 
     if need == 1 then
-        if openEnds == 2 then score = 1350000; tag = "OPEN4"
-        elseif openEnds == 1 then score = 160000; tag = "HALF4" end
+        if openEnds == 2 then
+            score = 1600000; tag = "OPEN4"
+        elseif openEnds == 1 then
+            score = 210000; tag = "HALF4"
+        end
     elseif need == 2 then
-        if openEnds == 2 then score = 54000; tag = "OPEN3"
-        elseif openEnds == 1 then score = 4800; tag = "HALF3" end
+        if openEnds == 2 then
+            score = 68000; tag = "OPEN3"
+        elseif openEnds == 1 then
+            score = 6200; tag = "HALF3"
+        end
     elseif need == 3 then
-        if openEnds == 2 then score = 1500; tag = "OPEN2"
-        elseif openEnds == 1 then score = 240 end
+        if openEnds == 2 then
+            score = 1850; tag = "OPEN2"
+        elseif openEnds == 1 then
+            score = 280
+        end
     else
-        if openEnds == 2 then score = 65 elseif openEnds == 1 then score = 18 end
+        if openEnds == 2 then score = 75 elseif openEnds == 1 then score = 20 end
     end
 
+    -- Nhận diện cực nhạy các thế gãy: X_XXX, XX_XX (HALF4) và _X_XX_ (OPEN3)
     if useGaps then
         local bestGap = math.max(gapPosCount, gapNegCount)
         if bestGap > 0 then
             local totalSpan = count + bestGap
             local spanOpen = (bestGap == gapPosCount and gapPosOpen) or (bestGap == gapNegCount and gapNegOpen)
             if totalSpan >= winLen - 1 then
-                if 130000 > score then score = 130000; tag = "HALF4" end
+                if 185000 > score then score = 185000; tag = "HALF4" end
             elseif totalSpan == winLen - 2 and openEnds >= 1 and spanOpen then
-                if 42000 > score then score = 42000; tag = "OPEN3" end
+                if 54000 > score then score = 54000; tag = "OPEN3" end
             elseif totalSpan >= 2 and openEnds >= 1 and spanOpen then
-                score = score + 850
+                score = score + 1100
             end
         end
     end
@@ -785,20 +807,32 @@ function AI.scoreLine(r, c, dr, dc, p, useGaps)
 end
 
 function AI.evaluatePointFor(r, c, p, forkMult, useGaps)
-    local total, half4Count, open3Count = 0, 0, 0
+    local total, open4Count, half4Count, open3Count, open2Count = 0, 0, 0, 0, 0
     local fMult = (forkMult ~= nil) and forkMult or 1.0
     local gaps = (useGaps ~= false)
     for _, d in ipairs(DIRS) do
         local s, tag = AI.scoreLine(r, c, d[1], d[2], p, gaps)
         total = total + s
         if tag == "WIN" then return 10000000
+        elseif tag == "OPEN4" then open4Count = open4Count + 1
         elseif tag == "HALF4" then half4Count = half4Count + 1
-        elseif tag == "OPEN3" then open3Count = open3Count + 1 end
+        elseif tag == "OPEN3" then open3Count = open3Count + 1
+        elseif s >= 1500 then open2Count = open2Count + 1 end
     end
     if fMult > 0 then
-        if half4Count >= 2 then total = total + math.floor(1100000 * fMult)
-        elseif half4Count >= 1 and open3Count >= 1 then total = total + math.floor(900000 * fMult)
-        elseif open3Count >= 2 then total = total + math.floor(620000 * fMult) end
+        if open4Count >= 1 then
+            total = total + math.floor(1400000 * fMult)
+        elseif half4Count >= 2 then
+            total = total + math.floor(1500000 * fMult)
+        elseif half4Count >= 1 and open3Count >= 1 then
+            total = total + math.floor(1250000 * fMult)
+        elseif open3Count >= 2 then
+            total = total + math.floor(820000 * fMult)
+        elseif open3Count >= 1 and open2Count >= 2 then
+            total = total + math.floor(32000 * fMult)
+        elseif open2Count >= 3 then
+            total = total + math.floor(14000 * fMult)
+        end
     end
     return total
 end
@@ -845,6 +879,38 @@ function AI.getCandidates(radius)
     return candidates
 end
 
+-- Mở rộng tập ứng viên quanh nước vừa đi thử
+local function expandPoolAround(basePool, r, c, radius)
+    local n = Config.BoardSize
+    local grid = State.Grid
+    local out = {}
+    local seen = {}
+    for _, item in ipairs(basePool) do
+        if grid[item.r][item.c] == 0 then
+            local k = cellKey(item.r, item.c)
+            seen[k] = true
+            table.insert(out, item)
+        end
+    end
+    local rad = radius or 2
+    for dr = -rad, rad do
+        local nr = r + dr
+        if nr >= 1 and nr <= n then
+            for dc = -rad, rad do
+                local nc = c + dc
+                if nc >= 1 and nc <= n and grid[nr][nc] == 0 then
+                    local k = cellKey(nr, nc)
+                    if not seen[k] then
+                        seen[k] = true
+                        table.insert(out, { r = nr, c = nc })
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
 function AI.pickOpeningReply()
     local mv = State.History[1]
     if not mv then return nil end
@@ -877,12 +943,12 @@ function AI.rankOnPool(pool, side, defWeight, forkMult, useGaps)
             local def = AI.evaluatePointFor(r, c, opp, forkMult, useGaps)
             local combined
             if atk >= 10000000 then
-                combined = 60000000
+                combined = 80000000
             elseif def >= 10000000 then
-                combined = 35000000 + atk
+                combined = 45000000 + atk
             else
                 local dist = math.abs(r - mid) + math.abs(c - mid)
-                combined = atk + def * defWeight + math.max(0, (n - dist)) * 6
+                combined = atk + def * defWeight + math.max(0, (n - dist)) * 8
             end
             table.insert(ranked, { r = r, c = c, score = combined, atk = atk, def = def })
         end
@@ -892,11 +958,167 @@ function AI.rankOnPool(pool, side, defWeight, forkMult, useGaps)
     return ranked
 end
 
+-- Bộ giải VCF (Victory by Continuous Fours): tìm chuỗi nước chiếu 4 liên hoàn ép thắng chắc!
+function AI.findVCF(attacker, pool, depth, deadline)
+    if depth <= 0 or os.clock() > deadline then return nil end
+    local grid = State.Grid
+    local defender = (attacker == 1) and 2 or 1
+
+    -- Nếu đối thủ đã có nước thắng ngay thì phải kiểm tra xem ta có thắng ngay trước không
+    local threats = {}
+    local oppWins = {}
+    for _, pt in ipairs(pool) do
+        local r, c = pt.r, pt.c
+        if grid[r][c] == 0 then
+            local aScore = AI.evaluatePointFor(r, c, attacker, 1.2, true)
+            if aScore >= 10000000 then
+                return r, c
+            end
+            local dScore = AI.evaluatePointFor(r, c, defender, 1.0, true)
+            if dScore >= 10000000 then
+                table.insert(oppWins, { r = r, c = c })
+            end
+            -- Chỉ xét các nước tạo chiếu 4 (HALF4 / OPEN4 / 4-3 / 4-4)
+            if aScore >= 180000 then
+                table.insert(threats, { r = r, c = c, s = aScore })
+            end
+        end
+    end
+
+    -- Nếu đối thủ có nước thắng ngay mà ta không thắng ngay thì không VCF được
+    if #oppWins > 0 then return nil end
+    if #threats == 0 then return nil end
+
+    table.sort(threats, function(a, b) return a.s > b.s end)
+    local limit = math.min(5, #threats)
+
+    for i = 1, limit do
+        if os.clock() > deadline then break end
+        local mv = threats[i]
+        grid[mv.r][mv.c] = attacker
+
+        -- Tìm tất cả ô thắng ngay của attacker sau nước mv (ô bắt buộc defender phải chặn)
+        local subPool = expandPoolAround(pool, mv.r, mv.c, 2)
+        local winSpots = {}
+        for _, pt in ipairs(subPool) do
+            if grid[pt.r][pt.c] == 0 then
+                if AI.evaluatePointFor(pt.r, pt.c, attacker, 1.0, true) >= 10000000 then
+                    table.insert(winSpots, pt)
+                end
+            end
+        end
+
+        if #winSpots >= 2 then
+            -- Tạo 4 thoáng hoặc 4 đôi -> đối thủ không thể chặn cùng lúc 2 ô -> THẮNG CHẮC!
+            grid[mv.r][mv.c] = 0
+            return mv.r, mv.c
+        elseif #winSpots == 1 then
+            local block = winSpots[1]
+            -- Nếu đối thủ chặn đúng ô đó mà tự thắng luôn thì nước này hỏng
+            if AI.evaluatePointFor(block.r, block.c, defender, 1.0, true) < 10000000 then
+                grid[block.r][block.c] = defender
+                local nextR, nextC = AI.findVCF(attacker, subPool, depth - 1, deadline)
+                grid[block.r][block.c] = 0
+                if nextR and nextC then
+                    grid[mv.r][mv.c] = 0
+                    return mv.r, mv.c
+                end
+            end
+        end
+
+        grid[mv.r][mv.c] = 0
+    end
+    return nil
+end
+
+-- Đánh giá tĩnh trạng thái bàn cờ từ góc nhìn của `side`
+local function evaluateBoardState(pool, side)
+    local opp = (side == 1) and 2 or 1
+    local grid = State.Grid
+    local aiBest, aiSecond, oppBest, oppSecond = 0, 0, 0, 0
+    local aiThreats, oppThreats = 0, 0
+    for _, pt in ipairs(pool) do
+        local r, c = pt.r, pt.c
+        if grid[r][c] == 0 then
+            local a = AI.evaluatePointFor(r, c, side, 1.15, true)
+            local o = AI.evaluatePointFor(r, c, opp, 1.15, true)
+            if a > aiBest then aiSecond = aiBest; aiBest = a
+            elseif a > aiSecond then aiSecond = a end
+            if o > oppBest then oppSecond = oppBest; oppBest = o
+            elseif o > oppSecond then oppSecond = o end
+            if a >= 54000 then aiThreats = aiThreats + 1 end
+            if o >= 54000 then oppThreats = oppThreats + 1 end
+        end
+    end
+    return (aiBest * 1.0 + aiSecond * 0.32 + aiThreats * 18000)
+         - (oppBest * 1.12 + oppSecond * 0.36 + oppThreats * 22000)
+end
+
+-- Alpha-Beta đệ quy gọn nhẹ có giới hạn thời gian cho mức Siêu Khó
+local function alphaBeta(pool, depth, alpha, beta, maximizing, aiSide, deadline)
+    if depth <= 0 or os.clock() > deadline then
+        return evaluateBoardState(pool, aiSide)
+    end
+    local opp = (aiSide == 1) and 2 or 1
+    local curSide = maximizing and aiSide or opp
+    local ranked = AI.rankOnPool(pool, curSide, 1.12, 1.15, true)
+    if #ranked == 0 then return 0 end
+
+    -- Nếu bên đang đi có nước thắng ngay
+    if ranked[1].atk >= 10000000 then
+        return maximizing and (50000000 + depth * 100000) or (-50000000 - depth * 100000)
+    end
+
+    local grid = State.Grid
+    local branchLimit = (depth >= 2) and 6 or 5
+    if ranked[1].def >= 10000000 then
+        -- Bắt buộc chặn nước thắng ngay của đối thủ
+        branchLimit = 1
+    end
+    branchLimit = math.min(branchLimit, #ranked)
+
+    if maximizing then
+        local best = -1e15
+        for i = 1, branchLimit do
+            local mv = ranked[i]
+            grid[mv.r][mv.c] = aiSide
+            local nextPool = expandPoolAround(pool, mv.r, mv.c, 1)
+            local val = alphaBeta(nextPool, depth - 1, alpha, beta, false, aiSide, deadline)
+            grid[mv.r][mv.c] = 0
+            if val > best then best = val end
+            if best > alpha then alpha = best end
+            if beta <= alpha or os.clock() > deadline then break end
+        end
+        return best
+    else
+        local best = 1e15
+        for i = 1, branchLimit do
+            local mv = ranked[i]
+            grid[mv.r][mv.c] = opp
+            local nextPool = expandPoolAround(pool, mv.r, mv.c, 1)
+            local val = alphaBeta(nextPool, depth - 1, alpha, beta, true, aiSide, deadline)
+            grid[mv.r][mv.c] = 0
+            if val < best then best = val end
+            if best < beta then beta = best end
+            if beta <= alpha or os.clock() > deadline then break end
+        end
+        return best
+    end
+end
+
 function AI.chooseMove(side, difficulty)
     local opp = (side == 1) and 2 or 1
     local n = Config.BoardSize
-    local candidates = AI.getCandidates(difficulty == "Easy" and 1 or 2)
 
+    -- Bàn 3x3: mức Khó & Siêu Khó dùng Minimax cực chuẩn (Siêu Khó bất bại 100%)
+    if n <= 3 and (difficulty == "Hard" or difficulty == "Master") then
+        if difficulty == "Master" or math.random() < 0.88 then
+            local mr, mc = AI.chooseMove3x3(side, difficulty)
+            if mr and mc then return mr, mc end
+        end
+    end
+
+    local candidates = AI.getCandidates(difficulty == "Easy" and 1 or 2)
     if #candidates == 0 then
         candidates = AI.getCandidates(2)
         if #candidates == 0 then return nil end
@@ -939,116 +1161,103 @@ function AI.chooseMove(side, difficulty)
         return pick.r, pick.c
     end
 
+    -- ====================================================================
+    -- MỨC KHÓ (HARD): Nhận diện thế gãy, chặn thế đôi & Minimax sâu 2 nước
+    -- ====================================================================
     if difficulty == "Hard" then
-        local ranked = AI.rankOnPool(candidates, side, 1.12, 1.0, true)
+        local ranked = AI.rankOnPool(candidates, side, 1.15, 1.12, true)
         if #ranked == 0 then return nil end
-        if ranked[1].score >= 30000000 then
+        -- Thắng ngay hoặc bắt buộc chặn thua ngay
+        if ranked[1].atk >= 10000000 or ranked[1].def >= 10000000 then
+            return ranked[1].r, ranked[1].c
+        end
+        -- Nếu tạo được 4 thoáng hoặc 4-3 / 4-4 không bị chặn ngay -> đánh luôn!
+        if ranked[1].atk >= 1200000 then
             return ranked[1].r, ranked[1].c
         end
 
-        local topK = math.min(10, #ranked)
-        local checkPool = math.min(14, #ranked)
-        local bestMove, bestEval = ranked[1], -1e15
         local grid = State.Grid
+        local subPool = {}
+        for i = 1, math.min(18, #ranked) do
+            table.insert(subPool, { r = ranked[i].r, c = ranked[i].c })
+        end
+
+        local deadline = os.clock() + 0.14
+        local topK = math.min(9, #ranked)
+        local bestMove, bestVal = ranked[1], -1e15
 
         for i = 1, topK do
             local mv = ranked[i]
             grid[mv.r][mv.c] = side
-            local oppBest, sideFollowUp, sideThreats = 0, 0, 0
-            for j = 1, checkPool do
-                if j ~= i then
-                    local c2 = ranked[j]
-                    if grid[c2.r][c2.c] == 0 then
-                        local oScore = AI.evaluatePointFor(c2.r, c2.c, opp, 1.0, true)
-                        if oScore > oppBest then oppBest = oScore end
-                        local sScore = AI.evaluatePointFor(c2.r, c2.c, side, 1.0, true)
-                        if sScore > sideFollowUp then sideFollowUp = sScore end
-                        if sScore >= 130000 then sideThreats = sideThreats + 1 end
-                    end
-                end
-            end
+            local nextPool = expandPoolAround(subPool, mv.r, mv.c, 1)
+            local val = alphaBeta(nextPool, 1, -1e15, 1e15, false, side, deadline)
             grid[mv.r][mv.c] = 0
-
-            local evalVal = mv.score + sideFollowUp * 0.34 - oppBest * 0.50
-            if sideThreats >= 2 then evalVal = evalVal + 950000 end
-            if oppBest >= 10000000 then evalVal = evalVal - 22000000
-            elseif oppBest >= 1200000 and mv.atk < 1200000 then evalVal = evalVal - 4000000 end
-
-            if evalVal > bestEval then bestEval = evalVal; bestMove = mv end
+            local totalVal = val + mv.score * 0.25
+            if totalVal > bestVal then
+                bestVal = totalVal
+                bestMove = mv
+            end
+            if os.clock() > deadline then break end
         end
         return bestMove.r, bestMove.c
     end
 
-    local ranked = AI.rankOnPool(candidates, side, 1.18, 1.15, true)
+    -- ====================================================================
+    -- MỨC SIÊU KHÓ (MASTER): VCF Ép Chiếu 4 + Chặn VCF + Alpha-Beta sâu 3 nước
+    -- ====================================================================
+    local ranked = AI.rankOnPool(candidates, side, 1.22, 1.25, true)
     if #ranked == 0 then return nil end
-    if ranked[1].score >= 30000000 then
+    if ranked[1].atk >= 10000000 or ranked[1].def >= 10000000 then
         return ranked[1].r, ranked[1].c
     end
 
-    local grid = State.Grid
-    local top1 = math.min(10, #ranked)
     local subPool = {}
-    for i = 1, math.min(16, #ranked) do
+    for i = 1, math.min(20, #ranked) do
         table.insert(subPool, { r = ranked[i].r, c = ranked[i].c })
     end
 
+    -- Bước 1: Kiểm tra xem AI có chuỗi VCF ép thắng chắc không!
+    local vcfDeadline = os.clock() + 0.08
+    local vr, vc = AI.findVCF(side, subPool, 6, vcfDeadline)
+    if vr and vc then
+        return vr, vc
+    end
+
+    -- Bước 2: Nếu AI có thế 4 thoáng / 4-3 / 4-4 mà đối thủ chưa thắng ngay -> dứt điểm!
+    if ranked[1].atk >= 1200000 then
+        return ranked[1].r, ranked[1].c
+    end
+
+    -- Bước 3: Alpha-Beta sâu 3 nước (AI -> Đối thủ -> AI) với chống VCF đối thủ
+    local grid = State.Grid
+    local searchDeadline = os.clock() + 0.22
+    local top1 = math.min(10, #ranked)
     local bestMove = ranked[1]
     local bestVal = -1e15
+    local alpha = -1e15
 
     for i = 1, top1 do
-        local m1 = ranked[i]
-        grid[m1.r][m1.c] = side
+        local mv = ranked[i]
+        grid[mv.r][mv.c] = side
+        local nextPool = expandPoolAround(subPool, mv.r, mv.c, 1)
 
-        local oppReplies = AI.rankOnPool(subPool, opp, 1.10, 1.1, true)
-        local worstForAI = 1e15
-
-        if #oppReplies == 0 then
-            worstForAI = m1.score
+        -- Kiểm tra xem sau nước đi này đối thủ có phản đòn VCF chết người không
+        local oppVcfR = AI.findVCF(opp, nextPool, 3, os.clock() + 0.015)
+        local val
+        if oppVcfR then
+            val = -38000000 + mv.score * 0.1
         else
-            local top2 = math.min(5, #oppReplies)
-            for j = 1, top2 do
-                local m2 = oppReplies[j]
-                local branchVal
-                if m2.atk >= 10000000 then
-                    branchVal = -40000000
-                else
-                    grid[m2.r][m2.c] = opp
-                    local aiBest3, oppBest3 = 0, 0
-                    for k = 1, #subPool do
-                        local c3 = subPool[k]
-                        if grid[c3.r][c3.c] == 0 then
-                            local s3 = AI.evaluatePointFor(c3.r, c3.c, side, 1.15, true)
-                            if s3 > aiBest3 then aiBest3 = s3 end
-                            local o3 = AI.evaluatePointFor(c3.r, c3.c, opp, 1.15, true)
-                            if o3 > oppBest3 then oppBest3 = o3 end
-                        end
-                    end
-                    grid[m2.r][m2.c] = 0
-
-                    if aiBest3 >= 10000000 then
-                        branchVal = 25000000 + m1.score * 0.1
-                    elseif oppBest3 >= 10000000 and aiBest3 < 1300000 then
-                        branchVal = -18000000
-                    else
-                        branchVal = m1.score * 0.55 + aiBest3 * 0.55 - m2.atk * 0.65 - oppBest3 * 0.35
-                    end
-                end
-
-                if branchVal < worstForAI then
-                    worstForAI = branchVal
-                end
-                if worstForAI <= bestVal then
-                    break
-                end
-            end
+            val = alphaBeta(nextPool, 2, alpha, 1e15, false, side, searchDeadline) + mv.score * 0.18
         end
 
-        grid[m1.r][m1.c] = 0
+        grid[mv.r][mv.c] = 0
 
-        if worstForAI > bestVal then
-            bestVal = worstForAI
-            bestMove = m1
+        if val > bestVal then
+            bestVal = val
+            bestMove = mv
         end
+        if bestVal > alpha then alpha = bestVal end
+        if os.clock() > searchDeadline then break end
     end
 
     return bestMove.r, bestMove.c
@@ -1072,10 +1281,6 @@ ScreenGui.IgnoreGuiInset = true
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.DisplayOrder = 10000
 ScreenGui.Parent = guiParent
-
-SoundFolder = Instance.new("Folder")
-SoundFolder.Name = "CaroAudio"
-SoundFolder.Parent = ScreenGui
 
 local Root = Instance.new("Frame")
 Root.Name = "Root"
@@ -1204,7 +1409,6 @@ do
                 State.Minimized = false
                 Root.Visible = true
                 FloatBtn.Visible = false
-                sfxClick()
             end
         end
     end))
@@ -1214,34 +1418,35 @@ local openHomeScreen, enterGameScreen, rebuildBoard, refreshBoardVisuals, update
 local updateControlsUI, updateHomeUI, openExitConfirm
 local startNewGame, performMove, undoMove, showHint, surrenderGame, showWinBanner, hideWinBanner, drawWinLine
 
--- Hộp thoại xác nhận thoát game
-local ExitOverlay = Instance.new("Frame")
-ExitOverlay.Size = UDim2.fromScale(1, 1)
-ExitOverlay.BackgroundColor3 = Color3.fromRGB(6, 10, 20)
-ExitOverlay.BackgroundTransparency = 0.32
-ExitOverlay.Visible = false
-ExitOverlay.Active = true
-ExitOverlay.ZIndex = 80
-ExitOverlay.Parent = Root
+-- Hộp thoại xác nhận đa năng (Thoát game / Về sảnh / Ván mới / Đầu hàng)
+local ConfirmOverlay = Instance.new("Frame")
+ConfirmOverlay.Size = UDim2.fromScale(1, 1)
+ConfirmOverlay.BackgroundColor3 = Color3.fromRGB(6, 10, 20)
+ConfirmOverlay.BackgroundTransparency = 0.32
+ConfirmOverlay.Visible = false
+ConfirmOverlay.Active = true
+ConfirmOverlay.ZIndex = 80
+ConfirmOverlay.Parent = Root
 
+local openConfirmModal
 do
     local card = Instance.new("Frame")
-    card.Size = UDim2.fromOffset(348, 178)
+    card.Size = UDim2.fromOffset(354, 182)
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.Position = UDim2.fromScale(0.5, 0.5)
     card.BackgroundColor3 = UITheme.BgPanel
     card.BorderSizePixel = 0
     card.ZIndex = 81
-    card.Parent = ExitOverlay
+    card.Parent = ConfirmOverlay
     addCorner(card, 16)
-    addStroke(card, UITheme.ColorDanger, 2.2, 0.1)
+    local cardStroke = addStroke(card, UITheme.ColorDanger, 2.2, 0.1)
     addGradient(card, UITheme.BgPanelLight, UITheme.BgPanel, 135)
 
     local t = Instance.new("TextLabel")
     t.Size = UDim2.new(1, -24, 0, 32)
     t.Position = UDim2.fromOffset(12, 16)
     t.BackgroundTransparency = 1
-    t.Text = "THOÁT CỜ CARO?"
+    t.Text = "XÁC NHẬN"
     t.Font = FONT_MAIN
     t.TextSize = 19
     t.TextColor3 = UITheme.ColorGold
@@ -1250,10 +1455,10 @@ do
     addTextStroke(t, 1.5, UITheme.Outline)
 
     local sub = Instance.new("TextLabel")
-    sub.Size = UDim2.new(1, -32, 0, 44)
+    sub.Size = UDim2.new(1, -32, 0, 48)
     sub.Position = UDim2.fromOffset(16, 52)
     sub.BackgroundTransparency = 1
-    sub.Text = "Bạn có muốn đóng game Cờ Caro không?\nThống kê của bạn đã được lưu tự động."
+    sub.Text = ""
     sub.Font = FONT_BODY
     sub.TextSize = 12
     sub.TextColor3 = UITheme.TextSecondary
@@ -1261,25 +1466,90 @@ do
     sub.ZIndex = 82
     sub.Parent = card
 
-    makeTactileBtn(card, "Ở LẠI", UDim2.fromOffset(142, 42), UDim2.fromOffset(22, 116),
-        Color3.fromRGB(62, 198, 122), Color3.fromRGB(28, 132, 78), UITheme.ColorGreen,
-        { TextSize = 14, ZIndex = 82, Radius = 10, OnTap = function()
-            sfxClick()
-            ExitOverlay.Visible = false
+    local pendingAction = nil
+
+    local _, cancelLbl = makeTactileBtn(card, "Ở LẠI", UDim2.fromOffset(146, 42), UDim2.fromOffset(20, 120),
+        Color3.fromRGB(66, 86, 128), Color3.fromRGB(36, 50, 84), UITheme.StrokeStrong,
+        { TextSize = 13, ZIndex = 82, Radius = 10, OnTap = function()
+            ConfirmOverlay.Visible = false
+            pendingAction = nil
         end }
     )
-    makeTactileBtn(card, "THOÁT", UDim2.fromOffset(142, 42), UDim2.fromOffset(184, 116),
+
+    local okBtn, okLbl, okFace, okStroke = makeTactileBtn(card, "XÁC NHẬN", UDim2.fromOffset(146, 42), UDim2.fromOffset(188, 120),
         Color3.fromRGB(224, 72, 82), Color3.fromRGB(154, 30, 42), UITheme.ColorDanger,
-        { TextSize = 14, ZIndex = 82, Radius = 10, OnTap = function()
-            ExitOverlay.Visible = false
-            if _G.CoCaroProCleanup then _G.CoCaroProCleanup() end
+        { TextSize = 13, ZIndex = 82, Radius = 10, OnTap = function()
+            local fn = pendingAction
+            ConfirmOverlay.Visible = false
+            pendingAction = nil
+            if fn then fn() end
         end }
     )
+    local okGrad = okFace:FindFirstChildOfClass("UIGradient")
+
+    openConfirmModal = function(titleTxt, subTxt, cancelTxt, okTxt, accentCol, topCol, botCol, onConfirm)
+        t.Text = titleTxt
+        sub.Text = subTxt
+        cancelLbl.Text = cancelTxt or "HỦY"
+        okLbl.Text = okTxt or "XÁC NHẬN"
+        cardStroke.Color = accentCol or UITheme.ColorDanger
+        okStroke.Color = accentCol or UITheme.ColorDanger
+        okBtn.BackgroundColor3 = botCol or Color3.fromRGB(154, 30, 42)
+        if okGrad then
+            okGrad.Color = ColorSequence.new(topCol or Color3.fromRGB(224, 72, 82), botCol or Color3.fromRGB(154, 30, 42))
+        end
+        pendingAction = onConfirm
+        ConfirmOverlay.Visible = true
+    end
 end
 
 openExitConfirm = function()
-    sfxClick()
-    ExitOverlay.Visible = true
+    openConfirmModal(
+        "THOÁT CỜ CARO?",
+        "Bạn có muốn đóng game Cờ Caro không?\nThống kê của bạn đã được lưu tự động.",
+        "Ở LẠI", "THOÁT",
+        UITheme.ColorDanger, Color3.fromRGB(224, 72, 82), Color3.fromRGB(154, 30, 42),
+        function()
+            if _G.CoCaroProCleanup then _G.CoCaroProCleanup() end
+        end
+    )
+end
+
+local function openHomeConfirm()
+    openConfirmModal(
+        "THOÁT TRẬN VỀ SẢNH?",
+        "Bạn có muốn thoát trận đấu hiện tại và quay về sảnh chính không?",
+        "Ở LẠI", "VỀ SẢNH",
+        UITheme.AccentPurple, Color3.fromRGB(168, 96, 242), Color3.fromRGB(102, 42, 184),
+        function()
+            openHomeScreen()
+        end
+    )
+end
+
+local function openNewGameConfirm()
+    openConfirmModal(
+        "CHƠI VÁN MỚI?",
+        "Bạn có muốn kết thúc ván hiện tại và bắt đầu ván cờ mới không?",
+        "HỦY", "VÁN MỚI",
+        UITheme.ColorGreen, Color3.fromRGB(54, 196, 114), Color3.fromRGB(24, 128, 72),
+        function()
+            startNewGame()
+        end
+    )
+end
+
+local function openSurrenderConfirm()
+    if State.GameOver or State.AIThinking or #State.History == 0 then return end
+    openConfirmModal(
+        "XÁC NHẬN ĐẦU HÀNG?",
+        "Bạn có chắc chắn muốn đầu hàng ván cờ này không?",
+        "HỦY", "ĐẦU HÀNG",
+        UITheme.ColorDanger, Color3.fromRGB(224, 72, 82), Color3.fromRGB(154, 30, 42),
+        function()
+            surrenderGame()
+        end
+    )
 end
 
 -- ========================================================================
@@ -1390,7 +1660,6 @@ do
             State.Minimized = true
             Root.Visible = false
             FloatBtn.Visible = true
-            sfxClick()
         end }
     )
     Icons.drawMinus(minFace, UITheme.TextPrimary, 8)
@@ -1640,7 +1909,6 @@ do
         UDim2.new(1, -20, 0, 42), UDim2.new(0, 10, 1, -52),
         Color3.fromRGB(64, 214, 126), Color3.fromRGB(24, 134, 72), UITheme.ColorGreen,
         { Radius = 12, Depth = 4, TextSize = 15, ZIndex = 4, OnTap = function()
-            sfxClick()
             enterGameScreen()
         end }
     )
@@ -1672,7 +1940,7 @@ do
 
     local rList = Instance.new("UIListLayout")
     rList.SortOrder = Enum.SortOrder.LayoutOrder
-    rList.Padding = UDim.new(0, 8)
+    rList.Padding = UDim.new(0, 6)
     rList.Parent = RightCard
 
     local function makeSubCard(titleText, order, totalH)
@@ -1708,7 +1976,7 @@ do
     end
 
     -- 1. CHẾ ĐỘ CHƠI (Đưa 2 Người Chơi & Đấu Với Máy lên trên cùng)
-    local _, modeHolder = makeSubCard("CHẾ ĐỘ CHƠI", 1, 64)
+    local _, modeHolder = makeSubCard("CHẾ ĐỘ CHƠI", 1, 58)
     UI.HomeModeBtns = {}
     local modeDefs = {
         { key = "AI",  label = "Đấu Với Máy",  x = 0,     top = Color3.fromRGB(62, 164, 236), bot = Color3.fromRGB(28, 96, 174) },
@@ -1720,7 +1988,6 @@ do
             md.top, md.bot, UITheme.Outline,
             { Radius = 10, Depth = 3, TextSize = 13, ZIndex = 5, OnTap = function()
                 Config.Mode = md.key
-                sfxClick()
                 updateHomeUI()
             end }
         )
@@ -1728,7 +1995,7 @@ do
     end
 
     -- 2. CHỌN MÀN CHƠI (2 hàng x 4 ô gọn gàng)
-    local _, stageHolder = makeSubCard("CHỌN MÀN CHƠI", 2, 114)
+    local _, stageHolder = makeSubCard("CHỌN MÀN CHƠI", 2, 108)
     UI.HomeStageBtns = {}
     for idx, stg in ipairs(STAGES) do
         local col = (idx - 1) % 4
@@ -1770,14 +2037,13 @@ do
         local szVal = stg.size
         bindInstantTap(card, function()
             Config.BoardSize = szVal
-            sfxClick()
             updateHomeUI()
         end)
         UI.HomeStageBtns[szVal] = { card = card, stroke = st, t1 = t1 }
     end
 
     -- 3. ĐỘ KHÓ MÁY (4 nút 3D màu nổi bật giống Cờ Vua, không còn Xu)
-    local diffSubCard, diffHolder = makeSubCard("ĐỘ KHÓ MÁY", 3, 64)
+    local diffSubCard, diffHolder = makeSubCard("ĐỘ KHÓ MÁY", 3, 58)
     UI.DiffSubCard = diffSubCard
     UI.HomeDiffBtns = {}
     for idx, d in ipairs(DIFF_META) do
@@ -1786,7 +2052,6 @@ do
             d.top, d.bot, UITheme.Outline,
             { Radius = 10, Depth = 3, TextSize = 12, ZIndex = 5, OnTap = function()
                 Config.Difficulty = d.key
-                sfxClick()
                 updateHomeUI()
             end }
         )
@@ -1794,7 +2059,7 @@ do
     end
 
     -- 4. CHỦ ĐỀ BÀN CỜ (4 nút 3D theo màu chủ đề giống ảnh 3, xóa chấm tròn đứng trước)
-    local _, themeHolder = makeSubCard("CHỦ ĐỀ BÀN CỜ", 4, 64)
+    local _, themeHolder = makeSubCard("CHỦ ĐỀ BÀN CỜ", 4, 58)
     UI.HomeThemeBtns = {}
     for idx, key in ipairs(THEME_ORDER) do
         local th = BoardThemes[key]
@@ -1804,7 +2069,6 @@ do
             { Radius = 10, Depth = 3, TextSize = 12, ZIndex = 5, OnTap = function()
                 Config.ThemeKey = key
                 saveStats()
-                sfxClick()
                 updateHomeUI()
             end }
         )
@@ -1812,7 +2076,7 @@ do
     end
 
     -- 5. TÙY CHỌN TRẬN ĐẤU (Thời gian / Quân / Chặn 2 đầu)
-    local _, optHolder = makeSubCard("TÙY CHỌN TRẬN ĐẤU", 5, 64)
+    local _, optHolder = makeSubCard("TÙY CHỌN TRẬN ĐẤU", 5, 58)
 
     local function makeHomeOptBtn(parent, xScale, wScale, text, topC, botC, onTap)
         local btn, lbl, face, st = makeTactileBtn(parent, text,
@@ -1832,7 +2096,6 @@ do
                 if v == Config.TurnTimeLimit then curIdx = i; break end
             end
             Config.TurnTimeLimit = TIME_CYCLE[(curIdx % #TIME_CYCLE) + 1]
-            sfxClick()
             updateHomeUI()
         end
     )
@@ -1842,7 +2105,6 @@ do
         Color3.fromRGB(168, 64, 78), Color3.fromRGB(108, 34, 48),
         function()
             Config.PlayerSide = (Config.PlayerSide == 1) and 2 or 1
-            sfxClick()
             updateHomeUI()
         end
     )
@@ -1852,7 +2114,6 @@ do
         Color3.fromRGB(156, 118, 44), Color3.fromRGB(98, 70, 24),
         function()
             Config.BlockTwoEnds = not Config.BlockTwoEnds
-            sfxClick()
             updateHomeUI()
         end
     )
@@ -1892,8 +2153,7 @@ do
     local _, _, homeFace = makeTactileBtn(TopBar, "", UDim2.fromOffset(38, 36), UDim2.new(0, 12, 0.5, -18),
         Color3.fromRGB(142, 74, 218), Color3.fromRGB(88, 34, 162), UITheme.AccentPurple,
         { Radius = 10, ZIndex = 5, OnTap = function()
-            sfxClick()
-            openHomeScreen()
+            openHomeConfirm()
         end }
     )
     Icons.drawHome(homeFace, UITheme.TextPrimary, 8)
@@ -1975,7 +2235,6 @@ do
             State.Minimized = true
             Root.Visible = false
             FloatBtn.Visible = true
-            sfxClick()
         end }
     )
     Icons.drawMinus(minFace, UITheme.TextPrimary, 8)
@@ -2081,7 +2340,7 @@ InputOverlay.ZIndex = 15
 InputOverlay.Parent = BoardFrame
 
 bindInstantTap(InputOverlay, function(screenPos)
-    if State.GameOver or State.AIThinking then return end
+    if State.GameOver or State.AIThinking or State.Pinching or (os.clock() - State.LastPinchAt) < 0.28 then return end
     if Config.Mode == "AI" and State.CurrentTurn ~= Config.PlayerSide then return end
 
     local absPos = BoardFrame.AbsolutePosition
@@ -2096,13 +2355,133 @@ bindInstantTap(InputOverlay, function(screenPos)
             performMove(r, c)
         else
             State.PendingCell = { r = r, c = c }
-            sfxClick()
             refreshBoardVisuals()
         end
     else
         performMove(r, c)
     end
 end)
+
+-- Phóng to / thu nhỏ mượt bằng 2 ngón tay (Pinch-to-Zoom) & cuộn chuột trên bàn cờ
+do
+    local pinchStartCell = nil
+    local lastZoomRebuild = 0
+    local activeTouches = {}
+    local rawStartDist = nil
+    local rawStartCell = nil
+
+    local function applyZoomCentered(newCellSize)
+        local minZoom = 14
+        local maxZoom = (Config.BoardSize <= 3) and 96 or 52
+        local target = math.clamp(math.floor(newCellSize + 0.5), minZoom, maxZoom)
+        if math.abs(target - Config.CellSize) < 1 then return end
+
+        local oldCs = Config.CellSize
+        local vw, vh = math.max(1, BoardScroll.AbsoluteSize.X), math.max(1, BoardScroll.AbsoluteSize.Y)
+        local curCenterX = BoardScroll.CanvasPosition.X + vw * 0.5 - BoardFrame.Position.X.Offset
+        local curCenterY = BoardScroll.CanvasPosition.Y + vh * 0.5 - BoardFrame.Position.Y.Offset
+        local ratioX = curCenterX / math.max(1, Config.BoardSize * oldCs)
+        local ratioY = curCenterY / math.max(1, Config.BoardSize * oldCs)
+
+        Config.CellSize = target
+        rebuildBoard(true)
+
+        local newTotal = Config.BoardSize * target
+        local newCenterX = BoardFrame.Position.X.Offset + ratioX * newTotal
+        local newCenterY = BoardFrame.Position.Y.Offset + ratioY * newTotal
+        BoardScroll.CanvasPosition = Vector2.new(
+            math.max(0, math.floor(newCenterX - vw * 0.5)),
+            math.max(0, math.floor(newCenterY - vh * 0.5))
+        )
+    end
+
+    local function isInsideBoard(pos)
+        local bp, bs = BoardContainer.AbsolutePosition, BoardContainer.AbsoluteSize
+        return pos.X >= bp.X and pos.X <= (bp.X + bs.X) and pos.Y >= bp.Y and pos.Y <= (bp.Y + bs.Y)
+    end
+
+    -- 1. Native Roblox TouchPinch
+    trackConn(UserInputService.TouchPinch:Connect(function(touchPositions, scale, velocity, state, gameProcessed)
+        if State.Destroyed or State.Screen ~= "GAME" or not Root.Visible or ConfirmOverlay.Visible then return end
+        if touchPositions and #touchPositions >= 1 and not isInsideBoard(touchPositions[1]) then return end
+
+        if state == Enum.UserInputState.Begin then
+            State.Pinching = true
+            pinchStartCell = Config.CellSize
+            BoardScroll.ScrollingEnabled = false
+        elseif state == Enum.UserInputState.Change then
+            State.Pinching = true
+            State.LastPinchAt = os.clock()
+            if not pinchStartCell then pinchStartCell = Config.CellSize end
+            if (os.clock() - lastZoomRebuild) >= 0.045 then
+                lastZoomRebuild = os.clock()
+                applyZoomCentered(pinchStartCell * scale)
+            end
+        elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+            State.Pinching = false
+            State.LastPinchAt = os.clock()
+            pinchStartCell = nil
+            BoardScroll.ScrollingEnabled = true
+        end
+    end))
+
+    -- 2. Fallback 2-finger raw distance tracking (cho thiết bị/executor không bắn TouchPinch)
+    trackConn(UserInputService.InputBegan:Connect(function(input)
+        if State.Destroyed or State.Screen ~= "GAME" or not Root.Visible then return end
+        if input.UserInputType == Enum.UserInputType.Touch and isInsideBoard(input.Position) then
+            activeTouches[input] = input.Position
+            local pts = {}
+            for _, p in pairs(activeTouches) do table.insert(pts, p) end
+            if #pts == 2 then
+                State.Pinching = true
+                BoardScroll.ScrollingEnabled = false
+                rawStartDist = (pts[1] - pts[2]).Magnitude
+                rawStartCell = Config.CellSize
+            end
+        end
+    end))
+
+    trackConn(UserInputService.InputChanged:Connect(function(input)
+        if State.Destroyed or State.Screen ~= "GAME" or not Root.Visible or ConfirmOverlay.Visible then return end
+        if input.UserInputType == Enum.UserInputType.Touch and activeTouches[input] then
+            activeTouches[input] = input.Position
+            local pts = {}
+            for _, p in pairs(activeTouches) do table.insert(pts, p) end
+            if #pts >= 2 and rawStartDist and rawStartDist > 12 and rawStartCell then
+                State.Pinching = true
+                State.LastPinchAt = os.clock()
+                local curDist = (pts[1] - pts[2]).Magnitude
+                local ratio = curDist / rawStartDist
+                if (os.clock() - lastZoomRebuild) >= 0.045 then
+                    lastZoomRebuild = os.clock()
+                    applyZoomCentered(rawStartCell * ratio)
+                end
+            end
+        elseif input.UserInputType == Enum.UserInputType.MouseWheel and isInsideBoard(input.Position) then
+            local delta = input.Position.Z
+            if delta ~= 0 then
+                applyZoomCentered(Config.CellSize + (delta > 0 and 3 or -3))
+            end
+        end
+    end))
+
+    trackConn(UserInputService.InputEnded:Connect(function(input)
+        if activeTouches[input] then
+            activeTouches[input] = nil
+            local count = 0
+            for _ in pairs(activeTouches) do count = count + 1 end
+            if count < 2 then
+                if State.Pinching then
+                    State.Pinching = false
+                    State.LastPinchAt = os.clock()
+                end
+                rawStartDist = nil
+                rawStartCell = nil
+                BoardScroll.ScrollingEnabled = true
+            end
+        end
+    end))
+end
 
 -- Bảng thông báo Thắng / Thua / Hòa 3D
 do
@@ -2149,14 +2528,12 @@ do
     makeTactileBtn(Banner, "Chơi ván mới", UDim2.fromOffset(142, 40), UDim2.new(0, 16, 1, -52),
         Color3.fromRGB(54, 196, 114), Color3.fromRGB(24, 128, 72), UITheme.ColorGreen,
         { Radius = 10, ZIndex = 36, TextSize = 13, OnTap = function()
-            sfxClick()
             startNewGame()
         end }
     )
     makeTactileBtn(Banner, "Xem bàn cờ", UDim2.fromOffset(136, 40), UDim2.new(1, -152, 1, -52),
         Color3.fromRGB(54, 74, 118), Color3.fromRGB(30, 44, 78), UITheme.StrokeStrong,
         { Radius = 10, ZIndex = 36, TextSize = 13, OnTap = function()
-            sfxClick()
             hideWinBanner()
         end }
     )
@@ -2218,18 +2595,17 @@ do
     QuickRow1.ZIndex = 4
     QuickRow1.Parent = SidePanel
 
-    makeTactileBtn(QuickRow1, "Ván mới", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0, 0),
-        Color3.fromRGB(48, 184, 112), Color3.fromRGB(22, 118, 68), UITheme.ColorGreen,
+    -- Hàng trên: Gợi ý | Đi lại (đổi Gợi ý lên trên thay chỗ Ván mới)
+    makeTactileBtn(QuickRow1, "Gợi ý", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0, 0),
+        Color3.fromRGB(218, 162, 44), Color3.fromRGB(154, 98, 18), UITheme.ColorGold,
         { Radius = 9, TextSize = 12, ZIndex = 4, OnTap = function()
-            sfxClick()
-            startNewGame()
+            showHint()
         end }
     )
 
     makeTactileBtn(QuickRow1, "Đi lại", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0.52, 0),
         Color3.fromRGB(46, 146, 208), Color3.fromRGB(24, 84, 146), UITheme.AccentCyan,
-        { Radius = 9, TextSize = 11, ZIndex = 4, OnTap = function()
-            sfxClick()
+        { Radius = 9, TextSize = 12, ZIndex = 4, OnTap = function()
             undoMove()
         end }
     )
@@ -2241,19 +2617,18 @@ do
     QuickRow2.ZIndex = 4
     QuickRow2.Parent = SidePanel
 
-    makeTactileBtn(QuickRow2, "Gợi ý", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0, 0),
-        Color3.fromRGB(218, 162, 44), Color3.fromRGB(154, 98, 18), UITheme.ColorGold,
-        { Radius = 9, TextSize = 11, ZIndex = 4, OnTap = function()
-            sfxClick()
-            showHint()
+    -- Hàng dưới: Ván mới | Đầu hàng (cả hai đều có hộp thoại xác nhận)
+    makeTactileBtn(QuickRow2, "Ván mới", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0, 0),
+        Color3.fromRGB(48, 184, 112), Color3.fromRGB(22, 118, 68), UITheme.ColorGreen,
+        { Radius = 9, TextSize = 12, ZIndex = 4, OnTap = function()
+            openNewGameConfirm()
         end }
     )
 
     makeTactileBtn(QuickRow2, "Đầu hàng", UDim2.new(0.48, 0, 1, 0), UDim2.fromScale(0.52, 0),
         Color3.fromRGB(204, 64, 76), Color3.fromRGB(134, 28, 38), UITheme.ColorDanger,
         { Radius = 9, TextSize = 12, ZIndex = 4, OnTap = function()
-            sfxClick()
-            surrenderGame()
+            openSurrenderConfirm()
         end }
     )
 
@@ -2281,22 +2656,14 @@ do
     UI.TwoTapBtn, UI.TwoTapStroke = makeToggle(5, "2 chạm xác nhận: Tắt", function()
         Config.ConfirmTwoTap = not Config.ConfirmTwoTap
         State.PendingCell = nil
-        sfxClick()
         updateControlsUI()
         refreshBoardVisuals()
     end)
 
     UI.NumBtn, UI.NumStroke = makeToggle(6, "Số thứ tự nước đi: Tắt", function()
         Config.ShowMoveNumbers = not Config.ShowMoveNumbers
-        sfxClick()
         updateControlsUI()
         refreshBoardVisuals()
-    end)
-
-    UI.SoundBtn, UI.SoundStroke = makeToggle(7, "Âm thanh: Bật", function()
-        Config.SoundEnabled = not Config.SoundEnabled
-        if Config.SoundEnabled then sfxClick() end
-        updateControlsUI()
     end)
 
     UI.ResetStatsBtn, UI.ResetStatsStroke = makeToggle(8, "Đặt lại thống kê", function()
@@ -2306,12 +2673,10 @@ do
             Stats.Wins, Stats.Losses, Stats.Draws, Stats.Streak, Stats.BestStreak = 0, 0, 0, 0, 0
             State.SessionX, State.SessionO = 0, 0
             saveStats()
-            sfxClick()
             UI.ResetStatsBtn.Text = "Đặt lại thống kê"
             updateTopStatus()
         else
             State.ResetConfirmAt = now
-            sfxWarn()
             UI.ResetStatsBtn.Text = "Chạm lần nữa để xóa!"
             task.delay(3.1, function()
                 if not State.Destroyed and State.ResetConfirmAt == now then
@@ -2337,7 +2702,6 @@ do
         Color3.fromRGB(48, 66, 108), Color3.fromRGB(28, 40, 72), UITheme.AccentCyan,
         { Radius = 9, ZIndex = 4, OnTap = function()
             Config.CellSize = math.max(16, Config.CellSize - 4)
-            sfxClick()
             rebuildBoard(true)
         end }
     )
@@ -2352,7 +2716,6 @@ do
             local minFit = (Config.BoardSize >= 35 and 24) or 20
             local fit = math.floor(math.min(availW, availH) / Config.BoardSize)
             Config.CellSize = math.clamp(fit, minFit, maxFit)
-            sfxClick()
             rebuildBoard(false)
         end }
     )
@@ -2362,7 +2725,6 @@ do
         { Radius = 9, ZIndex = 4, OnTap = function()
             local maxZoom = (Config.BoardSize <= 3) and 96 or 48
             Config.CellSize = math.min(maxZoom, Config.CellSize + 4)
-            sfxClick()
             rebuildBoard(true)
         end }
     )
@@ -2749,13 +3111,6 @@ updateControlsUI = function()
     UI.NumBtn.TextColor3 = Config.ShowMoveNumbers and UITheme.AccentCyan or UITheme.TextSecondary
     UI.NumStroke.Color = Config.ShowMoveNumbers and UITheme.AccentCyan or UITheme.StrokeSubtle
 
-    UI.SoundBtn.Text = Config.SoundEnabled and "Âm thanh: Bật" or "Âm thanh: Tắt"
-    UI.SoundBtn.TextColor3 = Config.SoundEnabled and UITheme.AccentCyan or UITheme.TextSecondary
-    UI.SoundStroke.Color = Config.SoundEnabled and UITheme.StrokeStrong or UITheme.StrokeSubtle
-
-    local oldIcon = UI.SoundBtn:FindFirstChild("SpeakerIcon")
-    if oldIcon then oldIcon:Destroy() end
-    Icons.drawSpeaker(UI.SoundBtn, not Config.SoundEnabled, Config.SoundEnabled and UITheme.AccentCyan or UITheme.TextMuted)
 end
 
 showWinBanner = function(titleText, subText, accentColor)
@@ -2844,14 +3199,12 @@ performMove = function(r, c)
     State.PendingCell = nil
     State.TurnTimeLeft = Config.TurnTimeLimit
     UI.TimerBarFill.Size = UDim2.new(1, 0, 1, 0)
-    sfxPlace(p)
 
     UI.PieceNodes[cellKey(r, c)] = createPieceNode(r, c, p, true)
 
     local winLine = checkWinAt(r, c, p)
     if winLine then
         State.WinCells = winLine
-        sfxWin()
         finishMatch(p)
         return
     end
@@ -2872,8 +3225,7 @@ performMove = function(r, c)
     end
 
     State.ThreatAlert = detectThreatAfterMove(r, c, p)
-    if State.ThreatAlert ~= "" then sfxWarn() end
-
+    
     State.CurrentTurn = (p == 1) and 2 or 1
     refreshBoardVisuals()
     updateTopStatus()
@@ -2887,7 +3239,6 @@ surrenderGame = function()
     if State.GameOver or State.AIThinking or #State.History == 0 then return end
     local loser = (Config.Mode == "AI") and Config.PlayerSide or State.CurrentTurn
     local winner = (loser == 1) and 2 or 1
-    sfxWarn()
     finishMatch(winner, "Đối thủ đã đầu hàng")
 end
 
@@ -3009,7 +3360,6 @@ task.spawn(function()
 
                 if State.TurnTimeLeft <= 0 then
                     local winner = (State.CurrentTurn == 1) and 2 or 1
-                    sfxWarn()
                     finishMatch(winner, string.format("Hết %d giây suy nghĩ!", Config.TurnTimeLimit))
                 else
                     updateTopStatus()
