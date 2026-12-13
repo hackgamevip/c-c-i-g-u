@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v12.7 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v12.8 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -8131,20 +8131,54 @@ end
 UI.questBtn.MouseButton1Click:Connect(FN.openStarQuests)
 
 -- ============================================================
--- VONG QUAY MAY MAN (1 LUOT MIEN PHI MOI NGAY + QUAY BANG VANG)
+-- VONG QUAY HINH VUONG 12 O (CO NUT QUAY x1 VA x10 O GIUA)
 -- ============================================================
 local WHEEL_PRIZES = {
-	{ Label = "+20 Vàng",        Col = Color3.fromRGB(236, 174, 36),  Kind = "gold",   Amt = 20 },
-	{ Label = "+2 Thiên Thạch",  Col = Color3.fromRGB(224, 82, 46),   Kind = "meteor", Amt = 2  },
-	{ Label = "+45 Vàng",        Col = Color3.fromRGB(54, 186, 102),  Kind = "gold",   Amt = 45 },
-	{ Label = "+2 Bão Tuyết",    Col = Color3.fromRGB(48, 174, 232),  Kind = "bliz",   Amt = 2  },
-	{ Label = "+80 Vàng",        Col = Color3.fromRGB(162, 74, 228),  Kind = "gold",   Amt = 80 },
-	{ Label = "+2 Túi Vàng",     Col = Color3.fromRGB(232, 134, 38),  Kind = "goldbag",Amt = 2  },
-	{ Label = "+1 Hố Đen",       Col = Color3.fromRGB(134, 48, 212),  Kind = "void",   Amt = 1  },
-	{ Label = "JACKPOT +200V",   Col = Color3.fromRGB(246, 202, 42),  Kind = "gold",   Amt = 200},
+	{ Label = "+20 Vàng",        Col = Color3.fromRGB(232, 168, 34),  Kind = "gold",    Amt = 20,  W = 20 },
+	{ Label = "+2 Thiên Thạch",  Col = Color3.fromRGB(224, 82, 46),   Kind = "meteor",  Amt = 2,   W = 12 },
+	{ Label = "+45 Vàng",        Col = Color3.fromRGB(54, 186, 102),  Kind = "gold",    Amt = 45,  W = 14 },
+	{ Label = "JACKPOT +200V",   Col = Color3.fromRGB(246, 196, 36),  Kind = "gold",    Amt = 200, W = 3  },
+	{ Label = "+2 Bão Tuyết",    Col = Color3.fromRGB(48, 174, 232),  Kind = "bliz",    Amt = 2,   W = 12 },
+	{ Label = "+30 Vàng",        Col = Color3.fromRGB(218, 142, 38),  Kind = "gold",    Amt = 30,  W = 16 },
+	{ Label = "+2 Túi Vàng",     Col = Color3.fromRGB(232, 126, 34),  Kind = "goldbag", Amt = 2,   W = 10 },
+	{ Label = "+80 Vàng",        Col = Color3.fromRGB(162, 74, 228),  Kind = "gold",    Amt = 80,  W = 8  },
+	{ Label = "+1 Hố Đen",       Col = Color3.fromRGB(134, 48, 212),  Kind = "void",    Amt = 1,   W = 6  },
+	{ Label = "+3 Bẫy Gai",      Col = Color3.fromRGB(118, 72, 204),  Kind = "spike",   Amt = 3,   W = 11 },
+	{ Label = "+3 Mìn Nổ",       Col = Color3.fromRGB(204, 62, 68),   Kind = "mine",    Amt = 3,   W = 11 },
+	{ Label = "+120 Vàng",       Col = Color3.fromRGB(42, 192, 142),  Kind = "gold",    Amt = 120, W = 5  },
 }
 
+-- Toa do 12 o theo chieu kim dong ho quanh khung hinh vuong 4x4 (bo trong 2x2 o giua)
+local WHEEL_GRID_POS = {
+	{0, 0}, {1, 0}, {2, 0}, {3, 0},
+	{3, 1}, {3, 2}, {3, 3},
+	{2, 3}, {1, 3}, {0, 3},
+	{0, 2}, {0, 1},
+}
+
+local function rollWheelPrizeIndex()
+	local totW = 0
+	for _, pz in ipairs(WHEEL_PRIZES) do totW += pz.W end
+	local r, acc = math.random(1, totW), 0
+	for i, pz in ipairs(WHEEL_PRIZES) do
+		acc += pz.W
+		if r <= acc then return i end
+	end
+	return 1
+end
+
+local function grantWheelPrize(pz)
+	if pz.Kind == "gold" then
+		saveState.Stars += pz.Amt
+	elseif pz.Kind == "goldbag" then
+		saveState.Bag.goldbag = (saveState.Bag.goldbag or 0) + pz.Amt
+	else
+		saveState.SkillStock[pz.Kind] = (saveState.SkillStock[pz.Kind] or 0) + pz.Amt
+	end
+end
+
 local wheelSpinning = false
+local wheelLastIdx = 1
 function FN.openLuckyWheelModal()
 	if wheelSpinning then return end
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
@@ -8160,176 +8194,214 @@ function FN.openLuckyWheelModal()
 	wrap.ZIndex = 53
 	wrap.Parent = UI.pmList
 
-	local wheelOuter = Instance.new("Frame")
-	wheelOuter.Size = UDim2.fromOffset(206, 206)
-	wheelOuter.Position = UDim2.fromOffset(18, 26)
-	wheelOuter.BackgroundColor3 = Color3.fromRGB(36, 28, 72)
-	wheelOuter.BorderSizePixel = 0
-	wheelOuter.ZIndex = 54
-	wheelOuter.Parent = wrap
-	addCorner(wheelOuter, 999)
-	addStroke(wheelOuter, THEME.TextGold, 3.2)
-
-	local wheelDisc = Instance.new("Frame")
-	wheelDisc.Size = UDim2.fromOffset(192, 192)
-	wheelDisc.AnchorPoint = Vector2.new(0.5, 0.5)
-	wheelDisc.Position = UDim2.fromScale(0.5, 0.5)
-	wheelDisc.BackgroundColor3 = Color3.fromRGB(24, 20, 52)
-	wheelDisc.BorderSizePixel = 0
-	wheelDisc.ZIndex = 55
-	wheelDisc.Parent = wheelOuter
-	addCorner(wheelDisc, 999)
+	-- Khung luoi vuong 4x4 (12 o phan thuong xung quanh, 2x2 o giua chua x1 & x10)
+	local tileW, tileH, gap = 106, 58, 6
+	local startX, startY = 7, 5
+	local tileFrames = {}
 
 	for i, pz in ipairs(WHEEL_PRIZES) do
-		local ang = math.rad((i - 1) * 45 - 90)
-		local rx = math.cos(ang) * 62
-		local ry = math.sin(ang) * 62
-		local slot = Instance.new("Frame")
-		slot.Size = UDim2.fromOffset(58, 28)
-		slot.AnchorPoint = Vector2.new(0.5, 0.5)
-		slot.Position = UDim2.new(0.5, math.floor(rx), 0.5, math.floor(ry))
-		slot.Rotation = (i - 1) * 45
-		slot.BackgroundColor3 = pz.Col
-		slot.BorderSizePixel = 0
-		slot.ZIndex = 56
-		slot.Parent = wheelDisc
-		addCorner(slot, 7)
-		addStroke(slot, THEME.Outline, 1.3)
+		local gp = WHEEL_GRID_POS[i]
+		local tx = startX + gp[1] * (tileW + gap)
+		local ty = startY + gp[2] * (tileH + gap)
 
-		local slTxt = Instance.new("TextLabel")
-		slTxt.Size = UDim2.new(1, -4, 1, 0)
-		slTxt.Position = UDim2.fromOffset(2, 0)
-		slTxt.BackgroundTransparency = 1
-		slTxt.Text = pz.Label
-		slTxt.TextColor3 = Color3.fromRGB(255, 255, 255)
-		slTxt.Font = THEME.FontHead
-		slTxt.TextSize = 8
-		slTxt.TextWrapped = true
-		slTxt.ZIndex = 57
-		slTxt.Parent = slot
-		addTextOutline(slTxt, 1.2, THEME.Outline)
+		local cell = Instance.new("Frame")
+		cell.Size = UDim2.fromOffset(tileW, tileH)
+		cell.Position = UDim2.fromOffset(tx, ty)
+		cell.BackgroundColor3 = Color3.fromRGB(26, 30, 58)
+		cell.BorderSizePixel = 0
+		cell.ZIndex = 54
+		cell.Parent = wrap
+		addCorner(cell, 9)
+		local st = addStroke(cell, pz.Col, 1.8)
+		addGradient(cell, Color3.fromRGB(38, 44, 82), Color3.fromRGB(18, 22, 44), 90)
+
+		-- Thanh mau nhan phia tren moi o
+		local topBar = Instance.new("Frame")
+		topBar.Size = UDim2.new(1, -12, 0, 5)
+		topBar.Position = UDim2.fromOffset(6, 5)
+		topBar.BackgroundColor3 = pz.Col
+		topBar.BorderSizePixel = 0
+		topBar.ZIndex = 55
+		topBar.Parent = cell
+		addCorner(topBar, 3)
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -8, 1, -14)
+		lbl.Position = UDim2.fromOffset(4, 12)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = pz.Label
+		lbl.TextColor3 = (i == 4) and THEME.TextGold or Color3.fromRGB(246, 248, 255)
+		lbl.Font = THEME.FontHead
+		lbl.TextSize = (i == 4) and 10 or 11
+		lbl.TextWrapped = true
+		lbl.ZIndex = 55
+		lbl.Parent = cell
+		addTextOutline(lbl, 1.3, THEME.Outline)
+
+		local hi = Instance.new("Frame")
+		hi.Size = UDim2.fromScale(1, 1)
+		hi.BackgroundColor3 = THEME.TextGold
+		hi.BackgroundTransparency = 0.72
+		hi.BorderSizePixel = 0
+		hi.Visible = (i == wheelLastIdx)
+		hi.ZIndex = 56
+		hi.Parent = cell
+		addCorner(hi, 9)
+		addStroke(hi, Color3.fromRGB(255, 240, 128), 3.0)
+
+		tileFrames[i] = { Cell = cell, Stroke = st, Hi = hi, BaseCol = pz.Col }
 	end
 
-	local hub = Instance.new("Frame")
-	hub.Size = UDim2.fromOffset(36, 36)
-	hub.AnchorPoint = Vector2.new(0.5, 0.5)
-	hub.Position = UDim2.fromScale(0.5, 0.5)
-	hub.BackgroundColor3 = THEME.TextGold
-	hub.BorderSizePixel = 0
-	hub.ZIndex = 58
-	hub.Parent = wheelOuter
-	addCorner(hub, 999)
-	addStroke(hub, Color3.fromRGB(168, 96, 14), 2.4)
-
-	local ptr = Instance.new("TextLabel")
-	ptr.Size = UDim2.fromOffset(28, 24)
-	ptr.Position = UDim2.fromOffset(107, 6)
-	ptr.BackgroundTransparency = 1
-	ptr.Text = "▼"
-	ptr.TextColor3 = THEME.TextGold
-	ptr.Font = Enum.Font.GothamBlack
-	ptr.TextSize = 20
-	ptr.ZIndex = 60
-	ptr.Parent = wrap
-	addTextOutline(ptr, 1.8, THEME.Outline)
-
-	local infoBox = Instance.new("Frame")
-	infoBox.Size = UDim2.fromOffset(204, 214)
-	infoBox.Position = UDim2.fromOffset(244, 22)
-	infoBox.BackgroundColor3 = Color3.fromRGB(26, 30, 56)
-	infoBox.BorderSizePixel = 0
-	infoBox.ZIndex = 54
-	infoBox.Parent = wrap
-	addCorner(infoBox, 12)
-	addStroke(infoBox, Color3.fromRGB(94, 86, 168), 1.6)
-
-	local stLbl = Instance.new("TextLabel")
-	stLbl.Size = UDim2.new(1, -16, 0, 54)
-	stLbl.Position = UDim2.fromOffset(8, 12)
-	stLbl.BackgroundTransparency = 1
-	stLbl.Text = hasFree and "Bạn có 1 lượt quay MIỄN PHÍ hôm nay!" or "Đã dùng lượt miễn phí hôm nay.\nQuay thêm: 25 Vàng / lượt"
-	stLbl.TextColor3 = hasFree and THEME.TextGreen or THEME.TextMain
-	stLbl.Font = THEME.FontHead
-	stLbl.TextSize = 11
-	stLbl.TextWrapped = true
-	stLbl.ZIndex = 55
-	stLbl.Parent = infoBox
+	-- Khung trung tam 2x2 nam giua vong quay hinh vuong (chua ket qua + nut QUAY x1 & QUAY x10)
+	local centerBox = Instance.new("Frame")
+	centerBox.Size = UDim2.fromOffset(tileW * 2 + gap, tileH * 2 + gap)
+	centerBox.Position = UDim2.fromOffset(startX + tileW + gap, startY + tileH + gap)
+	centerBox.BackgroundColor3 = Color3.fromRGB(18, 22, 46)
+	centerBox.BorderSizePixel = 0
+	centerBox.ZIndex = 54
+	centerBox.Parent = wrap
+	addCorner(centerBox, 12)
+	addStroke(centerBox, THEME.TextGold, 2.0)
+	addGradient(centerBox, Color3.fromRGB(32, 36, 74), Color3.fromRGB(14, 16, 36), 90)
 
 	local resLbl = Instance.new("TextLabel")
-	resLbl.Size = UDim2.new(1, -16, 0, 62)
-	resLbl.Position = UDim2.fromOffset(8, 74)
-	resLbl.BackgroundColor3 = Color3.fromRGB(16, 20, 38)
+	resLbl.Size = UDim2.new(1, -12, 0, 50)
+	resLbl.Position = UDim2.fromOffset(6, 6)
+	resLbl.BackgroundColor3 = Color3.fromRGB(12, 16, 34)
 	resLbl.BorderSizePixel = 0
-	resLbl.Text = "Chạm QUAY NGAY để thử vận may!"
-	resLbl.TextColor3 = THEME.TextGold
+	resLbl.Text = hasFree and "Có 1 lượt x1 MIỄN PHÍ hôm nay!\nChọn x1 hoặc x10 bên dưới" or "Quay x1: 25V  •  Quay x10: 225V\nChọn nút bên dưới để quay!"
+	resLbl.TextColor3 = hasFree and THEME.TextGreen or THEME.TextGold
 	resLbl.Font = THEME.FontHead
-	resLbl.TextSize = 12
+	resLbl.TextSize = 10
 	resLbl.TextWrapped = true
 	resLbl.ZIndex = 55
-	resLbl.Parent = infoBox
+	resLbl.Parent = centerBox
 	addCorner(resLbl, 8)
-	addStroke(resLbl, Color3.fromRGB(72, 82, 134), 1.2)
+	addStroke(resLbl, Color3.fromRGB(74, 84, 140), 1.2)
 
-	local spinBtn, spinLbl = makeArcadeBtn(
-		infoBox, hasFree and "QUAY MIỄN PHÍ" or "QUAY (25 VÀNG)",
-		UDim2.new(1, -20, 0, 44), UDim2.fromOffset(10, 154),
+	local x1Btn, x1Lbl, x1Face = makeArcadeBtn(
+		centerBox, hasFree and "QUAY x1\nMIỄN PHÍ" or "QUAY x1\n25 Vàng",
+		UDim2.fromOffset(98, 52), UDim2.fromOffset(7, 62),
 		hasFree and Color3.fromRGB(56, 204, 92) or Color3.fromRGB(234, 166, 34),
 		hasFree and Color3.fromRGB(24, 136, 54) or Color3.fromRGB(168, 98, 16),
-		10, { TextSize = 13, ZIndex = 56, Depth = 4, Stroke = 1.6 }
+		9, { TextSize = 11, ZIndex = 56, Depth = 4, Stroke = 1.6 }
 	)
 
-	spinBtn.MouseButton1Click:Connect(function()
+	local x10Btn, x10Lbl = makeArcadeBtn(
+		centerBox, "QUAY x10\n225 Vàng",
+		UDim2.fromOffset(98, 52), UDim2.fromOffset(113, 62),
+		Color3.fromRGB(174, 64, 232), Color3.fromRGB(108, 28, 174),
+		9, { TextSize = 11, ZIndex = 56, Depth = 4, Stroke = 1.6 }
+	)
+
+	local function setActiveTile(idx)
+		for j, tf in ipairs(tileFrames) do
+			if tf.Hi and tf.Hi.Parent then tf.Hi.Visible = (j == idx) end
+		end
+	end
+
+	local function runSquareSpin(count)
 		if wheelSpinning then return end
 		local curDay = os.date("%Y-%m-%d")
-		local isFreeNow = (saveState.LastFreeSpinDay ~= curDay)
-		if not isFreeNow then
-			if saveState.Stars < 25 then
-				showToast("Cần 25 Vàng sảnh để quay tiếp!", THEME.TextRed, 2.0)
-				return
-			end
-			saveState.Stars -= 25
-		else
+		local isFreeNow = (count == 1 and saveState.LastFreeSpinDay ~= curDay)
+		local cost = (count == 1) and (isFreeNow and 0 or 25) or 225
+		if cost > 0 and saveState.Stars < cost then
+			showToast("Cần " .. formatNum(cost) .. " Vàng sảnh để quay x" .. tostring(count) .. "!", THEME.TextRed, 2.0)
+			return
+		end
+		if cost > 0 then
+			saveState.Stars -= cost
+		elseif isFreeNow then
 			saveState.LastFreeSpinDay = curDay
 		end
-		wheelSpinning = true
-		spinLbl.Text = "ĐANG QUAY..."
-		resLbl.Text = "Đang quay..."
 
-		local weights = { 24, 16, 18, 14, 10, 9, 6, 3 }
-		local totW, roll = 0, 0
-		for _, w in ipairs(weights) do totW += w end
-		roll = math.random(1, totW)
-		local winIdx, acc = 1, 0
-		for i, w in ipairs(weights) do
-			acc += w
-			if roll <= acc then winIdx = i break end
+		wheelSpinning = true
+		UI.pmTitle.Text = "VÒNG QUAY MAY MẮN  •  " .. formatNum(saveState.Stars) .. " Vàng"
+		x1Lbl.Text = "ĐANG\nQUAY..."
+		x10Lbl.Text = "ĐANG\nQUAY..."
+		resLbl.Text = (count == 10) and "Đang quay x10 siêu tốc..." or "Đang quay..."
+		resLbl.TextColor3 = THEME.TextCyan
+
+		-- Tinh toan truoc ket qua (de du dong modal giua chung van cong qua an toan)
+		local results = {}
+		local bestIdx = 1
+		local bestW = 999
+		for _ = 1, count do
+			local idx = rollWheelPrizeIndex()
+			table.insert(results, idx)
+			if WHEEL_PRIZES[idx].W < bestW then
+				bestW = WHEEL_PRIZES[idx].W
+				bestIdx = idx
+			end
 		end
-		local targetAngle = 360 * math.random(4, 6) - (winIdx - 1) * 45
-		wheelDisc.Rotation = 0
-		local tw = TweenService:Create(wheelDisc, TweenInfo.new(3.0, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Rotation = targetAngle })
-		tw:Play()
-		tw.Completed:Connect(function()
-			wheelSpinning = false
-			local pz = WHEEL_PRIZES[winIdx]
-			if pz.Kind == "gold" then
-				saveState.Stars += pz.Amt
-			elseif pz.Kind == "goldbag" then
-				saveState.Bag.goldbag = (saveState.Bag.goldbag or 0) + pz.Amt
-			else
-				saveState.SkillStock[pz.Kind] = (saveState.SkillStock[pz.Kind] or 0) + pz.Amt
+		local winIdx = (count == 1) and results[1] or bestIdx
+
+		local laps = (count == 10) and 2 or 3
+		local delta = (winIdx - wheelLastIdx) % 12
+		if delta == 0 then delta = 12 end
+		local totalSteps = laps * 12 + delta
+
+		task.spawn(function()
+			local cur = wheelLastIdx
+			for step = 1, totalSteps do
+				cur = (cur % 12) + 1
+				if wrap and wrap.Parent then
+					setActiveTile(cur)
+				end
+				local rem = totalSteps - step
+				local waitT = 0.042
+				if rem <= 1 then waitT = 0.28
+				elseif rem <= 3 then waitT = 0.18
+				elseif rem <= 6 then waitT = 0.11
+				elseif rem <= 10 then waitT = 0.07 end
+				task.wait(waitT)
+			end
+			wheelLastIdx = winIdx
+
+			-- Cong toan bo phan thuong & tong hop hien thi
+			local sumGold = 0
+			local sumItems = {}
+			local itemNames = { meteor = "Thiên Thạch", bliz = "Bão Tuyết", void = "Hố Đen", spike = "Bẫy Gai", mine = "Mìn Nổ", goldbag = "Túi Vàng" }
+			for _, idx in ipairs(results) do
+				local pz = WHEEL_PRIZES[idx]
+				grantWheelPrize(pz)
+				if pz.Kind == "gold" then
+					sumGold += pz.Amt
+				else
+					sumItems[pz.Kind] = (sumItems[pz.Kind] or 0) + pz.Amt
+				end
 			end
 			saveData()
 			refreshLobbyStats()
-			if resLbl and resLbl.Parent then
-				resLbl.Text = "TRÚNG THƯỞNG:\n" .. pz.Label .. "!"
-				UI.pmTitle.Text = "VÒNG QUAY MAY MẮN  •  " .. formatNum(saveState.Stars) .. " Vàng"
-				stLbl.Text = "Đã dùng lượt miễn phí hôm nay.\nQuay thêm: 25 Vàng / lượt"
-				stLbl.TextColor3 = THEME.TextMain
-				spinLbl.Text = "QUAY (25 VÀNG)"
+			wheelSpinning = false
+
+			local summaryTxt
+			if count == 1 then
+				summaryTxt = "TRÚNG: " .. WHEEL_PRIZES[winIdx].Label .. "!"
+			else
+				local parts = {}
+				if sumGold > 0 then table.insert(parts, "+" .. formatNum(sumGold) .. "V") end
+				for k, v in pairs(sumItems) do
+					table.insert(parts, "+" .. tostring(v) .. " " .. (itemNames[k] or k))
+				end
+				summaryTxt = "KẾT QUẢ x10: " .. table.concat(parts, " • ")
 			end
-			showToast("Vòng Quay: Nhận " .. pz.Label .. "!", THEME.TextGold, 2.5)
+
+			if wrap and wrap.Parent then
+				resLbl.Text = summaryTxt
+				resLbl.TextColor3 = THEME.TextGold
+				UI.pmTitle.Text = "VÒNG QUAY MAY MẮN  •  " .. formatNum(saveState.Stars) .. " Vàng"
+				local freeStill = (saveState.LastFreeSpinDay ~= os.date("%Y-%m-%d"))
+				x1Lbl.Text = freeStill and "QUAY x1\nMIỄN PHÍ" or "QUAY x1\n25 Vàng"
+				if x1Face then x1Face.BackgroundColor3 = freeStill and Color3.fromRGB(56, 204, 92) or Color3.fromRGB(234, 166, 34) end
+				x10Lbl.Text = "QUAY x10\n225 Vàng"
+			end
+			showToast(summaryTxt, THEME.TextGold, 2.8)
 		end)
-	end)
+	end
+
+	x1Btn.MouseButton1Click:Connect(function() runSquareSpin(1) end)
+	x10Btn.MouseButton1Click:Connect(function() runSquareSpin(10) end)
 
 	UI.pmOverlay.Visible = true
 end
@@ -10600,7 +10672,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v12.7 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v12.8 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
