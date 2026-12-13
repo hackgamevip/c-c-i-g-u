@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v12.5 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v12.6 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -2610,6 +2610,8 @@ local function applyScale()
 	local fullW = math.max(BASE_W, math.ceil(vp.X / sc) + 2)
 	local fullH = math.max(BASE_H, math.ceil(vp.Y / sc) + 2)
 	mainFrame.Size = UDim2.fromOffset(fullW, fullH)
+	UI.fullW = fullW
+	if FN.layoutSideHuds then FN.layoutSideHuds(fullW) end
 end
 applyScale()
 
@@ -2763,8 +2765,9 @@ function SEC.buildTopBar()
 
 	-- Cac chi so trong tran (an khi o sanh)
 	local hudGroup = Instance.new("Frame")
-	hudGroup.Size = UDim2.fromOffset(350, 40)
-	hudGroup.Position = UDim2.new(0.5, -175, 0, 4)
+	hudGroup.Size = UDim2.fromOffset(346, 40)
+	hudGroup.AnchorPoint = Vector2.new(0.5, 0)
+	hudGroup.Position = UDim2.new(0.5, 0, 0, 4)
 	hudGroup.BackgroundTransparency = 1
 	hudGroup.Visible = false
 	hudGroup.ZIndex = 11
@@ -3099,7 +3102,7 @@ function SEC.buildLobby()
 
 	for idx, mp in ipairs(MAPS) do
 		local card = Instance.new("TextButton")
-		card.Size = UDim2.new(0.19, 0, 0, 228)
+		card.Size = UDim2.new(0.19, 0, 0, 234)
 		addGradient(card, mp.BossArena and Color3.fromRGB(58, 24, 52) or Color3.fromRGB(34, 40, 74), Color3.fromRGB(18, 20, 40), 90)
 		card.BackgroundColor3 = mp.BossArena and Color3.fromRGB(36, 20, 44) or Color3.fromRGB(24, 28, 52)
 		card.Text = ""
@@ -3113,8 +3116,8 @@ function SEC.buildLobby()
 
 		-- Boi canh anh goc PNG 5 ban do (tu dong fallback ve vector neu Executor khong ho tro getcustomasset)
 		local prev = Instance.new("Frame")
-		prev.Size = UDim2.new(1, -14, 0, 122)
-		prev.Position = UDim2.fromOffset(7, 10)
+		prev.Size = UDim2.new(1, -14, 0, 138)
+		prev.Position = UDim2.fromOffset(7, 8)
 		prev.BackgroundTransparency = 1
 		prev.BorderSizePixel = 0
 		prev.ClipsDescendants = true
@@ -3140,8 +3143,8 @@ function SEC.buildLobby()
 		end
 
 		local nLbl = Instance.new("TextLabel")
-		nLbl.Size = UDim2.new(1, -12, 0, 26)
-		nLbl.Position = UDim2.fromOffset(6, 138)
+		nLbl.Size = UDim2.new(1, -12, 0, 22)
+		nLbl.Position = UDim2.fromOffset(6, 150)
 		nLbl.BackgroundTransparency = 1
 		nLbl.Text = mp.Name
 		nLbl.TextColor3 = THEME.TextMain
@@ -3151,15 +3154,35 @@ function SEC.buildLobby()
 		nLbl.Parent = card
 
 		local recLbl = Instance.new("TextLabel")
-		recLbl.Size = UDim2.new(1, -12, 0, 18)
-		recLbl.Position = UDim2.fromOffset(6, 166)
+		recLbl.Size = UDim2.new(1, -12, 0, 16)
+		recLbl.Position = UDim2.fromOffset(6, 174)
 		recLbl.BackgroundTransparency = 1
-		recLbl.Text = mp.Endless and "Vô Tận" or "Ải 1/7"
-		recLbl.TextColor3 = THEME.TextMuted
+		recLbl.Text = mp.Endless and "Chế độ Vô Tận" or "Ải 1/7"
+		recLbl.TextColor3 = Color3.fromRGB(168, 186, 226)
 		recLbl.Font = THEME.FontBody
 		recLbl.TextSize = 11
 		recLbl.ZIndex = 6
 		recLbl.Parent = card
+
+		local playPill = Instance.new("Frame")
+		playPill.Size = UDim2.new(1, -24, 0, 24)
+		playPill.Position = UDim2.fromOffset(12, 199)
+		playPill.BackgroundColor3 = mp.BossArena and Color3.fromRGB(132, 34, 58) or Color3.fromRGB(36, 54, 108)
+		playPill.BorderSizePixel = 0
+		playPill.ZIndex = 6
+		playPill.Parent = card
+		addCorner(playPill, 8)
+		addStroke(playPill, mp.BossArena and Color3.fromRGB(232, 92, 112) or Color3.fromRGB(92, 138, 224), 1.4)
+		local playPillTxt = Instance.new("TextLabel")
+		playPillTxt.Size = UDim2.fromScale(1, 1)
+		playPillTxt.BackgroundTransparency = 1
+		playPillTxt.Text = mp.Endless and "CHƠI VÔ TẬN" or "CHỌN ẢI"
+		playPillTxt.TextColor3 = THEME.TextGold
+		playPillTxt.Font = THEME.FontHead
+		playPillTxt.TextSize = 10
+		playPillTxt.ZIndex = 7
+		playPillTxt.Parent = playPill
+		addTextOutline(playPillTxt, 1.2, THEME.Outline)
 
 		mapCards[idx] = { Card = card, Stroke = st, RecLbl = recLbl, Map = mp }
 		card.MouseButton1Click:Connect(function()
@@ -3392,7 +3415,8 @@ function SEC.buildGameUI()
 	lhTitle.ZIndex = 6
 	lhTitle.Parent = leftHud
 
-	-- 6 O Ky Nang & Vat Pham xep 1 hang doc can giua gon dep
+	-- 6 O Ky Nang & Vat Pham (tu dong chia luoi 2x3 to ro tren man hinh rong, 1x6 tren man hep)
+	UI.skillSlots = {}
 	local function makeSkillSlot(idx, labelTxt, priceTxt, imgKey, c1, c2)
 		local yPos = 26 + (idx - 1) * 55
 		local url = getMapImageAsset(imgKey)
@@ -3410,25 +3434,26 @@ function SEC.buildGameUI()
 			btn.ZIndex = 7
 			btn.Parent = leftHud
 		else
-			btn = makeArcadeBtn(leftHud, "", UDim2.fromOffset(38, 38), UDim2.new(0.5, -19, 0, yPos), c1, c2, 8, { ZIndex = 7, Depth = 2, Stroke = 1.4 })
+			btn = makeArcadeBtn(leftHud, "", UDim2.fromOffset(38, 38), UDim2.new(0.5, 0, 0, yPos), c1, c2, 8, { ZIndex = 7, Depth = 2, Stroke = 1.4 })
+			btn.AnchorPoint = Vector2.new(0.5, 0)
 		end
 		local st = addStroke(btn, Color3.fromRGB(72, 78, 118), 1.5)
-		addCorner(btn, 7)
+		addCorner(btn, 8)
 
 		local costTag = Instance.new("TextLabel")
-		costTag.Size = UDim2.fromOffset(28, 10)
+		costTag.Size = UDim2.fromOffset(30, 12)
 		costTag.Position = UDim2.new(0.5, 0, 1, 0)
 		costTag.AnchorPoint = Vector2.new(0.5, 1)
 		costTag.BackgroundColor3 = Color3.fromRGB(14, 16, 30)
-		costTag.BackgroundTransparency = 0.18
+		costTag.BackgroundTransparency = 0.14
 		costTag.BorderSizePixel = 0
 		costTag.Text = priceTxt
 		costTag.TextColor3 = THEME.TextGold
 		costTag.Font = THEME.FontHead
-		costTag.TextSize = 7
+		costTag.TextSize = 8
 		costTag.ZIndex = 8
 		costTag.Parent = btn
-		addCorner(costTag, 3)
+		addCorner(costTag, 4)
 
 		local cdMask = Instance.new("TextLabel")
 		cdMask.Size = UDim2.fromScale(1, 1)
@@ -3438,23 +3463,25 @@ function SEC.buildGameUI()
 		cdMask.Text = ""
 		cdMask.TextColor3 = THEME.TextGold
 		cdMask.Font = THEME.FontHead
-		cdMask.TextSize = 11
+		cdMask.TextSize = 12
 		cdMask.Visible = false
 		cdMask.ZIndex = 9
 		cdMask.Parent = btn
-		addCorner(cdMask, 7)
+		addCorner(cdMask, 8)
 
 		local cap = Instance.new("TextLabel")
-		cap.Size = UDim2.new(1, -4, 0, 13)
-		cap.Position = UDim2.fromOffset(2, yPos + 39)
+		cap.Size = UDim2.new(1, -4, 0, 14)
+		cap.AnchorPoint = Vector2.new(0.5, 0)
+		cap.Position = UDim2.new(0.5, 0, 0, yPos + 39)
 		cap.BackgroundTransparency = 1
 		cap.Text = labelTxt
 		cap.TextColor3 = THEME.TextMain
 		cap.Font = Enum.Font.GothamBlack
-		cap.TextSize = 7
+		cap.TextSize = 8
 		cap.ZIndex = 7
 		cap.Parent = leftHud
 		addTextOutline(cap, 1.3, THEME.Outline)
+		table.insert(UI.skillSlots, { idx = idx, btn = btn, cap = cap })
 		return btn, cdMask, st, costTag
 	end
 
@@ -3486,24 +3513,166 @@ function SEC.buildGameUI()
 	rhTitle.BackgroundTransparency = 1
 	rhTitle.Text = "SÁT THƯƠNG"
 	rhTitle.TextColor3 = THEME.TextCyan
-	rhTitle.Font = THEME.FontHead
-	rhTitle.TextSize = 9
+	rhTitle.Font = Enum.Font.GothamBlack
+	rhTitle.TextSize = 11
 	rhTitle.ZIndex = 6
 	rhTitle.Parent = rightHud
+	addTextOutline(rhTitle, 1.3, THEME.Outline)
+
+	local rhLine = Instance.new("Frame")
+	rhLine.Size = UDim2.new(1, -16, 0, 1)
+	rhLine.Position = UDim2.fromOffset(8, 30)
+	rhLine.BackgroundColor3 = Color3.fromRGB(78, 86, 152)
+	rhLine.BackgroundTransparency = 0.35
+	rhLine.BorderSizePixel = 0
+	rhLine.ZIndex = 6
+	rhLine.Parent = rightHud
 
 	local dmgListLbl = Instance.new("TextLabel")
-	dmgListLbl.Size = UDim2.new(1, -8, 1, -36)
-	dmgListLbl.Position = UDim2.fromOffset(4, 32)
+	dmgListLbl.Size = UDim2.new(1, -12, 0, 44)
+	dmgListLbl.Position = UDim2.fromOffset(6, 42)
 	dmgListLbl.BackgroundTransparency = 1
-	dmgListLbl.Text = "Chưa có\nsát thương"
-	dmgListLbl.TextColor3 = THEME.TextMain
+	dmgListLbl.Text = "Chưa có sát thương"
+	dmgListLbl.TextColor3 = THEME.TextMuted
 	dmgListLbl.Font = THEME.FontBody
-	dmgListLbl.TextSize = 9
+	dmgListLbl.TextSize = 10
 	dmgListLbl.TextYAlignment = Enum.TextYAlignment.Top
 	dmgListLbl.TextWrapped = true
 	dmgListLbl.ZIndex = 6
 	dmgListLbl.Parent = rightHud
 	UI.dmgListLbl = dmgListLbl
+
+	UI.dmgRows = {}
+	local barCols = {
+		Color3.fromRGB(242, 194, 52),
+		Color3.fromRGB(78, 206, 238),
+		Color3.fromRGB(162, 112, 246),
+		Color3.fromRGB(78, 212, 122),
+		Color3.fromRGB(236, 122, 82),
+	}
+	for rIdx = 1, 5 do
+		local rBox = Instance.new("Frame")
+		rBox.Size = UDim2.new(1, -12, 0, 36)
+		rBox.Position = UDim2.fromOffset(6, 36 + (rIdx - 1) * 40)
+		rBox.BackgroundColor3 = Color3.fromRGB(26, 32, 58)
+		rBox.BackgroundTransparency = 0.25
+		rBox.BorderSizePixel = 0
+		rBox.Visible = false
+		rBox.ZIndex = 6
+		rBox.Parent = rightHud
+		addCorner(rBox, 7)
+
+		local rName = Instance.new("TextLabel")
+		rName.Size = UDim2.new(0.62, -4, 0, 16)
+		rName.Position = UDim2.fromOffset(6, 3)
+		rName.BackgroundTransparency = 1
+		rName.Text = ""
+		rName.TextColor3 = THEME.TextMain
+		rName.Font = THEME.FontHead
+		rName.TextSize = 10
+		rName.TextXAlignment = Enum.TextXAlignment.Left
+		rName.TextTruncate = Enum.TextTruncate.AtEnd
+		rName.ZIndex = 7
+		rName.Parent = rBox
+
+		local rVal = Instance.new("TextLabel")
+		rVal.Size = UDim2.new(0.38, -6, 0, 16)
+		rVal.Position = UDim2.new(0.62, 0, 0, 3)
+		rVal.BackgroundTransparency = 1
+		rVal.Text = "0"
+		rVal.TextColor3 = barCols[rIdx]
+		rVal.Font = THEME.FontHead
+		rVal.TextSize = 10
+		rVal.TextXAlignment = Enum.TextXAlignment.Right
+		rVal.ZIndex = 7
+		rVal.Parent = rBox
+
+		local barBg = Instance.new("Frame")
+		barBg.Size = UDim2.new(1, -12, 0, 7)
+		barBg.Position = UDim2.fromOffset(6, 23)
+		barBg.BackgroundColor3 = Color3.fromRGB(14, 16, 32)
+		barBg.BorderSizePixel = 0
+		barBg.ZIndex = 7
+		barBg.Parent = rBox
+		addCorner(barBg, 4)
+
+		local barFill = Instance.new("Frame")
+		barFill.Size = UDim2.fromScale(0, 1)
+		barFill.BackgroundColor3 = barCols[rIdx]
+		barFill.BorderSizePixel = 0
+		barFill.ZIndex = 8
+		barFill.Parent = barBg
+		addCorner(barFill, 4)
+
+		UI.dmgRows[rIdx] = { Box = rBox, Name = rName, Val = rVal, Fill = barFill }
+	end
+
+	-- Hop Xem Truoc Dot Tiep Theo o day rightHud
+	local nwBox = Instance.new("Frame")
+	nwBox.Size = UDim2.new(1, -12, 0, 96)
+	nwBox.Position = UDim2.new(0, 6, 1, -102)
+	nwBox.BackgroundColor3 = Color3.fromRGB(18, 22, 44)
+	nwBox.BorderSizePixel = 0
+	nwBox.ZIndex = 6
+	nwBox.Parent = rightHud
+	addCorner(nwBox, 8)
+	addStroke(nwBox, Color3.fromRGB(84, 78, 152), 1.3)
+
+	local nwTitle = Instance.new("TextLabel")
+	nwTitle.Size = UDim2.new(1, -8, 0, 18)
+	nwTitle.Position = UDim2.fromOffset(4, 5)
+	nwTitle.BackgroundTransparency = 1
+	nwTitle.Text = "ĐỢT TIẾP THEO"
+	nwTitle.TextColor3 = THEME.TextGold
+	nwTitle.Font = Enum.Font.GothamBlack
+	nwTitle.TextSize = 9
+	nwTitle.ZIndex = 7
+	nwTitle.Parent = nwBox
+
+	local nwBody = Instance.new("TextLabel")
+	nwBody.Size = UDim2.new(1, -10, 1, -26)
+	nwBody.Position = UDim2.fromOffset(5, 24)
+	nwBody.BackgroundTransparency = 1
+	nwBody.Text = "Sẵn sàng..."
+	nwBody.TextColor3 = Color3.fromRGB(196, 210, 238)
+	nwBody.Font = THEME.FontBody
+	nwBody.TextSize = 9
+	nwBody.TextYAlignment = Enum.TextYAlignment.Top
+	nwBody.TextWrapped = true
+	nwBody.ZIndex = 7
+	nwBody.Parent = nwBox
+	UI.rightNextWaveLbl = nwBody
+
+	function FN.layoutSideHuds(fW)
+		local w = fW or UI.fullW or BASE_W
+		local sideW = math.floor(w * 0.5) - 286
+		if not UI.skillSlots then return end
+		if sideW >= 124 then
+			-- 2 cot x 3 hang can doi, icon 48x48 de bam
+			for _, sl in ipairs(UI.skillSlots) do
+				local col = (sl.idx - 1) % 2
+				local row = math.floor((sl.idx - 1) / 2)
+				local xScale = (col == 0) and 0.27 or 0.73
+				local yPos = 38 + row * 104
+				sl.btn.Size = UDim2.fromOffset(50, 50)
+				sl.btn.Position = UDim2.new(xScale, 0, 0, yPos)
+				sl.cap.Size = UDim2.new(0.48, 0, 0, 16)
+				sl.cap.Position = UDim2.new(xScale, 0, 0, yPos + 53)
+				sl.cap.TextSize = 9
+			end
+		else
+			-- 1 cot x 6 hang gon cho man hep
+			for _, sl in ipairs(UI.skillSlots) do
+				local yPos = 26 + (sl.idx - 1) * 55
+				sl.btn.Size = UDim2.fromOffset(38, 38)
+				sl.btn.Position = UDim2.new(0.5, 0, 0, yPos)
+				sl.cap.Size = UDim2.new(1, -4, 0, 13)
+				sl.cap.Position = UDim2.new(0.5, 0, 0, yPos + 39)
+				sl.cap.TextSize = 7
+			end
+		end
+	end
+	FN.layoutSideHuds(UI.fullW)
 
 	local tileLayer = Instance.new("Frame")
 	tileLayer.Size = UDim2.fromScale(1, 1)
@@ -3652,7 +3821,7 @@ function SEC.buildGameUI()
 
 	-- POPUP NANG CAP + NHANH TIEN HOA CAP 3 + MUC TIEU + BAN THAP
 	local upgradePopup = Instance.new("Frame")
-	upgradePopup.Size = UDim2.fromOffset(266, 126)
+	upgradePopup.Size = UDim2.fromOffset(308, 134)
 	upgradePopup.BackgroundColor3 = Color3.fromRGB(20, 24, 46)
 	upgradePopup.BorderSizePixel = 0
 	upgradePopup.Visible = false
@@ -3723,9 +3892,9 @@ function SEC.buildGameUI()
 
 	local upgBtn, upgLbl, upgFace = makeArcadeBtn(
 		upgradePopup, "NÂNG CẤP",
-		UDim2.fromOffset(250, 28), UDim2.fromOffset(8, 52),
+		UDim2.fromOffset(292, 34), UDim2.fromOffset(8, 52),
 		Color3.fromRGB(64, 188, 96), Color3.fromRGB(28, 132, 58), 8,
-		{ TextSize = 10, ZIndex = 35, Depth = 3, Stroke = 1.6 }
+		{ TextSize = 9, ZIndex = 35, Depth = 3, Stroke = 1.5 }
 	)
 	UI.upgBtn = upgBtn
 	UI.upgLbl = upgLbl
@@ -3733,9 +3902,9 @@ function SEC.buildGameUI()
 
 	local upg5Btn, upg5Lbl, upg5Face = makeArcadeBtn(
 		upgradePopup, "x5",
-		UDim2.fromOffset(60, 28), UDim2.fromOffset(71, 52),
+		UDim2.fromOffset(70, 34), UDim2.fromOffset(82, 52),
 		Color3.fromRGB(58, 198, 94), Color3.fromRGB(24, 134, 56), 8,
-		{ TextSize = 8, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.4 }
+		{ TextSize = 9, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.4 }
 	)
 	upg5Btn.Visible = false
 	UI.upg5Btn = upg5Btn
@@ -3744,9 +3913,9 @@ function SEC.buildGameUI()
 
 	local upg10Btn, upg10Lbl, upg10Face = makeArcadeBtn(
 		upgradePopup, "x10",
-		UDim2.fromOffset(60, 28), UDim2.fromOffset(134, 52),
+		UDim2.fromOffset(70, 34), UDim2.fromOffset(156, 52),
 		Color3.fromRGB(58, 198, 94), Color3.fromRGB(24, 134, 56), 8,
-		{ TextSize = 8, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.4 }
+		{ TextSize = 9, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.4 }
 	)
 	upg10Btn.Visible = false
 	UI.upg10Btn = upg10Btn
@@ -3755,9 +3924,9 @@ function SEC.buildGameUI()
 
 	local upgMaxBtn, upgMaxLbl, upgMaxFace = makeArcadeBtn(
 		upgradePopup, "MAX",
-		UDim2.fromOffset(61, 28), UDim2.fromOffset(197, 52),
+		UDim2.fromOffset(70, 34), UDim2.fromOffset(230, 52),
 		Color3.fromRGB(234, 166, 36), Color3.fromRGB(168, 102, 18), 8,
-		{ TextSize = 8, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.4 }
+		{ TextSize = 9, TextColor = Color3.fromRGB(255, 255, 255), ZIndex = 35, Depth = 3, Stroke = 1.4 }
 	)
 	upgMaxBtn.Visible = false
 	UI.upgMaxBtn = upgMaxBtn
@@ -3767,9 +3936,9 @@ function SEC.buildGameUI()
 	-- 2 nhanh tien hoa khi nang tu Cap 2 len Cap 3
 	local evoABtn, evoALbl, evoAFace = makeArcadeBtn(
 		upgradePopup, "HỦY DIỆT",
-		UDim2.fromOffset(122, 28), UDim2.fromOffset(8, 52),
+		UDim2.fromOffset(142, 34), UDim2.fromOffset(8, 52),
 		Color3.fromRGB(214, 96, 48), Color3.fromRGB(154, 42, 32), 8,
-		{ TextSize = 9, ZIndex = 35, Depth = 3, Stroke = 1.5 }
+		{ TextSize = 10, ZIndex = 35, Depth = 3, Stroke = 1.5 }
 	)
 	evoABtn.Visible = false
 	UI.evoABtn = evoABtn
@@ -3778,9 +3947,9 @@ function SEC.buildGameUI()
 
 	local evoBBtn, evoBLbl, evoBFace = makeArcadeBtn(
 		upgradePopup, "SIÊU TỐC",
-		UDim2.fromOffset(122, 28), UDim2.fromOffset(136, 52),
+		UDim2.fromOffset(142, 34), UDim2.fromOffset(158, 52),
 		Color3.fromRGB(54, 152, 218), Color3.fromRGB(30, 88, 174), 8,
-		{ TextSize = 9, ZIndex = 35, Depth = 3, Stroke = 1.5 }
+		{ TextSize = 10, ZIndex = 35, Depth = 3, Stroke = 1.5 }
 	)
 	evoBBtn.Visible = false
 	UI.evoBBtn = evoBBtn
@@ -3789,7 +3958,7 @@ function SEC.buildGameUI()
 
 	local targetBtn, targetLbl = makeArcadeBtn(
 		upgradePopup, "Mục tiêu: Xa nhất",
-		UDim2.fromOffset(146, 28), UDim2.fromOffset(8, 88),
+		UDim2.fromOffset(168, 30), UDim2.fromOffset(8, 94),
 		Color3.fromRGB(108, 74, 186), Color3.fromRGB(66, 38, 134), 8,
 		{ TextSize = 10, ZIndex = 35, Depth = 3, Stroke = 1.5 }
 	)
@@ -3798,7 +3967,7 @@ function SEC.buildGameUI()
 
 	local sellBtn, sellLbl = makeArcadeBtn(
 		upgradePopup, "BÁN",
-		UDim2.fromOffset(98, 28), UDim2.fromOffset(160, 88),
+		UDim2.fromOffset(118, 30), UDim2.fromOffset(182, 94),
 		Color3.fromRGB(206, 72, 76), Color3.fromRGB(146, 34, 42), 8,
 		{ TextSize = 10, ZIndex = 35, Depth = 3, Stroke = 1.5 }
 	)
@@ -3855,18 +4024,17 @@ function SEC.buildGameUI()
 	add3DGloss(botBar, 8, 7, 0.84)
 
 	local infoLbl = Instance.new("TextLabel")
-	infoLbl.Size = UDim2.fromOffset(316, 36)
-	infoLbl.Position = UDim2.fromOffset(12, 1)
+	infoLbl.Size = UDim2.new(1, -568, 0, 36)
+	infoLbl.Position = UDim2.fromOffset(190, 1)
 	infoLbl.BackgroundTransparency = 1
 	infoLbl.Text = "Chạm ô cỏ để xây tháp  •  Chạm tháp để nâng cấp"
-	infoLbl.TextColor3 = THEME.TextMain
+	infoLbl.TextColor3 = Color3.fromRGB(188, 208, 240)
 	infoLbl.Font = THEME.FontBody
 	infoLbl.TextSize = 11
-	infoLbl.TextXAlignment = Enum.TextXAlignment.Left
+	infoLbl.TextXAlignment = Enum.TextXAlignment.Center
 	infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	infoLbl.ZIndex = 7
-	infoLbl.Visible = false
-	infoLbl.Text = ""
+	infoLbl.Visible = true
 	infoLbl.Parent = botBar
 	UI.botInfoLbl = infoLbl
 	UI.trapLbl = { Text = "BẪY: TẮT" }
@@ -4655,6 +4823,16 @@ local function getNextWavePreviewText()
 	return res
 end
 
+local function formatCompact(n)
+	local v = math.floor(tonumber(n) or 0)
+	if v >= 1000000 then
+		return string.format("%.1fM", v / 1000000)
+	elseif v >= 10000 then
+		return string.format("%.1fK", v / 1000)
+	end
+	return formatNum(v)
+end
+
 local function isFullRefundTower(t)
 	if not t then return false end
 	if (t.Level or 1) ~= 1 then return false end
@@ -4769,7 +4947,7 @@ local function updateHUD()
 		local isUndo = isFullRefundTower(t)
 		local sellVal = isUndo and t.Invested or math.floor(t.Invested * 0.7)
 		UI.upgradePopup.Visible = true
-		positionPopupNear(UI.upgradePopup, t.X, t.Y, 266, 126)
+		positionPopupNear(UI.upgradePopup, t.X, t.Y, 308, 134)
 		local brTxt = t.Branch and (" • " .. t.Branch) or ""
 		local extraTxt = ""
 		if t.Def.Kind == "Lightning" and (t.Level or 1) >= 4 then
@@ -4855,19 +5033,19 @@ local function updateHUD()
 				UI.upg5Btn.Visible = true
 				UI.upg10Btn.Visible = true
 				UI.upgMaxBtn.Visible = true
-				UI.upgBtn.Size = UDim2.fromOffset(60, 28)
-				UI.upgLbl.TextSize = 8
+				UI.upgBtn.Size = UDim2.fromOffset(70, 34)
+				UI.upgLbl.TextSize = 9
 				local maxN = FN.getMaxAffordableUpgrades(t)
-				UI.upgLbl.Text = "x1·" .. formatNum(upCost)
-				UI.upg5Lbl.Text = "x5·" .. formatNum(cost5)
-				UI.upg10Lbl.Text = "x10·" .. formatNum(cost10)
-				UI.upgMaxLbl.Text = (maxN > 0) and ("MAX +" .. tostring(maxN)) or "MAX"
+				UI.upgLbl.Text = "x1\n" .. formatCompact(upCost) .. "V"
+				UI.upg5Lbl.Text = "x5\n" .. formatCompact(cost5) .. "V"
+				UI.upg10Lbl.Text = "x10\n" .. formatCompact(cost10) .. "V"
+				UI.upgMaxLbl.Text = (maxN > 0) and ("MAX\n+" .. tostring(maxN) .. " cấp") or "MAX\n—"
 				FN.setBtnAfford(UI.upgBtn, UI.upgFace, TD.gold >= upCost)
 				FN.setBtnAfford(UI.upg5Btn, UI.upg5Face, TD.gold >= cost5)
 				FN.setBtnAfford(UI.upg10Btn, UI.upg10Face, TD.gold >= cost10)
 				FN.setBtnAfford(UI.upgMaxBtn, UI.upgMaxFace, maxN > 0, Color3.fromRGB(234, 166, 36), Color3.fromRGB(168, 102, 18))
 			else
-				UI.upgBtn.Size = UDim2.fromOffset(250, 28)
+				UI.upgBtn.Size = UDim2.fromOffset(292, 34)
 				UI.upgLbl.Text = "NÂNG C" .. tostring(t.Level + 1) .. " (" .. formatNum(upCost) .. "V)"
 				FN.setBtnAfford(UI.upgBtn, UI.upgFace, TD.gold >= upCost)
 			end
@@ -4937,14 +5115,31 @@ local function updateHUD()
 		end
 		table.sort(ranked, function(a, b) return a.Dmg > b.Dmg end)
 		if #ranked > 0 then
-			local lines = {}
-			for i = 1, math.min(5, #ranked) do
-				table.insert(lines, ranked[i].Name .. "\n" .. formatNum(ranked[i].Dmg))
+			UI.dmgListLbl.Visible = false
+			local topD = math.max(1, ranked[1].Dmg)
+			for i = 1, 5 do
+				local row = UI.dmgRows and UI.dmgRows[i]
+				if row then
+					if ranked[i] then
+						row.Box.Visible = true
+						row.Name.Text = tostring(i) .. ". " .. ranked[i].Name
+						row.Val.Text = formatCompact(ranked[i].Dmg)
+						row.Fill.Size = UDim2.fromScale(math.clamp(ranked[i].Dmg / topD, 0.08, 1), 1)
+					else
+						row.Box.Visible = false
+					end
+				end
 			end
-			UI.dmgListLbl.Text = table.concat(lines, "\n\n")
 		else
-			UI.dmgListLbl.Text = "Chưa có\nsát thương"
+			UI.dmgListLbl.Visible = true
+			UI.dmgListLbl.Text = "Chưa có sát thương"
+			if UI.dmgRows then
+				for i = 1, 5 do UI.dmgRows[i].Box.Visible = false end
+			end
 		end
+		local prevTxt = getNextWavePreviewText()
+		if UI.rightNextWaveLbl then UI.rightNextWaveLbl.Text = prevTxt end
+		if UI.botInfoLbl then UI.botInfoLbl.Text = prevTxt end
 	end
 
 	if UI.nextWarnTag then
@@ -9932,7 +10127,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v12.5 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v12.6 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
