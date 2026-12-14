@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v12.11 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v12.12 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -9623,6 +9623,10 @@ function FN.openLobbySettings()
 			saveState.UsedCodes = {}
 			saveState.FirstCleared = {}
 			saveState.Perfect3Star = {}
+			saveState.FreeTowers = {}
+			saveState.LastFreeSpinDay = ""
+			saveState.LoginStreak = 0
+			saveState.LastClaimDay = ""
 			saveState.Quests = createDefaultQuests()
 			saveData()
 			refreshLobbyStats()
@@ -11004,7 +11008,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v12.11 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v12.12 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
