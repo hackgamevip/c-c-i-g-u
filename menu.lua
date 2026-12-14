@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v12.13 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v12.14 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -1849,7 +1849,8 @@ getMapImageAsset = function(mapId)
 		return false
 	end
 	local isSpd = (mapId == "spd_x1" or mapId == "spd_x2" or mapId == "spd_x3" or mapId == "spd_x4")
-	local fname = "ThuThanh2D_Map_" .. tostring(mapId) .. (isSpd and "_v121.png" or "_v72.png")
+	local suf = (mapId == "icon_coin3d") and "_v1214.png" or (isSpd and "_v121.png" or "_v72.png")
+	local fname = "ThuThanh2D_Map_" .. tostring(mapId) .. suf
 	local ok, url = pcall(function()
 		local exists = (type(isfile) == "function") and isfile(fname)
 		if not exists then
@@ -2864,32 +2865,39 @@ function SEC.buildTopBar()
 	addTextOutline(hpTxt, 1.5, THEME.Outline)
 	UI.livesLbl = hpTxt
 
-	-- O Vang (dung anh 3D + so vang nhay dong)
-	local coinImgUrl = getMapImageAsset("pill_coin")
-	if coinImgUrl then
-		local cp = Instance.new("ImageLabel")
-		cp.Size = UDim2.fromOffset(96, 34)
-		cp.Position = UDim2.fromOffset(90, 3)
-		cp.BackgroundTransparency = 1
-		cp.Image = coinImgUrl
-		cp.ScaleType = Enum.ScaleType.Fit
-		cp.ZIndex = 12
-		cp.Parent = hudGroup
-		local cl = Instance.new("TextLabel")
-		cl.Size = UDim2.new(1, -36, 1, 0)
-		cl.Position = UDim2.fromOffset(32, 0)
-		cl.BackgroundTransparency = 1
-		cl.Text = "240"
-		cl.TextColor3 = THEME.TextGold
-		cl.Font = THEME.FontHead
-		cl.TextSize = 12
-		cl.ZIndex = 14
-		cl.Parent = cp
-		addTextOutline(cl, 1.5, THEME.Outline)
-		UI.goldLbl = cl
-	else
-		UI.goldLbl = makeStatPill(90, 96, Color3.fromRGB(186, 146, 42), THEME.TextGold, "240", "coin")
-	end
+	-- O Vang (dong tien vang ngoi sao 3D + so vang nhay dong)
+	local cp = Instance.new("Frame")
+	cp.Size = UDim2.fromOffset(96, 30)
+	cp.Position = UDim2.fromOffset(90, 5)
+	cp.BackgroundColor3 = Color3.fromRGB(24, 22, 42)
+	cp.BorderSizePixel = 0
+	cp.ZIndex = 12
+	cp.Parent = hudGroup
+	addCorner(cp, 15)
+	addStroke(cp, Color3.fromRGB(244, 186, 44), 1.8)
+	addGradient(cp, Color3.fromRGB(58, 44, 18), Color3.fromRGB(22, 18, 34), 90)
+	add3DGloss(cp, 14, 13, 0.84)
+	local cIc = Instance.new("ImageLabel")
+	cIc.Size = UDim2.fromOffset(22, 22)
+	cIc.Position = UDim2.fromOffset(5, 4)
+	cIc.BackgroundTransparency = 1
+	cIc.Image = getMapImageAsset("icon_coin3d") or ""
+	cIc.ScaleType = Enum.ScaleType.Fit
+	cIc.ZIndex = 14
+	cIc.Parent = cp
+	local cl = Instance.new("TextLabel")
+	cl.Size = UDim2.new(1, -32, 1, 0)
+	cl.Position = UDim2.fromOffset(29, 0)
+	cl.BackgroundTransparency = 1
+	cl.Text = "240"
+	cl.TextColor3 = THEME.TextGold
+	cl.Font = Enum.Font.GothamBlack
+	cl.TextSize = 12
+	cl.TextXAlignment = Enum.TextXAlignment.Center
+	cl.ZIndex = 14
+	cl.Parent = cp
+	addTextOutline(cl, 1.5, THEME.Outline)
+	UI.goldLbl = cl
 
 	-- O Dot Quai 3D (dung anh dau lau 3D + chu Dot X/Y nhay dong)
 	local wImgUrl = getMapImageAsset("pill_wave")
@@ -3341,66 +3349,82 @@ function SEC.buildLobby()
 	UI.pmTitle = pmTitle
 
 	local pmGoldPill = Instance.new("Frame")
-	pmGoldPill.Size = UDim2.fromOffset(122, 26)
-	pmGoldPill.Position = UDim2.new(1, -168, 0, 10)
-	pmGoldPill.BackgroundColor3 = Color3.fromRGB(16, 18, 38)
+	pmGoldPill.AutomaticSize = Enum.AutomaticSize.X
+	pmGoldPill.Size = UDim2.fromOffset(0, 28)
+	pmGoldPill.Position = UDim2.new(1, -48, 0, 9)
+	pmGoldPill.AnchorPoint = Vector2.new(1, 0)
+	pmGoldPill.BackgroundColor3 = Color3.fromRGB(30, 24, 48)
 	pmGoldPill.BorderSizePixel = 0
 	pmGoldPill.Visible = false
 	pmGoldPill.ZIndex = 52
 	pmGoldPill.Parent = pmBox
-	addCorner(pmGoldPill, 13)
-	addStroke(pmGoldPill, Color3.fromRGB(238, 178, 42), 1.6)
+	addCorner(pmGoldPill, 14)
+	addStroke(pmGoldPill, Color3.fromRGB(246, 188, 46), 1.8)
+	addGradient(pmGoldPill, Color3.fromRGB(62, 46, 20), Color3.fromRGB(22, 18, 38), 90)
+	local pmGoldPad = Instance.new("UIPadding")
+	pmGoldPad.PaddingLeft = UDim.new(0, 7)
+	pmGoldPad.PaddingRight = UDim.new(0, 11)
+	pmGoldPad.Parent = pmGoldPill
+	local pmGoldLay = Instance.new("UIListLayout")
+	pmGoldLay.FillDirection = Enum.FillDirection.Horizontal
+	pmGoldLay.SortOrder = Enum.SortOrder.LayoutOrder
+	pmGoldLay.VerticalAlignment = Enum.VerticalAlignment.Center
+	pmGoldLay.Padding = UDim.new(0, 5)
+	pmGoldLay.Parent = pmGoldPill
 	local pmGoldIc = Instance.new("ImageLabel")
-	pmGoldIc.Size = UDim2.fromOffset(18, 18)
-	pmGoldIc.Position = UDim2.fromOffset(5, 4)
+	pmGoldIc.LayoutOrder = 1
+	pmGoldIc.Size = UDim2.fromOffset(20, 20)
 	pmGoldIc.BackgroundTransparency = 1
 	pmGoldIc.Image = getMapImageAsset("icon_coin3d") or ""
 	pmGoldIc.ScaleType = Enum.ScaleType.Fit
 	pmGoldIc.ZIndex = 53
 	pmGoldIc.Parent = pmGoldPill
 	local pmGoldVal = Instance.new("TextLabel")
-	pmGoldVal.Size = UDim2.new(1, -28, 1, 0)
-	pmGoldVal.Position = UDim2.fromOffset(25, 0)
+	pmGoldVal.LayoutOrder = 2
+	pmGoldVal.AutomaticSize = Enum.AutomaticSize.X
+	pmGoldVal.Size = UDim2.new(0, 0, 1, 0)
 	pmGoldVal.BackgroundTransparency = 1
 	pmGoldVal.Text = "0"
 	pmGoldVal.TextColor3 = THEME.TextGold
 	pmGoldVal.Font = Enum.Font.GothamBlack
-	pmGoldVal.TextSize = 11
-	pmGoldVal.TextXAlignment = Enum.TextXAlignment.Left
-	pmGoldVal.TextTruncate = Enum.TextTruncate.AtEnd
+	pmGoldVal.TextSize = 12
 	pmGoldVal.ZIndex = 53
 	pmGoldVal.Parent = pmGoldPill
+	addTextOutline(pmGoldVal, 1.3, THEME.Outline)
 	UI.pmGoldPill = pmGoldPill
 	UI.pmGoldVal = pmGoldVal
 
 	function FN.setModalTitle(txt, showGold)
 		if UI.pmTitle then
 			UI.pmTitle.Text = txt
-			UI.pmTitle.Size = showGold and UDim2.new(1, -182, 0, 34) or UDim2.new(1, -56, 0, 34)
+			UI.pmTitle.Size = showGold and UDim2.new(1, -172, 0, 34) or UDim2.new(1, -56, 0, 34)
 		end
 		if UI.pmGoldPill then UI.pmGoldPill.Visible = (showGold == true) end
 		if UI.pmGoldVal then UI.pmGoldVal.Text = formatNum(saveState.Stars) end
 	end
 
-	-- Helper gan icon dong tien vang 3D + so tien vao trong mot nut/khung
+	-- Helper gan icon dong tien vang 3D + so tien vao trong mot nut/khung (dung thu tu LayoutOrder)
 	function FN.setCoinInline(parent, textVal, zIdx, opts)
 		opts = opts or {}
 		local old = parent:FindFirstChild("CoinInlineRow")
 		if old then old:Destroy() end
 		local row = Instance.new("Frame")
 		row.Name = "CoinInlineRow"
-		row.Size = UDim2.fromScale(1, 1)
+		row.Size = opts.Size or UDim2.fromScale(1, 1)
+		row.Position = opts.Pos or UDim2.fromOffset(0, 0)
 		row.BackgroundTransparency = 1
 		row.ZIndex = zIdx
 		row.Parent = parent
 		local lay = Instance.new("UIListLayout")
 		lay.FillDirection = Enum.FillDirection.Horizontal
+		lay.SortOrder = Enum.SortOrder.LayoutOrder
 		lay.HorizontalAlignment = opts.Align or Enum.HorizontalAlignment.Center
 		lay.VerticalAlignment = Enum.VerticalAlignment.Center
 		lay.Padding = UDim.new(0, opts.Gap or 3)
 		lay.Parent = row
 		if opts.Prefix and opts.Prefix ~= "" then
 			local pre = Instance.new("TextLabel")
+			pre.LayoutOrder = 1
 			pre.AutomaticSize = Enum.AutomaticSize.X
 			pre.Size = UDim2.new(0, 0, 1, 0)
 			pre.BackgroundTransparency = 1
@@ -3414,6 +3438,7 @@ function SEC.buildLobby()
 		end
 		local icSz = opts.IconSize or 14
 		local ic = Instance.new("ImageLabel")
+		ic.LayoutOrder = 2
 		ic.Size = UDim2.fromOffset(icSz, icSz)
 		ic.BackgroundTransparency = 1
 		ic.Image = getMapImageAsset("icon_coin3d") or ""
@@ -3421,6 +3446,7 @@ function SEC.buildLobby()
 		ic.ZIndex = zIdx
 		ic.Parent = row
 		local lbl = Instance.new("TextLabel")
+		lbl.LayoutOrder = 3
 		lbl.AutomaticSize = Enum.AutomaticSize.X
 		lbl.Size = UDim2.new(0, 0, 1, 0)
 		lbl.BackgroundTransparency = 1
@@ -3433,6 +3459,7 @@ function SEC.buildLobby()
 		addTextOutline(lbl, 1.1, THEME.Outline)
 		if opts.Suffix and opts.Suffix ~= "" then
 			local suf = Instance.new("TextLabel")
+			suf.LayoutOrder = 4
 			suf.AutomaticSize = Enum.AutomaticSize.X
 			suf.Size = UDim2.new(0, 0, 1, 0)
 			suf.BackgroundTransparency = 1
@@ -3445,6 +3472,42 @@ function SEC.buildLobby()
 			addTextOutline(suf, 1.1, THEME.Outline)
 		end
 		return row, lbl
+	end
+
+	-- Helper nut nang cap 2 dong (+1 / [icon tien] 20)
+	function FN.setUpgBtnCoin(face, baseLbl, isMax, stepTxt, costNum, zIdx)
+		local oldBox = face:FindFirstChild("UpgCoinBox")
+		if oldBox then oldBox:Destroy() end
+		if isMax then
+			if baseLbl then baseLbl.Text = "MAX" end
+			return
+		end
+		if baseLbl then baseLbl.Text = "" end
+		local box = Instance.new("Frame")
+		box.Name = "UpgCoinBox"
+		box.Size = UDim2.fromScale(1, 1)
+		box.BackgroundTransparency = 1
+		box.ZIndex = zIdx
+		box.Parent = face
+		local topL = Instance.new("TextLabel")
+		topL.Size = UDim2.new(1, 0, 0, 14)
+		topL.Position = UDim2.fromOffset(0, 2)
+		topL.BackgroundTransparency = 1
+		topL.Text = stepTxt
+		topL.TextColor3 = Color3.fromRGB(255, 255, 255)
+		topL.Font = Enum.Font.GothamBlack
+		topL.TextSize = 10
+		topL.ZIndex = zIdx
+		topL.Parent = box
+		addTextOutline(topL, 1.1, THEME.Outline)
+		FN.setCoinInline(box, formatCompact(costNum), zIdx, {
+			Size = UDim2.new(1, 0, 0, 16),
+			Pos = UDim2.fromOffset(0, 15),
+			IconSize = 12,
+			TextSize = 10,
+			NumColor = Color3.fromRGB(255, 238, 112),
+			Gap = 2,
+		})
 	end
 
 	UI.pmClose = makeArcadeBtn(pmBox, "X", UDim2.fromOffset(32, 30), UDim2.new(1, -40, 0, 8), Color3.fromRGB(208, 62, 68), Color3.fromRGB(148, 28, 36), 8, { TextSize = 12, ZIndex = 52, Depth = 3 })
@@ -7809,15 +7872,17 @@ function FN.openTowerUpgradeModal(tabName)
 			local c1 = calcPermCost(lv)
 			local c5, st5 = calcPermCostN(lv, 5)
 			local uBtn, uLbl, uFace = makeArcadeBtn(
-				row, (lv >= 100) and "MAX" or ("+1 (" .. formatNum(c1) .. ")"),
+				row, "",
 				UDim2.fromOffset(76, 34), UDim2.new(1, -152, 0, 14),
-				Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 8, { TextSize = 9, ZIndex = 54, Depth = 3 }
+				Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 8, { TextSize = 10, ZIndex = 54, Depth = 3 }
 			)
 			local u5Btn, u5Lbl, u5Face = makeArcadeBtn(
-				row, (lv >= 100) and "MAX" or ("+" .. st5 .. " (" .. formatNum(c5) .. ")"),
+				row, "",
 				UDim2.fromOffset(68, 34), UDim2.new(1, -72, 0, 14),
-				Color3.fromRGB(54, 178, 224), Color3.fromRGB(26, 98, 174), 8, { TextSize = 9, ZIndex = 54, Depth = 3 }
+				Color3.fromRGB(54, 178, 224), Color3.fromRGB(26, 98, 174), 8, { TextSize = 10, ZIndex = 54, Depth = 3 }
 			)
+			FN.setUpgBtnCoin(uFace or uBtn, uLbl, lv >= 100, "+1", c1, 56)
+			FN.setUpgBtnCoin(u5Face or u5Btn, u5Lbl, lv >= 100, "+" .. tostring(st5), c5, 56)
 			FN.setBtnAfford(uBtn, uFace, lv < 100 and saveState.Stars >= c1)
 			FN.setBtnAfford(u5Btn, u5Face, lv < 100 and saveState.Stars >= c5)
 
@@ -7842,8 +7907,8 @@ function FN.openTowerUpgradeModal(tabName)
 				ds.Text = getBonusStr(nLv)
 				barFl.Size = UDim2.fromScale(math.clamp(nLv / 100, 0, 1), 1)
 				barFl.BackgroundColor3 = (nLv >= 100) and THEME.TextGold or THEME.TextGreen
-				uLbl.Text = (nLv >= 100) and "MAX" or ("+1 (" .. formatNum(nc1) .. ")")
-				u5Lbl.Text = (nLv >= 100) and "MAX" or ("+" .. nst5 .. " (" .. formatNum(nc5) .. ")")
+				FN.setUpgBtnCoin(uFace or uBtn, uLbl, nLv >= 100, "+1", nc1, 56)
+				FN.setUpgBtnCoin(u5Face or u5Btn, u5Lbl, nLv >= 100, "+" .. tostring(nst5), nc5, 56)
 				FN.setBtnAfford(uBtn, uFace, nLv < 100 and saveState.Stars >= nc1)
 				FN.setBtnAfford(u5Btn, u5Face, nLv < 100 and saveState.Stars >= nc5)
 				TweenService:Create(twHolder, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(42, 42) }):Play()
@@ -7961,15 +8026,17 @@ function FN.openTowerUpgradeModal(tabName)
 			local c1 = calcPermCost(lv)
 			local c5, st5 = calcPermCostN(lv, 5)
 			local uBtn, uLbl, uFace = makeArcadeBtn(
-				row, (lv >= 100) and "MAX" or ("+1 (" .. formatNum(c1) .. ")"),
+				row, "",
 				UDim2.fromOffset(76, 34), UDim2.new(1, -152, 0, 14),
-				Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 8, { TextSize = 9, ZIndex = 54, Depth = 3 }
+				Color3.fromRGB(64, 194, 92), Color3.fromRGB(28, 134, 58), 8, { TextSize = 10, ZIndex = 54, Depth = 3 }
 			)
 			local u5Btn, u5Lbl, u5Face = makeArcadeBtn(
-				row, (lv >= 100) and "MAX" or ("+" .. st5 .. " (" .. formatNum(c5) .. ")"),
+				row, "",
 				UDim2.fromOffset(68, 34), UDim2.new(1, -72, 0, 14),
-				Color3.fromRGB(168, 72, 232), Color3.fromRGB(108, 36, 178), 8, { TextSize = 9, ZIndex = 54, Depth = 3 }
+				Color3.fromRGB(168, 72, 232), Color3.fromRGB(108, 36, 178), 8, { TextSize = 10, ZIndex = 54, Depth = 3 }
 			)
+			FN.setUpgBtnCoin(uFace or uBtn, uLbl, lv >= 100, "+1", c1, 56)
+			FN.setUpgBtnCoin(u5Face or u5Btn, u5Lbl, lv >= 100, "+" .. tostring(st5), c5, 56)
 			FN.setBtnAfford(uBtn, uFace, lv < 100 and saveState.Stars >= c1)
 			FN.setBtnAfford(u5Btn, u5Face, lv < 100 and saveState.Stars >= c5)
 
@@ -7994,8 +8061,8 @@ function FN.openTowerUpgradeModal(tabName)
 				ds.Text = getSkBonusStr(nLv)
 				barFl.Size = UDim2.fromScale(math.clamp(nLv / 100, 0, 1), 1)
 				barFl.BackgroundColor3 = (nLv >= 100) and THEME.TextGold or THEME.TextPurple
-				uLbl.Text = (nLv >= 100) and "MAX" or ("+1 (" .. formatNum(nc1) .. ")")
-				u5Lbl.Text = (nLv >= 100) and "MAX" or ("+" .. nst5 .. " (" .. formatNum(nc5) .. ")")
+				FN.setUpgBtnCoin(uFace or uBtn, uLbl, nLv >= 100, "+1", nc1, 56)
+				FN.setUpgBtnCoin(u5Face or u5Btn, u5Lbl, nLv >= 100, "+" .. tostring(nst5), nc5, 56)
 				FN.setBtnAfford(uBtn, uFace, nLv < 100 and saveState.Stars >= nc1)
 				FN.setBtnAfford(u5Btn, u5Face, nLv < 100 and saveState.Stars >= nc5)
 				TweenService:Create(icBox, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(62, 56) }):Play()
@@ -11157,7 +11224,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v12.13 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v12.14 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
