@@ -1,5 +1,5 @@
 -- ============================================================
--- THU THANH 2D (TOWER DEFENSE) v12.10 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
+-- THU THANH 2D (TOWER DEFENSE) v12.11 - KHO DO + NUT TRON 3D + HOI MAU THANH + 3 SAO MAP + TOGGLE + XAC NHAN THOAT
 -- Full-Screen Mobile & PC | Tu dong luu ky luc | Phim tat PC: RightShift
 -- ============================================================
 local _ok, _err = pcall(function()
@@ -268,6 +268,7 @@ local saveState = {
 	LastFreeSpinDay = "",
 	LoginStreak = 0,
 	LastClaimDay = "",
+	FreeTowers = {},
 	MapStars = { meadow = 0, desert = 0, citadel = 0, heroic_boss = 0, endless = 0 },
 	StageUnlocked = { meadow = 1, desert = 1, citadel = 1, heroic_boss = 1, endless = 1 },
 	StageStars = {},
@@ -368,6 +369,7 @@ local function loadData()
 			if type(tbl.LastFreeSpinDay) == "string" then saveState.LastFreeSpinDay = tbl.LastFreeSpinDay end
 			if type(tbl.LoginStreak) == "number" then saveState.LoginStreak = math.clamp(math.floor(tbl.LoginStreak), 0, 7) end
 			if type(tbl.LastClaimDay) == "string" then saveState.LastClaimDay = tbl.LastClaimDay end
+			if type(tbl.FreeTowers) == "table" then for k, v in pairs(tbl.FreeTowers) do saveState.FreeTowers[tostring(k)] = math.max(0, math.floor(tonumber(v) or 0)) end end
 			if type(tbl.StageUnlocked) == "table" then for k, v in pairs(tbl.StageUnlocked) do saveState.StageUnlocked[k] = math.clamp(tonumber(v) or 1, 1, 7) end end
 			if type(tbl.StageStars) == "table" then for k, v in pairs(tbl.StageStars) do saveState.StageStars[k] = math.clamp(tonumber(v) or 0, 0, 3) end end
 			if type(tbl.StageDiffUnlocked) == "table" then for k, v in pairs(tbl.StageDiffUnlocked) do saveState.StageDiffUnlocked[k] = math.clamp(tonumber(v) or 1, 1, 3) end end
@@ -4982,11 +4984,13 @@ local function updateHUD()
 		UI.buildPopup.Visible = true
 		positionPopupNear(UI.buildPopup, cx, cy, 312, 148)
 		for idx, pb in ipairs(popupBuildBtns) do
-			local afford = (TD.gold >= pb.Def.Cost)
+			local freeCnt = (saveState.FreeTowers and saveState.FreeTowers[pb.Def.Id]) or 0
+			local afford = (freeCnt > 0) or (TD.gold >= pb.Def.Cost)
 			local isPrev = (TD.previewTowerIdx == idx)
-			pb.Stroke.Color = isPrev and THEME.TextCyan or (afford and THEME.TextGold or Color3.fromRGB(118, 52, 58))
-			pb.Stroke.Thickness = isPrev and 2.6 or 1.6
-			pb.PriceLbl.TextColor3 = afford and THEME.TextGold or THEME.TextRed
+			pb.Stroke.Color = isPrev and THEME.TextCyan or ((freeCnt > 0) and THEME.TextGreen or (afford and THEME.TextGold or Color3.fromRGB(118, 52, 58)))
+			pb.Stroke.Thickness = (isPrev or freeCnt > 0) and 2.4 or 1.6
+			pb.PriceLbl.Text = (freeCnt > 0) and ("FREE x" .. tostring(freeCnt)) or (tostring(pb.Def.Cost) .. "V")
+			pb.PriceLbl.TextColor3 = (freeCnt > 0) and THEME.TextGreen or (afford and THEME.TextGold or THEME.TextRed)
 		end
 		if TD.previewTowerIdx and TOWERS[TD.previewTowerIdx] then
 			local pDef = TOWERS[TD.previewTowerIdx]
@@ -5490,12 +5494,20 @@ local function buildTowerAt(gx, gy, towerIdx, isRestore)
 	if getTowerAt(gx, gy) then return end
 	local def = TOWERS[towerIdx]
 	if not def then return end
+	local usedFreeTower = false
 	if not isRestore then
-		if TD.gold < def.Cost then
-			showToast("Không đủ vàng để xây " .. def.Name .. " (" .. def.Cost .. "V)!", THEME.TextRed, 2.0)
-			return
+		local freeCnt = (saveState.FreeTowers and saveState.FreeTowers[def.Id]) or 0
+		if freeCnt > 0 then
+			saveState.FreeTowers[def.Id] = freeCnt - 1
+			usedFreeTower = true
+			saveData()
+		else
+			if TD.gold < def.Cost then
+				showToast("Không đủ vàng để xây " .. def.Name .. " (" .. def.Cost .. "V)!", THEME.TextRed, 2.0)
+				return
+			end
+			TD.gold -= def.Cost
 		end
-		TD.gold -= def.Cost
 		TD.lastTowerIdx = towerIdx
 	end
 	local cx, cy = cellCenter(gx, gy)
@@ -5533,7 +5545,7 @@ local function buildTowerAt(gx, gy, towerIdx, isRestore)
 	local buffPermBonus = (def.Kind == "Buff") and (twPermLv * 0.03) or 0
 	local tObj = {
 		GX = gx, GY = gy, X = cx, Y = cy,
-		Def = def, Level = 1, Branch = nil, TargetMode = "First", Invested = def.Cost,
+		Def = def, Level = 1, Branch = nil, TargetMode = "First", Invested = usedFreeTower and 0 or def.Cost,
 		Damage = def.Damage * dmgMult, Range = def.Range, FireRate = def.FireRate,
 		BuffDmg = (def.BuffDmg or 0) + buffPermBonus, BuffRate = def.BuffRate or 0, BuffRange = (def.Kind == "Buff") and (0.18 + buffPermBonus) or 0, BuffMode = "dmg",
 		Cooldown = 0, StunTimer = 0, FreezeTimer = 0, TotalDmg = 0, StormShots = 0, PlacedAt = os.clock(), HasFired = (isRestore == true), Node = holder, Turret = turret, Barrel = barrel, LvTag = lvTag,
@@ -5554,8 +5566,9 @@ local function buildTowerAt(gx, gy, towerIdx, isRestore)
 	addCorner(stBadge, 4)
 	tObj.StunBadge = stBadge
 	if not isRestore then
-		FN.spawnExplosionRing(cx, cy, 24, def.Accent)
-		FN.spawnHitSparks(cx, cy, def.Accent, 4)
+		FN.spawnExplosionRing(cx, cy, 24, usedFreeTower and THEME.TextGreen or def.Accent)
+		FN.spawnHitSparks(cx, cy, usedFreeTower and THEME.TextGreen or def.Accent, 4)
+		if usedFreeTower then spawnFloatingText(cx, cy - 12, "ĐẶT FREE!", THEME.TextGreen) end
 		TD.shakeTime = math.max(TD.shakeTime or 0, 0.08)
 	end
 
@@ -7297,19 +7310,10 @@ function FN.openPermUpgrades()
 	tabRow.Parent = UI.pmList
 	local function openStarShop()
 		for _, ch in ipairs(UI.pmList:GetChildren()) do if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end end
-		UI.pmTitle.Text = "SHOP & NÂNG CẤP  •  " .. formatNum(saveState.Stars) .. " Vàng"
-
-		local shopTabRow = Instance.new("Frame")
-		shopTabRow.Size = UDim2.new(1, 0, 0, 32)
-		shopTabRow.BackgroundTransparency = 1
-		shopTabRow.ZIndex = 53
-		shopTabRow.Parent = UI.pmList
-		local stShop = makeArcadeBtn(shopTabRow, "CỬA HÀNG VẬT PHẨM", UDim2.new(0.49, 0, 0, 28), UDim2.fromOffset(0, 2), Color3.fromRGB(238, 162, 34), Color3.fromRGB(178, 98, 14), 8, { TextSize = 10, ZIndex = 54, Depth = 3 })
-		local stUpg = makeArcadeBtn(shopTabRow, "NÂNG CẤP THÁP & KỸ NĂNG", UDim2.new(0.49, 0, 0, 28), UDim2.new(0.51, 0, 0, 2), Color3.fromRGB(54, 156, 224), Color3.fromRGB(28, 92, 178), 8, { TextSize = 10, ZIndex = 54, Depth = 3 })
-		stUpg.MouseButton1Click:Connect(function() if FN.openTowerUpgradeModal then FN.openTowerUpgradeModal("tower") end end)
+		UI.pmTitle.Text = "CỬA HÀNG  •  " .. formatNum(saveState.Stars) .. " Vàng"
 
 		local sc = Instance.new("ScrollingFrame")
-		sc.Size = UDim2.new(1, 0, 0, 224)
+		sc.Size = UDim2.new(1, 0, 0, 260)
 		sc.BackgroundTransparency = 1
 		sc.BorderSizePixel = 0
 		sc.ScrollBarThickness = 5
@@ -8176,11 +8180,11 @@ local function grantWheelPrize(pz)
 		saveState.Bag.goldbag = (saveState.Bag.goldbag or 0) + pz.Amt
 	elseif pz.Kind == "free_tower" then
 		local pick = TOWERS[math.random(1, #TOWERS)]
-		saveState.TowerUpgrades = saveState.TowerUpgrades or {}
-		local curLv = saveState.TowerUpgrades[pick.Id] or 0
-		local newLv = math.min(100, curLv + 1)
-		saveState.TowerUpgrades[pick.Id] = newLv
-		return pick, curLv, newLv
+		saveState.FreeTowers = saveState.FreeTowers or {}
+		local curCnt = saveState.FreeTowers[pick.Id] or 0
+		local newCnt = curCnt + 1
+		saveState.FreeTowers[pick.Id] = newCnt
+		return pick, curCnt, newCnt
 	else
 		saveState.SkillStock[pz.Kind] = (saveState.SkillStock[pz.Kind] or 0) + pz.Amt
 	end
@@ -8255,7 +8259,7 @@ local function showRandomTowerReveal(parentWrap, wonList)
 	lvLbl.Size = UDim2.new(1, -16, 0, 16)
 	lvLbl.Position = UDim2.fromOffset(8, 134)
 	lvLbl.BackgroundTransparency = 1
-	lvLbl.Text = "+1 Cấp Tháp Vĩnh Viễn"
+	lvLbl.Text = "Vào trận đặt không tốn Vàng!"
 	lvLbl.TextColor3 = THEME.TextCyan
 	lvLbl.Font = THEME.FontHead
 	lvLbl.TextSize = 10
@@ -8298,7 +8302,7 @@ local function showRandomTowerReveal(parentWrap, wonList)
 		slotSt.Color = THEME.TextGold
 		nameLbl.Text = mainWin.Tower.Name .. (#wonList > 1 and (" (+" .. tostring(#wonList) .. " tháp)") or "")
 		nameLbl.TextColor3 = THEME.TextGold
-		lvLbl.Text = "Nâng miễn phí: Cấp " .. tostring(mainWin.OldLv) .. " → Cấp " .. tostring(mainWin.NewLv)
+		lvLbl.Text = "Vào trận đặt miễn phí! (Có: x" .. tostring(mainWin.NewLv) .. ")"
 		lvLbl.TextColor3 = THEME.TextGreen
 		okBtn.Visible = true
 	end)
@@ -9631,12 +9635,12 @@ function FN.openLobbySettings()
 end
 UI.settingsBtn.MouseButton1Click:Connect(FN.openLobbySettings)
 
--- Bang KHO DO: chi hien thi vat pham & ky nang da mua (so luong > 0) kem hinh anh 3D
+-- Bang KHO DO dang luoi o vuong icon 3D + so luong nho goc tren phai (khong chu mo ta)
 function FN.openInventoryModal()
 	for _, ch in ipairs(UI.pmList:GetChildren()) do
 		if ch:IsA("Frame") or ch:IsA("ScrollingFrame") then ch:Destroy() end
 	end
-	UI.pmTitle.Text = "KHO ĐỒ CỦA BẠN  •  VẬT PHẨM ĐÃ MUA"
+	UI.pmTitle.Text = "KHO ĐỒ"
 
 	local sc = Instance.new("ScrollingFrame")
 	sc.Size = UDim2.new(1, 0, 0, 260)
@@ -9648,84 +9652,100 @@ function FN.openInventoryModal()
 	sc.CanvasSize = UDim2.new(0, 0, 0, 0)
 	sc.ZIndex = 53
 	sc.Parent = UI.pmList
-	local lay = Instance.new("UIListLayout")
-	lay.Padding = UDim.new(0, 6)
-	lay.Parent = sc
+
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 6)
+	pad.PaddingLeft = UDim.new(0, 6)
+	pad.PaddingRight = UDim.new(0, 6)
+	pad.PaddingBottom = UDim.new(0, 6)
+	pad.Parent = sc
+
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(80, 80)
+	grid.CellPadding = UDim2.fromOffset(8, 8)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = sc
+
+	local function addInvTile(borderCol, qty, renderIconFn)
+		local tile = Instance.new("Frame")
+		tile.BackgroundColor3 = Color3.fromRGB(24, 28, 56)
+		tile.BorderSizePixel = 0
+		tile.ZIndex = 54
+		tile.Parent = sc
+		addCorner(tile, 12)
+		addStroke(tile, borderCol or Color3.fromRGB(92, 108, 178), 1.8)
+		addGradient(tile, Color3.fromRGB(38, 44, 84), Color3.fromRGB(16, 20, 42), 100)
+		add3DGloss(tile, 10, 5, 0.80)
+
+		renderIconFn(tile)
+
+		-- Con so nho gon goc tren phai
+		local qTag = Instance.new("TextLabel")
+		qTag.Size = UDim2.fromOffset(42, 16)
+		qTag.Position = UDim2.new(1, -4, 0, 4)
+		qTag.AnchorPoint = Vector2.new(1, 0)
+		qTag.BackgroundColor3 = Color3.fromRGB(12, 16, 34)
+		qTag.BackgroundTransparency = 0.14
+		qTag.BorderSizePixel = 0
+		qTag.Text = formatCompact(qty)
+		qTag.TextColor3 = THEME.TextGold
+		qTag.Font = Enum.Font.GothamBlack
+		qTag.TextSize = 9
+		qTag.ZIndex = 57
+		qTag.Parent = tile
+		addCorner(qTag, 6)
+		addStroke(qTag, borderCol or THEME.TextGold, 1.1)
+	end
 
 	local countShown = 0
+	-- 1. Ky nang & Tui vang dang co
 	for _, it in ipairs(SHOP_SKILLS) do
 		local qty = (it.Kind == "bag") and (saveState.Bag[it.Id] or 0) or (saveState.SkillStock[it.Id] or 0)
 		if qty > 0 then
 			countShown += 1
-			local row = Instance.new("Frame")
-			row.Size = UDim2.new(1, -8, 0, 52)
-			row.BackgroundColor3 = Color3.fromRGB(28, 32, 58)
-			row.BorderSizePixel = 0
-			row.ZIndex = 53
-			row.Parent = sc
-			addCorner(row, 10)
-			addStroke(row, it.Color, 1.6)
-
-			local u = getMapImageAsset(it.Img)
-			if u then
-				local ic = Instance.new("ImageLabel")
-				ic.Size = UDim2.fromOffset(38, 38)
-				ic.Position = UDim2.fromOffset(8, 7)
-				ic.BackgroundTransparency = 1
-				ic.Image = u
-				ic.ScaleType = Enum.ScaleType.Fit
-				ic.ZIndex = 54
-				ic.Parent = row
-			end
-
-			local nm = Instance.new("TextLabel")
-			nm.Size = UDim2.fromOffset(270, 20)
-			nm.Position = UDim2.fromOffset(54, 6)
-			nm.BackgroundTransparency = 1
-			nm.Text = it.Name
-			nm.TextColor3 = THEME.TextGold
-			nm.Font = THEME.FontHead
-			nm.TextSize = 12
-			nm.TextXAlignment = Enum.TextXAlignment.Left
-			nm.ZIndex = 54
-			nm.Parent = row
-
-			local ds = Instance.new("TextLabel")
-			ds.Size = UDim2.fromOffset(270, 18)
-			ds.Position = UDim2.fromOffset(54, 27)
-			ds.BackgroundTransparency = 1
-			ds.Text = it.Desc
-			ds.TextColor3 = THEME.TextMuted
-			ds.Font = THEME.FontBody
-			ds.TextSize = 10
-			ds.TextXAlignment = Enum.TextXAlignment.Left
-			ds.ZIndex = 54
-			ds.Parent = row
-
-			local qBadge = Instance.new("TextLabel")
-			qBadge.Size = UDim2.fromOffset(64, 30)
-			qBadge.Position = UDim2.new(1, -72, 0, 11)
-			qBadge.BackgroundColor3 = Color3.fromRGB(38, 46, 86)
-			qBadge.BorderSizePixel = 0
-			qBadge.Text = formatNum(qty)
-			qBadge.TextColor3 = THEME.TextGold
-			qBadge.Font = THEME.FontHead
-			qBadge.TextSize = 13
-			qBadge.ZIndex = 54
-			qBadge.Parent = row
-			addCorner(qBadge, 8)
-			addStroke(qBadge, it.Color, 1.4)
+			addInvTile(it.Color, qty, function(tile)
+				local u = getMapImageAsset(it.Img)
+				if u then
+					local ic = Instance.new("ImageLabel")
+					ic.Size = UDim2.fromOffset(54, 54)
+					ic.Position = UDim2.fromScale(0.5, 0.54)
+					ic.AnchorPoint = Vector2.new(0.5, 0.5)
+					ic.BackgroundTransparency = 1
+					ic.Image = u
+					ic.ScaleType = Enum.ScaleType.Fit
+					ic.ZIndex = 55
+					ic.Parent = tile
+				end
+			end)
 		end
 	end
+
+	-- 2. The Thap Dat Mien Phi trung tu Vong Quay
+	if saveState.FreeTowers then
+		for _, td in ipairs(TOWERS) do
+			local fQty = saveState.FreeTowers[td.Id] or 0
+			if fQty > 0 then
+				countShown += 1
+				addInvTile(THEME.TextGreen, fQty, function(tile)
+					local sp = GFX.buildTowerSprite(tile, td, 48, 55)
+					if sp then
+						sp.Position = UDim2.fromScale(0.5, 0.56)
+						sp.AnchorPoint = Vector2.new(0.5, 0.5)
+					end
+				end)
+			end
+		end
+	end
+
 	if countShown == 0 then
+		grid:Destroy()
 		local emptyL = Instance.new("TextLabel")
 		emptyL.Size = UDim2.new(1, 0, 0, 80)
 		emptyL.BackgroundTransparency = 1
-		emptyL.Text = "Kho đồ trống! Hãy vào Cửa Hàng ngoài Sảnh để mua Kỹ Năng & Túi Vàng."
+		emptyL.Text = "Kho đồ đang trống!"
 		emptyL.TextColor3 = THEME.TextMuted
 		emptyL.Font = THEME.FontHead
 		emptyL.TextSize = 12
-		emptyL.TextWrapped = true
 		emptyL.ZIndex = 54
 		emptyL.Parent = sc
 	end
@@ -10984,7 +11004,7 @@ screenGui.Destroying:Connect(function()
 end)
 end)
 if not _ok then
-	local errMsg = "[ThuThanh2D v12.10 ERROR]: " .. tostring(_err)
+	local errMsg = "[ThuThanh2D v12.11 ERROR]: " .. tostring(_err)
 	warn(errMsg)
 	pcall(function()
 		local lp = game:GetService("Players").LocalPlayer
